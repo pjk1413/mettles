@@ -165,7 +165,7 @@
    "area": "results",
    "title": "Run a free check",
    "user_visible_behavior": "A visitor types a domain, watches the four checks finish, and gets a summary at a private address that lasts 30 days.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F03",
     "F04",

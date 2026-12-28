@@ -200,7 +200,7 @@
    "area": "results",
    "title": "Results and fixes",
    "user_visible_behavior": "Each of the four results explains what's wrong in plain words and shows exactly how to fix it.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F06"
    ],

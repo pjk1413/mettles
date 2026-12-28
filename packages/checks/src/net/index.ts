@@ -98,3 +98,5 @@ export function createNetwork({ fakeServices, fixture }: { fakeServices: "0" | "
     })),
   };
 }
+
+export { fixtureOptions } from "./loopback";

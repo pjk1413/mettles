@@ -23,7 +23,13 @@ const config: NextConfig = {
   outputFileTracingRoot: root,
   poweredByHeader: false,
   transpilePackages: ["@mettles/base", "@mettles/checks", "@mettles/core", "@mettles/ui"],
-  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  headers: async () => [
+    { source: "/:path*", headers: securityHeaders },
+    { source: "/r/:path*", headers: [
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    ] },
+  ],
 };
 
 export default config;

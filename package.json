@@ -17,11 +17,12 @@
     "e2e": "playwright test",
     "next": "node tools/next-feature.mjs",
     "db:generate": "drizzle-kit generate",
+    "switch": "tsx --env-file=.env.local tools/switch.ts",
     "db:migrate": "node tools/db.mjs migrate",
     "db:reset": "node tools/db.mjs reset",
     "dev": "pnpm --filter @mettles/web dev",
     "dev:worker": "tsx watch --env-file=.env.local apps/worker/src/main.ts",
-    "dev:checker": "tsx watch --env-file=.env.local apps/checker/src/main.ts"
+    "dev:checker": "tsx --env-file=.env.local tools/fake-checker.ts --source"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

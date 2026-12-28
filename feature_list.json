@@ -165,7 +165,7 @@
    "area": "results",
    "title": "Run a free check",
    "user_visible_behavior": "A visitor types a domain, watches the four checks finish, and gets a summary at a private address that lasts 30 days.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F03",
     "F04",
@@ -186,8 +186,12 @@
     "`pnpm switch free-checks off` stops new checks with a plain message and leaves results readable. `on` restores them.",
     "Results older than 30 days show the expired message with status 410 and are deleted by the worker. A wrong key gives 404. Result pages are noindex and send Referrer-Policy: no-referrer."
    ],
-   "evidence": [],
-   "notes": "The browser asks the web app to run each part, so nothing depends on work after a response ends. Core calls the checker through providers/checker.ts, which in production also sends a Google identity token when CHECKER_AUDIENCE is set."
+   "evidence": [
+    "pnpm verify: 283 tests passed, builds and startup checks passed.",
+    "pnpm e2e: 28 passed across phone and desktop, including no-script checking, worker recovery, switch, rate limit and 410.",
+    "docs/evidence/F06/README.md records the lease mutation and 390 and 1280 px screenshots."
+   ],
+   "notes": "The browser asks the web app to run each part, so nothing depends on work after a response ends. Core calls the checker through providers/checker.ts, which in production also sends a Google identity token when CHECKER_AUDIENCE is set. Summary detail links /r/{key}/mail, /domain, /links and /security are due in F07. Production ingress must supply a trusted final forwarded IP. Review: 12/12."
   },
   {
    "id": "F07",

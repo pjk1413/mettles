@@ -4,3 +4,4 @@ Things noticed but deliberately not built. One line each. Patrick decides what b
 
 | Date | Feature | Item |
 |---|---|---|
+| 2026-12-28 | F06 | Verify the trusted client-address header on Patrick’s production ingress before opening the public endpoint. |

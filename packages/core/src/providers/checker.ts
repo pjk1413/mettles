@@ -1,0 +1,27 @@
+import type { CheckPayloads, CheckTool } from "../types";
+import { env } from "./env";
+
+async function checkerIdentity(audience: string): Promise<string> {
+  const url = new URL("http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity");
+  url.searchParams.set("audience", audience);
+  const identity = await fetch(url, {
+    headers: { "metadata-flavor": "Google" }, redirect: "error", signal: AbortSignal.timeout(3000),
+  });
+  if (!identity.ok) throw new Error("Checker identity unavailable.");
+  return identity.text();
+}
+
+export async function callChecker<T extends CheckTool>(tool: T, domain: string, selector?: string): Promise<CheckPayloads[T]> {
+  const settings = env();
+  const headers = new Headers({ "content-type": "application/json", "x-checker-token": settings.CHECKER_TOKEN });
+  if (settings.NODE_ENV === "production" && settings.CHECKER_AUDIENCE) {
+    headers.set("authorization", `Bearer ${await checkerIdentity(settings.CHECKER_AUDIENCE)}`);
+  }
+  const body = tool === "mail" ? { domain, selector } : tool === "domain" ? { domain }
+    : { url: `${tool === "security" ? "https" : "http"}://${domain}/` };
+  const response = await fetch(new URL(`/run/${tool}`, settings.CHECKER_URL), {
+    method: "POST", headers, body: JSON.stringify(body), redirect: "error", signal: AbortSignal.timeout(65_000),
+  });
+  if (!response.ok) throw new Error("The checker did not finish.");
+  return await response.json() as CheckPayloads[T];
+}

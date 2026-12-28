@@ -5,8 +5,8 @@ A guide, not a contract: names may change as features land. Update this file in 
 | Domain | Tables | Notes | From |
 |---|---|---|---|
 | launch-list | launch_list | Exists | init |
-| results | results, result_parts | Free checks. Key stored hashed. One part per tool: waiting, running, done. Deleted after 30 days | F06 |
-| limits | rate_limits, switches | Fixed windows by keyed hash. `free_checks` is the stop switch | F06 |
+| results | results, result_parts | Free checks. Key stored hashed. Signed issue time gives 410 after cleanup. One leased part per tool, with a fenced attempt counter. Deleted after 30 days | F06 |
+| limits | rate_limits, switches | Fixed windows by keyed hash, with expired counters purged by the worker. `free_checks` is the stop switch | F06 |
 | accounts | users, sessions, email_links | `users.auth_id` is the Supabase user | F09 |
 | outbox | messages | Every email, Slack and webhook message: kind, destination, payload, tries, next try, sent. A unique key stops duplicates | F09 |
 | workspaces | workspaces | Name, time zone, owner. One per user | F10 |

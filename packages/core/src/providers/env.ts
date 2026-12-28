@@ -6,6 +6,8 @@ const schema = z.object({
   DATABASE_URL: z.url(),
   WEB_URL: z.url().default("http://localhost:3100"),
   CHECKER_URL: z.url().default("http://localhost:3102"),
+  CHECKER_AUDIENCE: z.string().min(1).optional(),
+  CHECK_STATE_KEY: z.string().min(32).default("local-check-state-key-at-least-32-characters"),
   CHECKER_TOKEN: z.string().min(32),
   TASKS_TOKEN: z.string().min(32),
   FAKE_SERVICES: z.enum(["0", "1"]).default("0"),
@@ -27,6 +29,7 @@ export function env(): Env {
   if (parsed.data.NODE_ENV === "production") {
     if (parsed.data.FAKE_SERVICES === "1") throw new Error("FAKE_SERVICES=1 is not allowed in production.");
     if (parsed.data.TEST_NOW) throw new Error("TEST_NOW is not allowed in production.");
+    if (parsed.data.CHECK_STATE_KEY.startsWith("local-")) throw new Error("CHECK_STATE_KEY still has its local value.");
     if ([parsed.data.CHECKER_TOKEN, parsed.data.TASKS_TOKEN].some((token) => token.startsWith("local-"))) throw new Error("CHECKER_TOKEN and TASKS_TOKEN still have their local values.");
   }
   cached = parsed.data;

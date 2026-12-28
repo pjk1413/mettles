@@ -15,3 +15,9 @@
 - Added DNS, HTTP and TLS transports that validate targets before connecting, and loopback fixtures for network tests.
 - `pnpm verify`: 96 tests passed, including the production checker probe. `pnpm e2e`: 14 passed. [Evidence](docs/evidence/F02/README.md) records the network limits, cleanup, and mutation.
 - Next: F03.
+
+### 2026-12-28: F03 Mail check
+- The checker returns SPF, MX, DMARC and DKIM findings with record parts.
+- `pnpm verify` passed (198 tests, builds and startup checks). `pnpm e2e` passed (14 tests).
+- The 11-lookup test caught a raised limit. See [F03 evidence](docs/evidence/F03/README.md) for the rule cases and per-lookup DNS failures.
+- Next: F04 Domain check.

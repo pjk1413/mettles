@@ -24,7 +24,7 @@ export default defineConfig({
     { name: "desktop", use: { viewport: { width: 1280, height: 900 }, launchOptions } },
   ],
   webServer: [
-    server("node apps/checker/dist/main.js", 4412, "/health"),
+    server("pnpm exec tsx tools/fake-checker.ts", 4412, "/health"),
     server("node apps/worker/dist/main.js", 4411, "/health"),
     // next start keeps NODE_ENV=test, so the fakes are allowed. verify-startup covers the standalone build.
     server("pnpm --filter @mettles/web start", 4410, "/api/health"),

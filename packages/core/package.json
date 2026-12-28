@@ -4,6 +4,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./limits": "./src/limits/index.ts",
+    "./results": "./src/results/index.ts",
     "./support": "./src/support/index.ts",
     "./providers": "./src/providers/index.ts",
     "./http": "./src/providers/http.ts",

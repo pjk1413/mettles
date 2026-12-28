@@ -6,13 +6,10 @@ import { createServer as createHttpsServer } from "node:https";
 import { createServer as createTcpServer } from "node:net";
 import { TLSSocket } from "node:tls";
 import packet, { type Question } from "dns-packet";
-import type { FixtureNetwork } from "../../../packages/checks/src/net";
+import { fixtureDnsPorts as dnsPorts, fixtureHttpPort as httpPort, fixtureHttpsPort as httpsPort, fixtureOptions } from "../../../packages/checks/src/net/loopback";
 import { defaultDns, type DnsReply } from "./sites";
 
 const loopback = "127.0.0.1";
-const dnsPorts = [4414, 4417];
-const httpPort = 4415;
-const httpsPort = 4416;
 // These public test fixtures are used only by the loopback HTTPS server.
 const key = readFileSync(new URL("./fixture-key.pem", import.meta.url));
 const cert = readFileSync(new URL("./fixture-cert.pem", import.meta.url));
@@ -107,13 +104,7 @@ export async function fixtureInternet() {
   await Promise.all([...dns, ...tcp, http, https].map(server => once(server, "listening")));
 
   return {
-    options: {
-      nameServers: dnsPorts.map(port => ({ address: loopback, port })),
-      httpPort,
-      httpsPort,
-      ca: cert,
-      authoritativePorts: { "93.184.216.34": dnsPorts[0]!, "93.184.216.35": dnsPorts[1]! },
-    } satisfies FixtureNetwork,
+    options: fixtureOptions(cert),
     dnsCalls,
     webCalls,
     dns(name: string, type: Question["type"], rule: DnsReply | DnsRule) {

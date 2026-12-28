@@ -1,4 +1,5 @@
-import { Button, PublicSection, ToolBoard } from "@mettles/ui";
+import { PublicSection, ToolBoard } from "@mettles/ui";
+import { CheckForm } from "../check-form";
 import { PlanCards } from "./plans";
 
 const tools = [
@@ -19,10 +20,7 @@ export default function Home() {
             <h1>The right tool for whatever breaks on a website</h1>
             <div>
               <p>Enter a domain to check its mail, DNS, links and security. You&apos;ll see what&apos;s wrong and exactly how to fix it.</p>
-              <form id="check" action="/notify">
-                <input aria-label="Your domain" type="text" placeholder="northpine.example" />
-                <Button>Run free checks</Button>
-              </form>
+              <CheckForm id="check" />
             </div>
           </div>
           <ToolBoard />

@@ -15,6 +15,13 @@
       "when": 1798491033936,
       "tag": "0001_support_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798495957460,
+      "tag": "0002_free_checks",
+      "breakpoints": true
     }
   ]
 }

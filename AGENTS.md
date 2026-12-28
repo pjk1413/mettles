@@ -64,4 +64,4 @@ Settings live in `.env.local` (copied from `.env.example`). Read them in code on
 ## Current work
 Six lines at most: what is done, what is next, what is blocked.
 
-5 of 25 features are passing. The checker returns Links and Security findings from guarded requests. Next: **F06 Run a free check**.
+6 of 25 features are passing. Visitors can run and share the four free checks, and the worker finishes abandoned results. Next: **F07 Results and fixes**.

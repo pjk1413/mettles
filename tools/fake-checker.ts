@@ -1,0 +1,53 @@
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { fixtureInternet } from "../tests/fixtures/internet";
+
+if (process.env.FAKE_SERVICES !== "1") throw new Error("The loopback checker requires FAKE_SERVICES=1.");
+const fixture = await fixtureInternet();
+const htmlHeaders: Record<string, string> = {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "permissions-policy": "camera=()",
+};
+const sites = ["alpha.example", "beta.example", "northpine.example", "www.northpine.example"];
+for (const name of sites) {
+  fixture.dns(name, "TXT", { answers: [{ name, type: "TXT", data: [Buffer.from("v=spf1 -all")] }] });
+  fixture.dns(name, "MX", { answers: [{ name, type: "MX", data: { preference: 0, exchange: "." } }] });
+  const servers = ["ns1.alpha.example", "ns2.alpha.example"];
+  fixture.dns(name, "NS", { answers: servers.map(data => ({ name, type: "NS", data })) });
+  fixture.dns(name, "SOA", { answers: [{
+    name, type: "SOA", data: { mname: servers[0]!, rname: "hostmaster.alpha.example", serial: 1, refresh: 3600, retry: 600, expire: 7200, minimum: 60 },
+  }] });
+  fixture.web(name, "/", request => request.servername ? {
+    delayMs: 80,
+    headers: name === "beta.example" ? { ...htmlHeaders, "strict-transport-security": "max-age=31536000" } : htmlHeaders,
+    body: name === "beta.example" ? '<a href="/contact">Contact</a>'
+      : '<a href="/hours-2025">Holiday hours</a><a href="/contact">Contact</a><a href="https://beta.example/maps">Find us on the map</a>',
+  } : { delayMs: 80, status: 301, headers: { location: `https://${name}/` } });
+  fixture.web(name, "/hours-2025", { status: 404 });
+}
+fixture.dns("ns1.alpha.example", "A", { answers: [{ name: "ns1.alpha.example", type: "A", data: "93.184.216.34" }] });
+fixture.dns("ns2.alpha.example", "A", { answers: [{ name: "ns2.alpha.example", type: "A", data: "93.184.216.35" }] });
+for (const name of ["ns1.alpha.example", "ns2.alpha.example"]) fixture.dns(name, "AAAA", { answers: [] });
+fixture.dns("_dmarc.beta.example", "TXT", { answers: [{
+  name: "_dmarc.beta.example", type: "TXT", data: [Buffer.from("v=DMARC1; p=reject; rua=mailto:dmarc@beta.example")],
+}] });
+fixture.web("beta.example", "/maps", { status: 403 });
+
+const args = process.argv.includes("--source")
+  ? ["--watch", "--import", "tsx", "apps/checker/src/main.ts"]
+  : ["apps/checker/dist/main.js"];
+const child = spawn(process.execPath, args, { stdio: "inherit", env: { ...process.env, FIXTURE_INTERNET: "1" } });
+const stop = () => { child.kill(); };
+process.once("SIGTERM", stop);
+process.once("SIGINT", stop);
+try {
+  const [code] = await once(child, "exit");
+  process.exitCode = code ?? 0;
+} finally {
+  process.removeListener("SIGTERM", stop);
+  process.removeListener("SIGINT", stop);
+  await fixture.close();
+}

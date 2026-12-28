@@ -109,7 +109,7 @@
    "area": "checks",
    "title": "Domain check",
    "user_visible_behavior": "Mettles can tell whether a site's DNS, certificate, redirects and availability are right.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F02"
    ],

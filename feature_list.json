@@ -54,7 +54,7 @@
    "area": "checker",
    "title": "Safe lookups and the fixture internet",
    "user_visible_behavior": "Nothing visible. The checker can open outside addresses safely, and tests have a pretend internet to check.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F01"
    ],

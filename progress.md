@@ -15,7 +15,7 @@ Newest first. Keep the last three here; move older ones to `docs/history/progres
 ### 2026-12-28: F08 Mail guides and search
 - The four mail guides open free Mail results, and the public pages have canonical metadata, a sitemap, and crawl rules.
 - `pnpm verify` passed (286 tests, builds and startup checks). `pnpm e2e` passed (48 tests).
-- Throttled production phone LCP was at most 1,508 ms on home and 472 ms on the DMARC guide. CLS was 0.0002 on both.
+- After correcting the first Linux CI layout shift, local throttled phone LCP was at most 1,148 ms on home and 744 ms on the DMARC guide. CLS was 0.0000 on both.
 - Removing the result crawler exclusion failed the metadata test. See [F08 evidence](docs/evidence/F08/README.md) for all screenshots and browser checks.
 - Next: F09 Accounts.
 

@@ -7,6 +7,7 @@
 
 | Guide | 390 × 844 | 1280 × 900 |
 |---|---|---|
+| Home | [Phone](Main-phone.png) | [Desktop](Main-desktop.png) |
 | SPF | [Phone](GuideSPF-phone.png) | [Desktop](GuideSPF-desktop.png) |
 | DKIM | [Phone](GuideDKIM-phone.png) | [Desktop](GuideDKIM-desktop.png) |
 | DMARC | [Phone](Guide-phone.png) | [Desktop](Guide-desktop.png) |
@@ -16,7 +17,9 @@ The production performance run used a cold browser cache, 150 ms latency, 1.6 Mb
 
 | Route | Highest LCP across both runs | Highest CLS |
 |---|---:|---:|
-| `/` | 1,508 ms | 0.0002 |
-| `/guides/dmarc` | 472 ms | 0.0002 |
+| `/` | 1,148 ms | 0.0000 |
+| `/guides/dmarc` | 744 ms | 0.0000 |
 
 `pnpm verify` passed with 286 tests, builds, and startup checks. `pnpm e2e` passed all 48 browser tests.
+
+The first Linux CI run measured home CLS of 0.3208. The web app now preloads the approved local font with a metric-adjusted fallback, and the phone navigation leaves enough room for fallback text. The table shows the local rerun after that change.

@@ -11,8 +11,8 @@
 .public-header a { text-decoration: none; }
 .public-header a:hover { text-decoration: underline; }
 .public-nav .wordmark { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
-@media (max-width: 360px) {
-  .public-nav nav { column-gap: 16px; }
+@media (max-width: 420px) {
+  .public-nav nav { column-gap: 18px; }
 }
 .hero-content { padding-block: 44px 52px; }
 .hero-content h1 {

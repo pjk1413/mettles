@@ -4,6 +4,8 @@ const siteAddresses = {
   "alpha.example": { v4: "93.184.216.34", v6: "2606:2800:220:1:248:1893:25c8:1946" },
   "beta.example": { v4: "93.184.216.35" },
   "gamma.example": { v4: "93.184.216.36" },
+  "delta.example": { v4: "93.184.216.37" },
+  "epsilon.example": { v4: "93.184.216.38" },
 } satisfies Record<string, { v4: string; v6?: string }>;
 
 export type DnsReply = { answers?: Answer[]; rcode?: 0 | 2 | 3; delayMs?: number; drop?: boolean; truncated?: boolean };

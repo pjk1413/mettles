@@ -6,12 +6,15 @@
     ".": "./src/index.ts",
     "./net": "./src/net/index.ts",
     "./mail": "./src/mail/index.ts",
-    "./domain-check": "./src/domain-check/index.ts"
+    "./domain-check": "./src/domain-check/index.ts",
+    "./links": "./src/links/index.ts",
+    "./security": "./src/security/index.ts"
   },
   "dependencies": {
     "@mettles/base": "workspace:*",
     "dns-packet": "5.6.1",
     "ipaddr.js": "2.5.0",
+    "node-html-parser": "9.0.24",
     "tldts": "7.6.10",
     "zod": "4.6.7"
   }

@@ -1,6 +1,8 @@
 import { checkDomain, domainInput } from "@mettles/checks/domain-check";
+import { checkLinks, linksInput } from "@mettles/checks/links";
 import { checkMail, mailInput } from "@mettles/checks/mail";
 import type { Network } from "@mettles/checks/net";
+import { checkSecurity, securityInput } from "@mettles/checks/security";
 import { z } from "zod";
 
 type Route = (body: unknown, signal: AbortSignal) => Promise<{ status: number; body: unknown }>;
@@ -21,5 +23,7 @@ export function checkRoutes(network: Network): ReadonlyMap<string, Route> {
     })],
     ["/run/mail", checked(mailInput, async (input, signal) => ({ findings: await checkMail(input, network.dns, signal) }))],
     ["/run/domain", checked(domainInput, (input, signal) => checkDomain(input, network, signal))],
+    ["/run/links", checked(linksInput, (input, signal) => checkLinks(input, network, signal))],
+    ["/run/security", checked(securityInput, (input, signal) => checkSecurity(input, network, signal))],
   ]);
 }

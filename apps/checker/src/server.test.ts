@@ -102,4 +102,21 @@ describe("checks through the local fixture internet", () => {
       statusCode: 200,
     });
   });
+
+  it("runs Links and Security against the fixture routes", async () => {
+    fixture.web(alpha, "/", { headers: { "content-type": "text/html" }, body: '<a href="/missing">Missing</a>' });
+    fixture.web(alpha, "/missing", { status: 404 });
+    const links = await post("links", { url: `http://${alpha}/` });
+    expect(links.status).toBe(200);
+    expect(await links.json()).toMatchObject({ status: "problem", problems: 1, links: [{ code: "link_missing_page", statusCode: 404 }] });
+
+    fixture.web(alpha, "/secure", { headers: { "content-security-policy": "frame-ancestors 'none'" } });
+    const security = await post("security", { url: `https://${alpha}/secure` });
+    expect(security.status).toBe(200);
+    expect(await security.json()).toMatchObject({
+      status: "problem", problems: 1, pageUrl: `https://${alpha}/secure`,
+      findings: expect.arrayContaining([{ name: "frame-protection", status: "pass", code: "header_present",
+        value: "frame-ancestors 'none'", source: "content-security-policy" }]),
+    });
+  });
 });

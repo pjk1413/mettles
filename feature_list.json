@@ -136,7 +136,7 @@
    "area": "checks",
    "title": "Links and security headers checks",
    "user_visible_behavior": "Mettles can find broken links on a page and missing security headers on a site.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F02"
    ],
@@ -151,8 +151,12 @@
     "/run/security reads the six headers from the final HTTPS page. Cases cover each header missing, CSP frame-ancestors standing in for X-Frame-Options, and a weak HSTS max-age.",
     "A page with no links, a non-HTML page and a page over 2 MB each give a clear result."
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "pnpm verify: 271 tests passed, builds and startup checks passed. Offline frozen install passed.",
+    "pnpm e2e: 14 passed. F05 has no changed screens.",
+    "docs/evidence/F05/README.md records the 60-link fixture, limit and fallback tests, header cases and concurrency mutation."
+   ],
+   "notes": "The same two-per-host cap applies to concurrent links checks and redirect destinations. Review: 12/12."
   },
   {
    "id": "F06",

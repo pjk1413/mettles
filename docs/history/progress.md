@@ -10,3 +10,8 @@
 - Built the public pages, launch-list form, support form and error pages. Paid buttons lead to the launch list.
 - `pnpm verify`: 39 tests passed and builds verified. `pnpm e2e`: 14 passed. [Evidence](docs/evidence/F01/README.md) includes both viewports, the persistence mutation and sanitized error behavior.
 - Next: F02.
+
+### 2026-12-28: F02 Safe lookups and the fixture internet
+- Added DNS, HTTP and TLS transports that validate targets before connecting, and loopback fixtures for network tests.
+- `pnpm verify`: 96 tests passed, including the production checker probe. `pnpm e2e`: 14 passed. [Evidence](docs/evidence/F02/README.md) records the network limits, cleanup, and mutation.
+- Next: F03.

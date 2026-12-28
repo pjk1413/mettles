@@ -1,13 +1,13 @@
 import { getServers } from "node:dns";
 import { isIP } from "node:net";
-import { answersForName } from "./answers";
+import { answersForName, dnsOwner } from "./answers";
 import { dnsQuery } from "./dns";
 import { NetworkError, result, within } from "./limits";
 import { isPublicAddress, redirectUrl, targetName, webUrl } from "./target";
-import { networkLimits, type DnsType, type FixtureNetwork, type Network, type RedirectHop, type ResolverAddress, type WebResponse } from "./types";
+import { networkLimits, type DnsType, type FixtureNetwork, type Network, type RequestOptions, type ResolverAddress, type WebResponse } from "./types";
 import { readBody, readCertificate, requestPinned } from "./web";
 
-export { networkLimits, type DnsResponse, type DnsType, type FixtureNetwork, type NetResult, type Network, type RedirectHop, type WebResponse } from "./types";
+export { networkLimits, type DnsResponse, type DnsType, type FixtureNetwork, type NetResult, type Network, type RedirectHop, type RequestOptions, type WebResponse } from "./types";
 
 export function createNetwork({ fakeServices, fixture }: { fakeServices: "0" | "1"; fixture?: FixtureNetwork }): Network {
   const fake = fakeServices === "1";
@@ -29,7 +29,8 @@ export function createNetwork({ fakeServices, fixture }: { fakeServices: "0" | "
     if (answers.some(answer => (answer.type === "A" || answer.type === "AAAA") && !isPublicAddress(answer.data))) throw new NetworkError("refused");
     const [address] = answersForName(host, answers).flatMap(answer =>
       answer.type === "A" || answer.type === "AAAA" ? [answer.data] : []);
-    if (v4.rcode === "NXDOMAIN" || v6.rcode === "NXDOMAIN" || !address) throw new NetworkError("no_address");
+    if (v4.rcode !== v6.rcode) throw new NetworkError("unavailable");
+    if (!address) throw new NetworkError("no_address");
     return address;
   }
 
@@ -41,7 +42,7 @@ export function createNetwork({ fakeServices, fixture }: { fakeServices: "0" | "
   }
 
   async function fetchPage(
-    input: string, method: "GET" | "HEAD", signal: AbortSignal, onRedirect?: (hop: RedirectHop) => void,
+    input: string, { method = "GET", headersOnly, onRedirect, allowUrl, schedule }: RequestOptions, signal: AbortSignal,
   ): Promise<WebResponse> {
     let current = webUrl(input, fake);
     const seen = new Set<string>();
@@ -49,22 +50,26 @@ export function createNetwork({ fakeServices, fixture }: { fakeServices: "0" | "
     while (true) {
       if (seen.has(current.href)) throw new NetworkError("redirect_loop");
       seen.add(current.href);
-      const destination = await pin(current, signal);
-      const step = await within(signal, limits.requestMs, async (requestSignal) => {
-        const response = await requestPinned(current, destination, method, requestSignal, fixture?.ca);
-        const status = response.statusCode!;
-        const headers = response.headers;
-        if ([301, 302, 303, 307, 308].includes(status) && headers.location) {
-          response.destroy();
-          return { location: headers.location, status };
-        }
-        if (method === "HEAD") {
-          response.destroy();
-          return { value: { url: current.href, redirects, status, headers, body: Buffer.alloc(0) } };
-        }
-        const body = await readBody(response, limits.bytes, requestSignal);
-        return { value: { url: current.href, redirects, status, headers, body } };
-      });
+      if (allowUrl && !allowUrl(current)) throw new NetworkError("skipped");
+      const open = async () => {
+        const destination = await pin(current, signal);
+        return within(signal, limits.requestMs, async requestSignal => {
+          const response = await requestPinned(current, destination, method, requestSignal, fixture?.ca);
+          const status = response.statusCode!;
+          const headers = response.headers;
+          if ([301, 302, 303, 307, 308].includes(status) && headers.location) {
+            response.destroy();
+            return { location: headers.location, status };
+          }
+          if (method === "HEAD" || headersOnly) {
+            response.destroy();
+            return { value: { url: current.href, redirects, status, headers, body: Buffer.alloc(0) } };
+          }
+          const body = await readBody(response, limits.bytes, requestSignal);
+          return { value: { url: current.href, redirects, status, headers, body } };
+        });
+      };
+      const step = await (schedule ? schedule(dnsOwner(current.hostname), open) : open());
       if (step.value) return step.value;
       if (redirects.length >= limits.redirects) throw new NetworkError("redirect_limit");
       const next = redirectUrl(step.location, current, fake);
@@ -83,8 +88,8 @@ export function createNetwork({ fakeServices, fixture }: { fakeServices: "0" | "
       const endpoint = { address: fixture ? "127.0.0.1" : address, port };
       return dnsQuery([endpoint], limits.dnsMs, targetName(name, fake), type, scope, false);
     })),
-    request: (url, { method = "GET", signal, onRedirect } = {}) =>
-      result(() => within(signal, limits.checkMs, scope => fetchPage(url, method, scope, onRedirect))),
+    request: (url, options = {}) =>
+      result(() => within(options.signal, limits.checkMs, scope => fetchPage(url, options, scope))),
     certificate: (input, signal) => result(() => within(signal, limits.checkMs, async scope => {
       const url = webUrl(input, fake);
       if (url.protocol !== "https:") throw new NetworkError("refused");

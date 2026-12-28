@@ -3,7 +3,7 @@ import type { PeerCertificate } from "node:tls";
 import type { Answer, Question } from "dns-packet";
 
 export type Failure = "refused" | "timeout" | "unavailable" | "connection_refused" | "no_address" |
-  "body_limit" | "redirect_loop" | "redirect_limit";
+  "body_limit" | "redirect_loop" | "redirect_limit" | "skipped";
 
 export type NetResult<T> = { ok: true; value: T } | { ok: false; reason: Failure };
 
@@ -40,11 +40,18 @@ export type FixtureNetwork = {
   timeouts?: Partial<Pick<typeof networkLimits, "dnsMs" | "requestMs" | "checkMs">>;
 };
 
+export type RequestOptions = {
+  method?: "GET" | "HEAD";
+  headersOnly?: boolean;
+  signal?: AbortSignal;
+  onRedirect?: (hop: RedirectHop) => void;
+  allowUrl?: (url: URL) => boolean;
+  schedule?: <T>(host: string, open: () => Promise<T>) => Promise<T>;
+};
+
 export type Network = {
   dns(name: string, type: DnsType, signal?: AbortSignal): Promise<NetResult<DnsResponse>>;
   dnsAt(server: string, name: string, type: DnsType, signal?: AbortSignal): Promise<NetResult<DnsResponse>>;
-  request(url: string, options?: {
-    method?: "GET" | "HEAD"; signal?: AbortSignal; onRedirect?: (hop: RedirectHop) => void;
-  }): Promise<NetResult<WebResponse>>;
+  request(url: string, options?: RequestOptions): Promise<NetResult<WebResponse>>;
   certificate(url: string, signal?: AbortSignal): Promise<NetResult<Certificate>>;
 };

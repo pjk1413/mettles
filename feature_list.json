@@ -81,7 +81,7 @@
    "area": "checks",
    "title": "Mail check",
    "user_visible_behavior": "Mettles can tell whether a domain's SPF, MX, DMARC and DKIM records are right.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F02"
    ],

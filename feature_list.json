@@ -233,7 +233,7 @@
    "area": "web",
    "title": "Mail guides and search",
    "user_visible_behavior": "Someone searching for help with SPF, DKIM, DMARC or MX finds a short, useful guide and can check their domain from it.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F07"
    ],

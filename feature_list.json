@@ -233,7 +233,7 @@
    "area": "web",
    "title": "Mail guides and search",
    "user_visible_behavior": "Someone searching for help with SPF, DKIM, DMARC or MX finds a short, useful guide and can check their domain from it.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F07"
    ],
@@ -249,8 +249,13 @@
     "The pages' main text is in the HTML the server sends.",
     "On a production build, Playwright with a throttled phone profile measures Largest Contentful Paint under 2.5 s on / and /guides/dmarc, and layout shift under 0.1."
    ],
-   "evidence": [],
-   "notes": "The commands in the guides must agree with the rules in CHECKS.md."
+   "evidence": [
+    "pnpm verify: pass (286 tests, builds, startup checks)",
+    "pnpm e2e: 48 passed; all four guides opened Mail, including an SPF submission without JS; verified the twelve public pages and crawl rules in server responses",
+    "Throttled production phone worst of two runs: / LCP 1508 ms, /guides/dmarc LCP 472 ms; CLS 0.0002 each",
+    "Four approved-screen comparisons at 390 and 1280 px and mutation check: docs/evidence/F08/README.md"
+   ],
+   "notes": "The commands in the guides must agree with the rules in CHECKS.md. The DMARC guide is canonical at /dmarc, with /guides/dmarc serving the same page for the performance check. Review: 12/12."
   },
   {
    "id": "F09",

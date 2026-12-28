@@ -1,5 +1,8 @@
 import { PublicHero, PublicSection } from "@mettles/ui";
 import { NotifyForm } from "../forms";
+import { pageMetadata } from "../../public-pages";
+
+export const metadata = pageMetadata("/notify");
 
 export default function Notify() {
   return (

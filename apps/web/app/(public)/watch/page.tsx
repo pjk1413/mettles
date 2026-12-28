@@ -1,4 +1,7 @@
 import { ButtonLink, Panel, PlainTable, PublicHero, PublicSection } from "@mettles/ui";
+import { pageMetadata } from "../../public-pages";
+
+export const metadata = pageMetadata("/watch");
 
 const answers = [
   ["What changed?", "The old value and the new one, side by side."],

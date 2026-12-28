@@ -1,5 +1,8 @@
 import { pendingText } from "@mettles/core";
 import { LegalPage } from "../legal";
+import { pageMetadata } from "../../public-pages";
+
+export const metadata = pageMetadata("/terms");
 
 const sections = [
   ["What Mettles does", "It checks public records, web pages, forms and jobs you ask it to, and tells you what it finds. It can miss things, and it doesn't guarantee that a site or its email works."],

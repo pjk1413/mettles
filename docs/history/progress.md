@@ -27,3 +27,9 @@
 - `pnpm verify` passed (243 tests, builds and startup checks). `pnpm e2e` passed (14 tests).
 - The five-day certificate test caught a reduced problem threshold. See [F04 evidence](docs/evidence/F04/README.md).
 - Next: F05 Links and security headers checks.
+
+### 2026-12-28: F05 Links and security headers checks
+- The checker returns Links and Security findings from guarded requests.
+- `pnpm verify` passed (271 tests, builds and startup checks). `pnpm e2e` passed (14 tests).
+- The shared redirect fixture detected a third concurrent request when the limit was raised. See [F05 evidence](docs/evidence/F05/README.md).
+- Next: F06 Run a free check.

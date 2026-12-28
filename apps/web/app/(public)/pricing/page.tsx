@@ -1,5 +1,8 @@
 import { PlainTable, PublicHero, PublicSection, Questions } from "@mettles/ui";
 import { PlanCards } from "../plans";
+import { pageMetadata } from "../../public-pages";
+
+export const metadata = pageMetadata("/pricing");
 
 const comparison = [
   ["Price", "Free", "$12 a month", "$49 a month"],

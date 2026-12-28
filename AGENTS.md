@@ -64,4 +64,4 @@ Settings live in `.env.local` (copied from `.env.example`). Read them in code on
 ## Current work
 Six lines at most: what is done, what is next, what is blocked.
 
-7 of 25 features are passing. The four result pages explain findings, show suggested values, and support fresh rechecks and saved DKIM selectors. Next: **F08 Mail guides and search**.
+8 of 25 features are passing. The four mail guides open free Mail results, and the public pages have canonical metadata, a sitemap, and crawl rules. Next: **F09 Accounts**.

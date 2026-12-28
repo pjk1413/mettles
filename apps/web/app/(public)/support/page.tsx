@@ -2,6 +2,9 @@ import { pendingText } from "@mettles/core";
 import { messageLength } from "@mettles/core/support";
 import { Panel, PublicHero, PublicSection, Questions } from "@mettles/ui";
 import { SupportForm } from "../forms";
+import { pageMetadata } from "../../public-pages";
+
+export const metadata = pageMetadata("/support");
 
 const questions = [
   ["Why did I get an alert for a change I made?", 'We can\'t tell who made a change. Choose "This was expected" and we\'ll treat the new value as normal.'],

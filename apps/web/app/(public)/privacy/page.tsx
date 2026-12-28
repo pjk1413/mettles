@@ -1,5 +1,8 @@
 import { pendingText } from "@mettles/core";
 import { LegalPage } from "../legal";
+import { pageMetadata } from "../../public-pages";
+
+export const metadata = pageMetadata("/privacy");
 
 const sections = [
   ["What we keep", "Your email address, the domains, pages, forms and jobs you add, what our checks find, and your plan and payment status."],

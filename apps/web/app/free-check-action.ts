@@ -17,6 +17,9 @@ export async function submitFreeCheck(_state: FreeCheckState, form: FormData): P
     reportError(error, "POST");
     redirect("/unavailable");
   }
-  if (result.state === "started") redirect(`/r/${result.key}`);
+  if (result.state === "started") {
+    const detail = form.get("destination") === "mail" ? "/mail" : "";
+    redirect(`/r/${result.key}${detail}`);
+  }
   return { domain: domain.slice(0, 250), error: result.state, seconds: result.state === "limited" ? result.retrySeconds : undefined };
 }

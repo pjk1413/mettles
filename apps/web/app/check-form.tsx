@@ -5,11 +5,14 @@ import { useActionState, useId } from "react";
 import { waitText } from "./check-copy";
 import { submitFreeCheck } from "./free-check-action";
 
-export function CheckForm({ domain = "", button = "Run free checks", id }: { domain?: string; button?: string; id?: string }) {
+export function CheckForm({ domain = "", button = "Run free checks", id, destination }: {
+  domain?: string; button?: string; id?: string; destination?: "mail";
+}) {
   const [state, action, pending] = useActionState(submitFreeCheck, {});
   const message = useId();
   return (
     <form id={id} className="check-form" action={action} noValidate>
+      {destination && <input type="hidden" name="destination" value={destination} />}
       <input aria-label="Your domain" name="domain" type="text" placeholder="northpine.example" defaultValue={state.domain ?? domain}
         maxLength={1024} required aria-invalid={state.error === "invalid"} aria-describedby={state.error ? message : undefined} />
       <Button type="submit" disabled={pending}>{button}</Button>

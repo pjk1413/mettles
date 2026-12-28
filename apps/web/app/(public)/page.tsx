@@ -1,6 +1,9 @@
 import { PublicSection, ToolBoard } from "@mettles/ui";
 import { CheckForm } from "../check-form";
 import { PlanCards } from "./plans";
+import { pageMetadata } from "../public-pages";
+
+export const metadata = pageMetadata("/");
 
 const tools = [
   ["Mail", "Missing or broken SPF, DKIM, DMARC and MX records"],

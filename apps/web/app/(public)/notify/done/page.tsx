@@ -1,4 +1,7 @@
 import { ButtonLink, PublicHero, PublicSection } from "@mettles/ui";
+import { pageMetadata } from "../../../public-pages";
+
+export const metadata = pageMetadata("/notify/done");
 
 export default function NotifyDone() {
   return (

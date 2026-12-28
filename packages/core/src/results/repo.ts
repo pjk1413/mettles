@@ -16,7 +16,7 @@ export async function findResult(keyHash: string, at: Date) {
 }
 
 export function partsFor(resultId: string) {
-  return db().select({ tool: resultParts.tool, status: resultParts.status, value: resultParts.value })
+  return db().select({ tool: resultParts.tool, status: resultParts.status, value: resultParts.value, selector: resultParts.selector })
     .from(resultParts).where(eq(resultParts.resultId, resultId));
 }
 
@@ -41,9 +41,11 @@ export async function claim(resultId: string, tool: ResultTool, at: Date, leaseU
   return transaction(async () => {
     const eligible = and(eq(resultParts.resultId, resultId), eq(resultParts.tool, tool), due(at));
     const [claim] = await db().update(resultParts).set({
-      status: "running", leaseUntil, attempts: sql`${resultParts.attempts} + 1`,
-    }).where(and(eligible, lt(resultParts.attempts, maxAttempts))).returning({ attempt: resultParts.attempts });
-    if (claim) return { state: "claimed" as const, attempt: claim.attempt };
+      status: "running", leaseUntil, attempts: sql`${resultParts.attempts} + 1`, leaseRevision: sql`${resultParts.leaseRevision} + 1`,
+    }).where(and(eligible, lt(resultParts.attempts, maxAttempts))).returning({
+      attempt: resultParts.attempts, revision: resultParts.leaseRevision, selector: resultParts.selector,
+    });
+    if (claim) return { state: "claimed" as const, ...claim };
     const exhausted = await db().update(resultParts).set({
       status: "done", leaseUntil: null, value: { tool: "unavailable" },
     }).where(and(eligible, gte(resultParts.attempts, maxAttempts))).returning({ tool: resultParts.tool });
@@ -51,13 +53,14 @@ export async function claim(resultId: string, tool: ResultTool, at: Date, leaseU
   });
 }
 
-export async function finish(resultId: string, tool: ResultTool, attempt: number, value: PartValue | null): Promise<boolean> {
+export async function finish(resultId: string, tool: ResultTool, attempt: number, revision: number, value: PartValue | null): Promise<boolean> {
   const retry = !value && attempt < maxAttempts;
   const changed = await db().update(resultParts).set({
     status: retry ? "waiting" : "done", leaseUntil: null,
     value: retry ? null : value ?? { tool: "unavailable" },
   }).where(and(
-    eq(resultParts.resultId, resultId), eq(resultParts.tool, tool), eq(resultParts.attempts, attempt), eq(resultParts.status, "running"),
+    eq(resultParts.resultId, resultId), eq(resultParts.tool, tool), eq(resultParts.attempts, attempt),
+    eq(resultParts.leaseRevision, revision), eq(resultParts.status, "running"),
   )).returning({ tool: resultParts.tool });
   return changed.length > 0;
 }
@@ -65,4 +68,13 @@ export async function finish(resultId: string, tool: ResultTool, attempt: number
 export async function removeExpired(at: Date): Promise<number> {
   const deleted = await db().delete(results).where(lte(results.expiresAt, at)).returning({ id: results.id });
   return deleted.length;
+}
+
+export async function resetPart(resultId: string, tool: ResultTool, selector?: string): Promise<boolean> {
+  const changed = await db().update(resultParts).set({
+    status: "waiting", attempts: 0, value: null, leaseUntil: null,
+    ...(selector === undefined ? {} : { selector }),
+  }).where(and(eq(resultParts.resultId, resultId), eq(resultParts.tool, tool), eq(resultParts.status, "done")))
+    .returning({ tool: resultParts.tool });
+  return changed.length > 0;
 }

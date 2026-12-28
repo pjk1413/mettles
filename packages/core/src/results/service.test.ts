@@ -36,7 +36,7 @@ it("stores only a key hash and claims a part once across concurrent calls", asyn
   run.mockResolvedValue(output);
   await Promise.all([runResultPart(key, "mail"), runResultPart(key, "mail"), runResultPart(key, "mail")]);
   expect(run).toHaveBeenCalledOnce();
-  expect(run).toHaveBeenCalledWith("mail", alpha);
+  expect(run).toHaveBeenCalledWith("mail", alpha, undefined);
   const [row] = await db().select().from(results).where(eq(results.domain, alpha));
   expect(row?.keyHash).toMatch(/^[0-9a-f]{64}$/);
   expect(JSON.stringify(row)).not.toContain(key);
@@ -125,4 +125,33 @@ it("lets a tick finish a result that the browser never visits", async () => {
     { tool: "mail", status: "done" }, { tool: "domain", status: "done" },
     { tool: "links", status: "done" }, { tool: "security", status: "done" },
   ] } });
+});
+
+it("reruns a completed mail part at the same link and keeps the DKIM selector", async () => {
+  const key = await resultKey("recheck.example");
+  run.mockResolvedValue(output);
+  await runResultPart(key, "mail");
+  const { recheckResultPart } = await import("./index");
+  expect(await recheckResultPart(key, "mail", "192.0.2.83", "s1")).toEqual({ state: "started" });
+  expect(run).toHaveBeenCalledTimes(2);
+  expect(run).toHaveBeenLastCalledWith("mail", "recheck.example", "s1");
+  expect(await lookupResult(key)).toMatchObject({ state: "ready", result: {
+    parts: [{ tool: "mail", status: "done", selector: "s1" }, { tool: "domain" }, { tool: "links" }, { tool: "security" }],
+  } });
+
+  const { claim, finish, resetPart } = await import("./repo");
+  const [row] = await db().select().from(results).where(eq(results.domain, "recheck.example"));
+  const id = row!.id;
+  const started = new Date(at);
+  const until = new Date(at + 120_000);
+  await resetPart(id, "mail");
+  const old = await claim(id, "mail", started, until);
+  if (old.state !== "claimed") throw new Error("Expected a mail lease.");
+  expect(await finish(id, "mail", old.attempt, old.revision, { tool: "mail", data: output })).toBe(true);
+  await resetPart(id, "mail");
+  const current = await claim(id, "mail", started, until);
+  if (current.state !== "claimed") throw new Error("Expected a new mail lease.");
+  expect(current.attempt).toBe(old.attempt);
+  expect(await finish(id, "mail", old.attempt, old.revision, { tool: "unavailable" })).toBe(false);
+  expect(await finish(id, "mail", current.attempt, current.revision, { tool: "mail", data: output })).toBe(true);
 });

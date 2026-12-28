@@ -42,3 +42,60 @@
 @media (max-width: 750px) {
   .result-columns { grid-template-columns: 1fr; gap: 28px; }
 }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(100%); white-space: nowrap; }
+.wide-detail { grid-template-columns: minmax(0, 2.65fr) minmax(240px, 1fr); gap: 56px; }
+.fix-box { margin-bottom: 30px; }
+.fix-box > :last-child { margin-bottom: 0; }
+.fix-box h2 { margin: 0 0 6px; font-size: 24px; line-height: 1.15; }
+.fix-box h3 { margin: 0 0 10px; font-size: 18px; }
+.fix-box p { margin: 0 0 12px; overflow-wrap: anywhere; }
+.detail-heading { display: flex; gap: 16px; align-items: start; }
+.detail-mark { display: grid; place-items: center; flex: none; width: 25px; height: 25px; border-radius: 50%; color: var(--paper); background: var(--quiet); }
+.mark-pass { background: var(--good); }
+.mark-problem { background: var(--alert); font-weight: 800; }
+.fix-steps { margin: 22px 0 12px; }
+.fix-steps ol { padding-left: 26px; margin: 0; }
+.fix-steps li + li { margin-top: 5px; }
+.fix-values { margin: 14px 0; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.fix-values > div { display: grid; grid-template-columns: 65px minmax(0,1fr); gap: 12px; }
+.fix-values > div + div { margin-top: 6px; }
+.fix-values dt, .fix-values dd { margin: 0; font: 15px/1.5 var(--mono); overflow-wrap: anywhere; }
+.fix-values dt { color: var(--muted); }
+.fix-actions { display: flex; align-items: start; flex-wrap: wrap; gap: 8px; margin: 16px 0 12px; }
+.copy-control { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.copy-control [role="status"] { font-size: 15px; }
+.share-steps summary { list-style: none; }
+.share-steps > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.detail-note { font-size: 15px; }
+.record-block { margin: 22px 0 12px; }
+.record-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap: 12px 6px; }
+.record-part { min-width: 0; }
+.record-part code { display: block; padding: 12px; border-radius: 6px; color: var(--paper); background: var(--blue); font: 600 15px/1.4 var(--mono); overflow-wrap: anywhere; }
+.fix-box .record-part code { background: var(--ink); }
+.fix-box .record-part .record-key-part { color: var(--ink); background: var(--orange); }
+.record-part strong { display: block; position: relative; margin-top: 12px; }
+.record-part strong::before { content: ""; position: absolute; left: 12px; bottom: 100%; height: 12px; border-left: 2px solid currentColor; }
+.record-part p { margin: 2px 0 0; }
+.finding-row { display: flex; align-items: start; gap: 12px; padding-block: 22px; border-top: 1px solid var(--line); }
+.finding-row > div { min-width: 0; flex: 1; }
+.finding-row h2, .detail-section-heading, .unknown-links h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.15; }
+.finding-row p { margin: 4px 0 10px; }
+.detail-values, .redirect-list { margin: 10px 0 0; padding: 0; list-style: none; }
+.detail-values code, .redirect-list code { font: 15px/1.6 var(--mono); overflow-wrap: anywhere; }
+.redirect-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; }
+.redirect-list li { min-width: 0; }
+.redirect-list code { display: block; padding: 10px 14px; color: var(--paper); background: var(--blue); border-radius: 6px; }
+.redirect-list strong { display: block; margin-top: 8px; }
+.selector-form { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.selector-form > div { flex: 1 1 120px; min-width: 0; max-width: 195px; }
+.selector-form label { display: block; margin-bottom: 5px; font-weight: 700; }
+.selector-form input { box-sizing: border-box; height: 48px; width: 100%; padding: 0 12px; border: 1px solid var(--field); border-radius: 8px; font: 15px var(--mono); }
+.recheck-error { width: 100%; margin: 5px 0 0; color: var(--alert-text); }
+.page-title, .unknown-links code { overflow-wrap: anywhere; }
+@media (max-width: 750px) {
+  .wide-detail { grid-template-columns: 1fr; gap: 28px; }
+  .redirect-list { grid-template-columns: 1fr; }
+  .result-mail .result-aside .copy-control { display: flex; }
+  .result-mail .result-aside .button { width: 100%; }
+}

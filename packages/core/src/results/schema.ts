@@ -14,6 +14,8 @@ export const resultParts = pgTable("result_parts", {
   tool: text().$type<ResultTool>().notNull(),
   status: text().$type<PartStatus>().notNull().default("waiting"),
   attempts: integer().notNull().default(0),
+  leaseRevision: integer("lease_revision").notNull().default(0),
+  selector: text(),
   leaseUntil: timestamp("lease_until", { withTimezone: true }),
   value: jsonb().$type<PartValue>(),
 }, table => [

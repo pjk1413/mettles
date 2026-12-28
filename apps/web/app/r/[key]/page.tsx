@@ -3,9 +3,6 @@ import { notFound, redirect } from "next/navigation";
 import { Advance } from "./advance";
 import { Checking } from "./checking";
 import { CheckSummary } from "./summary";
-import "./result.css";
-
-export const metadata = { robots: { index: false, follow: false } };
 
 export default async function ResultPage({ params, searchParams }: {
   params: Promise<{ key: string }>;

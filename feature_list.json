@@ -200,7 +200,7 @@
    "area": "results",
    "title": "Results and fixes",
    "user_visible_behavior": "Each of the four results explains what's wrong in plain words and shows exactly how to fix it.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F06"
    ],
@@ -219,8 +219,12 @@
     "Each page says what the check doesn't tell you. Unknown findings read as 'couldn't be checked' with the likely reason.",
     "A result holding HTML in a record, page title and link text shows it as text."
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "pnpm verify: 286 tests passed, builds and startup checks passed.",
+    "pnpm e2e: 34 passed, including a changed DMARC fixture, saved DKIM selector, copy/email content, and escaped result text.",
+    "docs/evidence/F07/README.md records the lease-revision mutation and all four screens at 390 and 1280 px."
+   ],
+   "notes": "Fresh rechecks keep the same result URL and are covered by the free-check limit and pause switch. Review: 12/12."
   },
   {
    "id": "F08",

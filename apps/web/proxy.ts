@@ -1,7 +1,7 @@
 import { keyStatus } from "@mettles/core/results";
 import { NextResponse, type NextRequest } from "next/server";
 
-export const config = { matcher: "/r/:key" };
+export const config = { matcher: "/r/:key/:tool?" };
 
 const privacy = {
   "cache-control": "no-store",

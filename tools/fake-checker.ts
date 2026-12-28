@@ -1,8 +1,13 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { createServer } from "node:http";
+import { sameSecret } from "../packages/base/src";
+import { ed25519FixtureKey } from "../tests/fixtures/mail-cases";
 import { fixtureInternet } from "../tests/fixtures/internet";
 
 if (process.env.FAKE_SERVICES !== "1") throw new Error("The loopback checker requires FAKE_SERVICES=1.");
+const enableControl = process.argv.includes("--control");
+if (enableControl && process.env.NODE_ENV !== "test") throw new Error("Fixture controls require NODE_ENV=test.");
 const fixture = await fixtureInternet();
 const htmlHeaders: Record<string, string> = {
       "content-type": "text/html",
@@ -36,6 +41,31 @@ fixture.dns("_dmarc.beta.example", "TXT", { answers: [{
 }] });
 fixture.web("beta.example", "/maps", { status: 403 });
 
+const dkimName = "s1._domainkey.alpha.example";
+fixture.dns(dkimName, "TXT", { answers: [{ name: dkimName, type: "TXT", data: [Buffer.from(`v=DKIM1; k=ed25519; p=${ed25519FixtureKey}`)] }] });
+const hostile = "html.example";
+const injectedText = "<img src=x onerror=window.fixtureInjected=1>";
+fixture.dns(hostile, "TXT", { answers: [{ name: hostile, type: "TXT", data: [Buffer.from(`v=spf1 ${injectedText} -all`)] }] });
+fixture.web(hostile, "/", {
+  headers: { "content-type": "text/html" },
+  body: '<title>Title &lt;img src=x onerror=window.fixtureInjected=1&gt;</title><a href="/missing">Link &lt;img src=x onerror=window.fixtureInjected=1&gt;</a>',
+});
+fixture.web(hostile, "/missing", { status: 404 });
+
+const control = enableControl ? createServer((request, response) => {
+  const token = request.headers["x-checker-token"]?.toString();
+  if (!sameSecret(token, process.env.CHECKER_TOKEN ?? "")) return void response.writeHead(401).end();
+  if (request.method !== "POST" || !["/dmarc/present", "/dmarc/missing"].includes(request.url ?? "")) {
+    return void response.writeHead(404).end();
+  }
+  const name = "_dmarc.alpha.example";
+  fixture.dns(name, "TXT", { answers: request.url === "/dmarc/present" ? [{
+    name, type: "TXT", data: [Buffer.from("v=DMARC1; p=reject; rua=mailto:dmarc@alpha.example")],
+  }] : [] });
+  response.writeHead(204).end();
+}).listen(4413, "127.0.0.1") : undefined;
+if (control) await once(control, "listening");
+
 const args = process.argv.includes("--source")
   ? ["--watch", "--import", "tsx", "apps/checker/src/main.ts"]
   : ["apps/checker/dist/main.js"];
@@ -49,5 +79,9 @@ try {
 } finally {
   process.removeListener("SIGTERM", stop);
   process.removeListener("SIGINT", stop);
+  if (control) {
+    control.closeAllConnections();
+    await new Promise<void>(resolve => control.close(() => resolve()));
+  }
   await fixture.close();
 }

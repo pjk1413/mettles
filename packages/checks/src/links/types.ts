@@ -20,6 +20,7 @@ export type LinkFinding = {
 };
 export type LinksResult = {
   pageUrl: string | null;
+  pageTitle?: string | null;
   status: LinkStatus;
   code: string;
   problems: number;

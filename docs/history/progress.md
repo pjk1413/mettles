@@ -21,3 +21,9 @@
 - `pnpm verify` passed (198 tests, builds and startup checks). `pnpm e2e` passed (14 tests).
 - The 11-lookup test caught a raised limit. See [F03 evidence](docs/evidence/F03/README.md) for the rule cases and per-lookup DNS failures.
 - Next: F04 Domain check.
+
+### 2026-12-28: F04 Domain check
+- The checker returns domain findings and the record, certificate, and redirect values Watch will compare.
+- `pnpm verify` passed (243 tests, builds and startup checks). `pnpm e2e` passed (14 tests).
+- The five-day certificate test caught a reduced problem threshold. See [F04 evidence](docs/evidence/F04/README.md).
+- Next: F05 Links and security headers checks.

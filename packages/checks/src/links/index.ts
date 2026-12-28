@@ -86,8 +86,8 @@ export function checkLinks(input: LinksInput, network: Network, parent?: AbortSi
     } catch {
       return empty("unknown", "links_page_unreadable", url);
     }
-    const { targets, limited, allowed } = extracted;
-    if (!targets.length) return empty("pass", "links_empty", url);
+    const { targets, pageTitle, limited, allowed } = extracted;
+    if (!targets.length) return { ...empty("pass", "links_empty", url), pageTitle };
     const options = { signal, allowUrl: allowed, schedule };
     const links: LinkFinding[] = [];
     let next = 0;
@@ -100,7 +100,7 @@ export function checkLinks(input: LinksInput, network: Network, parent?: AbortSi
     await Promise.all(Array.from({ length: Math.min(10, targets.length) }, worker));
     const problems = links.filter(link => link.status === "problem").length;
     return {
-      pageUrl: url,
+      pageUrl: url, pageTitle,
       status: problems ? "problem" : links.some(link => link.status === "unknown") ? "unknown" : "pass",
       code: "links_checked", problems, limited, links,
     };

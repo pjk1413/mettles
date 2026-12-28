@@ -20,7 +20,7 @@ export async function callChecker<T extends CheckTool>(tool: T, domain: string, 
   const body = tool === "mail" ? { domain, selector } : tool === "domain" ? { domain }
     : { url: `${tool === "security" ? "https" : "http"}://${domain}/` };
   const response = await fetch(new URL(`/run/${tool}`, settings.CHECKER_URL), {
-    method: "POST", headers, body: JSON.stringify(body), redirect: "error", signal: AbortSignal.timeout(65_000),
+    method: "POST", cache: "no-store", headers, body: JSON.stringify(body), redirect: "error", signal: AbortSignal.timeout(65_000),
   });
   if (!response.ok) throw new Error("The checker did not finish.");
   return await response.json() as CheckPayloads[T];

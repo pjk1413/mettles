@@ -1,0 +1,25 @@
+import { checkDomain, domainInput } from "@mettles/checks/domain-check";
+import { checkMail, mailInput } from "@mettles/checks/mail";
+import type { Network } from "@mettles/checks/net";
+import { z } from "zod";
+
+type Route = (body: unknown, signal: AbortSignal) => Promise<{ status: number; body: unknown }>;
+
+function checked<T>(schema: z.ZodType<T>, run: (input: T, signal: AbortSignal) => Promise<unknown>): Route {
+  return async (body, signal) => {
+    const parsed = schema.safeParse(body);
+    if (!parsed.success) return { status: 400, body: { error: { code: "bad_input", message: parsed.error.issues[0]?.message } } };
+    return { status: 200, body: await run(parsed.data, signal) };
+  };
+}
+
+export function checkRoutes(network: Network): ReadonlyMap<string, Route> {
+  return new Map([
+    ["/run/network", checked(z.strictObject({ url: z.string().min(1).max(2048) }), async ({ url }, signal) => {
+      const check = await network.request(url, { method: "HEAD", signal });
+      return check.ok ? { status: "reachable", httpStatus: check.value.status } : { status: "unknown", reason: check.reason };
+    })],
+    ["/run/mail", checked(mailInput, async (input, signal) => ({ findings: await checkMail(input, network.dns, signal) }))],
+    ["/run/domain", checked(domainInput, (input, signal) => checkDomain(input, network, signal))],
+  ]);
+}

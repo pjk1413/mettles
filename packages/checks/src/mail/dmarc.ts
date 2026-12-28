@@ -1,5 +1,6 @@
+import { txtRecords } from "../net/answers";
 import { getDomain } from "tldts";
-import { finding, tags, txtRecords } from "./records";
+import { finding, tags } from "./records";
 import type { Lookup, MailFinding } from "./types";
 
 async function readDmarc(domain: string, dns: Lookup) {

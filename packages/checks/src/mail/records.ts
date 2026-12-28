@@ -1,22 +1,5 @@
-import type { Answer } from "dns-packet";
-import { answersForName } from "../net/answers";
 import type { Status } from "../types";
 import type { MailFinding, MailKind, MailPart } from "./types";
-
-const txtLimit = 16_384;
-type TxtRecord = { text: string; valid: boolean };
-
-export function txtRecords(name: string, answers: Answer[]): TxtRecord[] {
-  return answersForName(name, answers).flatMap(answer => {
-    if (answer.type !== "TXT") return [];
-    const data = Array.isArray(answer.data) ? answer.data : [answer.data];
-    const chunks = data.map(part => typeof part === "string" ? Buffer.from(part) : part);
-    const size = chunks.reduce((bytes, part) => bytes + part.length, 0);
-    const text = Buffer.concat(chunks, Math.min(size, txtLimit)).toString("utf8");
-    const printable = /^[ -~]*$/.test(text);
-    return [{ text: printable ? text : text.replace(/[^ -~]/g, "�"), valid: size <= txtLimit && printable }];
-  });
-}
 
 export function tags(text: string): { tags: Map<string, string>; parts: MailPart[] } | undefined {
   const fields = new Map<string, string>();

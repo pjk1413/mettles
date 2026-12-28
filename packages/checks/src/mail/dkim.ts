@@ -1,5 +1,6 @@
+import { txtRecords } from "../net/answers";
 import { createPublicKey } from "node:crypto";
-import { finding, tags, txtRecords } from "./records";
+import { finding, tags } from "./records";
 import type { Lookup, MailFinding } from "./types";
 
 function base64(value: string): Buffer | undefined {

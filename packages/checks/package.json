@@ -5,7 +5,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./net": "./src/net/index.ts",
-    "./mail": "./src/mail/index.ts"
+    "./mail": "./src/mail/index.ts",
+    "./domain-check": "./src/domain-check/index.ts"
   },
   "dependencies": {
     "@mettles/base": "workspace:*",

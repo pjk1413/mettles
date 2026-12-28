@@ -109,7 +109,7 @@
    "area": "checks",
    "title": "Domain check",
    "user_visible_behavior": "Mettles can tell whether a site's DNS, certificate, redirects and availability are right.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F02"
    ],
@@ -122,8 +122,12 @@
     "The DNS provider's name comes back for the listed name servers, and null for others. Look-alike names such as cloudflare.com.evil.example give null.",
     "The result includes the values Watch will need later: record sets, certificate dates and issuer, each redirect hop, status code and time taken."
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "pnpm verify: 243 tests passed, including 44 domain fixtures and the authenticated route.",
+    "pnpm e2e: 14 passed. F04 does not change a screen.",
+    "docs/evidence/F04/README.md records TLS and DNS cases, HTTP outcomes, provider matching, and the certificate mutation."
+   ],
+   "notes": "Malformed UTF-8 TXT stays unknown in Watch snapshots. The CheckDomain UI is due in F07. Review: 12/12."
   },
   {
    "id": "F05",

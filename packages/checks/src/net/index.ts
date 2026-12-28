@@ -4,10 +4,10 @@ import { answersForName } from "./answers";
 import { dnsQuery } from "./dns";
 import { NetworkError, result, within } from "./limits";
 import { isPublicAddress, redirectUrl, targetName, webUrl } from "./target";
-import { networkLimits, type DnsType, type FixtureNetwork, type Network, type ResolverAddress, type WebResponse } from "./types";
+import { networkLimits, type DnsType, type FixtureNetwork, type Network, type RedirectHop, type ResolverAddress, type WebResponse } from "./types";
 import { readBody, readCertificate, requestPinned } from "./web";
 
-export { networkLimits, type DnsResponse, type DnsType, type FixtureNetwork, type NetResult, type Network, type WebResponse } from "./types";
+export { networkLimits, type DnsResponse, type DnsType, type FixtureNetwork, type NetResult, type Network, type RedirectHop, type WebResponse } from "./types";
 
 export function createNetwork({ fakeServices, fixture }: { fakeServices: "0" | "1"; fixture?: FixtureNetwork }): Network {
   const fake = fakeServices === "1";
@@ -22,20 +22,27 @@ export function createNetwork({ fakeServices, fixture }: { fakeServices: "0" | "
     return dnsQuery(resolvers, limits.dnsMs, targetName(name, fake), type, signal);
   }
 
-  async function pin(url: URL, signal: AbortSignal): Promise<ResolverAddress> {
-    const host = targetName(url.hostname, fake);
+  async function approvedAddress(name: string, signal: AbortSignal): Promise<string> {
+    const host = targetName(name, fake);
     const [v4, v6] = await Promise.all([resolve(host, "A", signal), resolve(host, "AAAA", signal)]);
     const answers = [...v4.answers, ...v6.answers];
     if (answers.some(answer => (answer.type === "A" || answer.type === "AAAA") && !isPublicAddress(answer.data))) throw new NetworkError("refused");
     const [address] = answersForName(host, answers).flatMap(answer =>
       answer.type === "A" || answer.type === "AAAA" ? [answer.data] : []);
     if (v4.rcode === "NXDOMAIN" || v6.rcode === "NXDOMAIN" || !address) throw new NetworkError("no_address");
+    return address;
+  }
+
+  async function pin(url: URL, signal: AbortSignal): Promise<ResolverAddress> {
+    const address = await approvedAddress(url.hostname, signal);
     const https = url.protocol === "https:";
     if (fixture) return { address: "127.0.0.1", port: https ? fixture.httpsPort : fixture.httpPort };
     return { address, port: Number(url.port || (https ? 443 : 80)) };
   }
 
-  async function fetchPage(input: string, method: "GET" | "HEAD", signal: AbortSignal): Promise<WebResponse> {
+  async function fetchPage(
+    input: string, method: "GET" | "HEAD", signal: AbortSignal, onRedirect?: (hop: RedirectHop) => void,
+  ): Promise<WebResponse> {
     let current = webUrl(input, fake);
     const seen = new Set<string>();
     const redirects: string[] = [];
@@ -49,7 +56,7 @@ export function createNetwork({ fakeServices, fixture }: { fakeServices: "0" | "
         const headers = response.headers;
         if ([301, 302, 303, 307, 308].includes(status) && headers.location) {
           response.destroy();
-          return { location: headers.location };
+          return { location: headers.location, status };
         }
         if (method === "HEAD") {
           response.destroy();
@@ -60,14 +67,24 @@ export function createNetwork({ fakeServices, fixture }: { fakeServices: "0" | "
       });
       if (step.value) return step.value;
       if (redirects.length >= limits.redirects) throw new NetworkError("redirect_limit");
-      current = redirectUrl(step.location, current, fake);
+      const next = redirectUrl(step.location, current, fake);
+      onRedirect?.({ from: current.href, to: next.href, status: step.status });
+      current = next;
       redirects.push(current.href);
     }
   }
 
   return {
     dns: (name, type, signal) => result(() => within(signal, limits.checkMs, scope => resolve(name, type, scope))),
-    request: (url, { method = "GET", signal } = {}) => result(() => within(signal, limits.checkMs, scope => fetchPage(url, method, scope))),
+    dnsAt: (server, name, type, signal) => result(() => within(signal, limits.checkMs, async scope => {
+      const address = await approvedAddress(server, scope);
+      const port = fixture ? fixture.authoritativePorts?.[address] : 53;
+      if (port === undefined) throw new NetworkError("unavailable");
+      const endpoint = { address: fixture ? "127.0.0.1" : address, port };
+      return dnsQuery([endpoint], limits.dnsMs, targetName(name, fake), type, scope, false);
+    })),
+    request: (url, { method = "GET", signal, onRedirect } = {}) =>
+      result(() => within(signal, limits.checkMs, scope => fetchPage(url, method, scope, onRedirect))),
     certificate: (input, signal) => result(() => within(signal, limits.checkMs, async scope => {
       const url = webUrl(input, fake);
       if (url.protocol !== "https:") throw new NetworkError("refused");

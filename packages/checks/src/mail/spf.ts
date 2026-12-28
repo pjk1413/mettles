@@ -1,4 +1,5 @@
-import { finding, txtRecords } from "./records";
+import { txtRecords } from "../net/answers";
+import { finding } from "./records";
 import { parseSpf } from "./spf-syntax";
 import type { Lookup, MailFinding, MailPart } from "./types";
 

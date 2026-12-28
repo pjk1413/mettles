@@ -11,6 +11,8 @@ export type DnsType = Question["type"];
 export type DnsResponse = { rcode: "NOERROR" | "NXDOMAIN"; answers: Answer[] };
 export type ResolverAddress = { address: string; port: number };
 
+export type RedirectHop = { from: string; to: string; status: number };
+
 export type WebResponse = {
   url: string;
   redirects: string[];
@@ -34,11 +36,15 @@ export type FixtureNetwork = {
   httpPort: number;
   httpsPort: number;
   ca: Buffer;
+  authoritativePorts?: Readonly<Record<string, number>>;
   timeouts?: Partial<Pick<typeof networkLimits, "dnsMs" | "requestMs" | "checkMs">>;
 };
 
 export type Network = {
   dns(name: string, type: DnsType, signal?: AbortSignal): Promise<NetResult<DnsResponse>>;
-  request(url: string, options?: { method?: "GET" | "HEAD"; signal?: AbortSignal }): Promise<NetResult<WebResponse>>;
+  dnsAt(server: string, name: string, type: DnsType, signal?: AbortSignal): Promise<NetResult<DnsResponse>>;
+  request(url: string, options?: {
+    method?: "GET" | "HEAD"; signal?: AbortSignal; onRedirect?: (hop: RedirectHop) => void;
+  }): Promise<NetResult<WebResponse>>;
   certificate(url: string, signal?: AbortSignal): Promise<NetResult<Certificate>>;
 };

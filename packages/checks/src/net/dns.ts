@@ -58,9 +58,9 @@ function tcp(server: ResolverAddress, query: Buffer, signal: AbortSignal): Promi
   });
 }
 
-async function ask(server: ResolverAddress, name: string, type: DnsType, signal: AbortSignal): Promise<DnsResponse> {
+async function ask(server: ResolverAddress, name: string, type: DnsType, signal: AbortSignal, recursive: boolean): Promise<DnsResponse> {
   const id = randomInt(65536);
-  const query = packet.encode({ type: "query", id, flags: packet.RECURSION_DESIRED, questions: [{ name, type }] });
+  const query = packet.encode({ type: "query", id, flags: recursive ? packet.RECURSION_DESIRED : 0, questions: [{ name, type }] });
   let reply = await udp(server, query, signal);
   // UDP messages can be truncated before their answer records can be decoded.
   if (reply.length >= 12 && reply.readUInt16BE(0) === id && (reply.readUInt16BE(2) & packet.TRUNCATED_RESPONSE) !== 0) {
@@ -69,7 +69,7 @@ async function ask(server: ResolverAddress, name: string, type: DnsType, signal:
   const response = packet.decode(reply);
   const question = response.questions?.[0];
   if (response.id !== id || response.type !== "response" || response.questions?.length !== 1 ||
-      question?.name.toLowerCase() !== name || question.type !== type || response.flag_tc) {
+      question?.name.toLowerCase() !== name || question.type !== type || response.flag_tc || (!recursive && !response.flag_aa)) {
     throw new NetworkError("unavailable");
   }
   const rcode = reply.readUInt16BE(2) & 0x0f;
@@ -78,13 +78,13 @@ async function ask(server: ResolverAddress, name: string, type: DnsType, signal:
 }
 
 export function dnsQuery(
-  servers: readonly ResolverAddress[], dnsMs: number, name: string, type: DnsType, parent?: AbortSignal,
+  servers: readonly ResolverAddress[], dnsMs: number, name: string, type: DnsType, parent?: AbortSignal, recursive = true,
 ): Promise<DnsResponse> {
   async function tryServers(): Promise<DnsResponse> {
     let failure: unknown = new NetworkError("unavailable");
     for (const server of servers.slice(0, 2)) {
       try {
-        return await within(parent, dnsMs, (signal) => ask(server, name, type, signal));
+        return await within(parent, dnsMs, (signal) => ask(server, name, type, signal, recursive));
       } catch (error) {
         parent?.throwIfAborted();
         failure = error;

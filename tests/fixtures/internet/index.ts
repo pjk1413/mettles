@@ -17,7 +17,7 @@ const httpsPort = 4416;
 const key = readFileSync(new URL("./fixture-key.pem", import.meta.url));
 const cert = readFileSync(new URL("./fixture-cert.pem", import.meta.url));
 
-type DnsCall = Question & { resolver: number; transport: "udp" | "tcp" };
+type DnsCall = Question & { resolver: number; transport: "udp" | "tcp"; recursive: boolean };
 type DnsRule = (query: DnsCall, callCount: number) => DnsReply;
 type WebCall = { host: string; path: string; method: string; servername?: string | false };
 type WebReply = {
@@ -45,12 +45,12 @@ export async function fixtureInternet() {
     const query = packet.decode(data);
     const question = query.questions?.[0];
     if (query.type !== "query" || !question) return;
-    const call = { ...question, resolver, transport };
+    const call = { ...question, resolver, transport, recursive: query.flag_rd };
     dnsCalls.push(call);
     const count = dnsCalls.filter(item => item.name === call.name && item.type === call.type).length;
     const reply = dnsRules.get(`${call.name}:${call.type}`)?.(call, count) ?? defaultDns(call);
     if (reply.drop) return;
-    const flags = packet.RECURSION_AVAILABLE | (reply.rcode ?? 0) | (reply.truncated ? packet.TRUNCATED_RESPONSE : 0);
+    const flags = (query.flag_rd ? packet.RECURSION_AVAILABLE : packet.AUTHORITATIVE_ANSWER) | (reply.rcode ?? 0) | (reply.truncated ? packet.TRUNCATED_RESPONSE : 0);
     const message = packet.encode({ type: "response", id: query.id, flags, questions: [question], answers: reply.answers ?? [] });
     if (reply.delayMs) later(reply.delayMs, () => send(message));
     else send(message);
@@ -112,6 +112,7 @@ export async function fixtureInternet() {
       httpPort,
       httpsPort,
       ca: cert,
+      authoritativePorts: { "93.184.216.34": dnsPorts[0]!, "93.184.216.35": dnsPorts[1]! },
     } satisfies FixtureNetwork,
     dnsCalls,
     webCalls,

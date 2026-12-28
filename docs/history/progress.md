@@ -4,3 +4,9 @@
 - Planted violations were caught, each with its fix in the message: a checker import of core, a query outside a repo, wall clock, `process.env`, a direct `fetch`, a table without row level security, an edited feature step, and a pass without evidence.
 - Run on Linux with Node 22 and Postgres 16. Not yet run on the Mac mini.
 - Next: F01.
+
+### 2026-12-28: F01 Site shell and public pages
+- `./init.sh` passed on the Mac after PostgreSQL 17 was installed. Corepack fetched the pinned pnpm from the npm registry's .com endpoint after the .org endpoint timed out.
+- Built the public pages, launch-list form, support form and error pages. Paid buttons lead to the launch list.
+- `pnpm verify`: 39 tests passed and builds verified. `pnpm e2e`: 14 passed. [Evidence](docs/evidence/F01/README.md) includes both viewports, the persistence mutation and sanitized error behavior.
+- Next: F02.

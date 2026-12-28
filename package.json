@@ -1,0 +1,43 @@
+{
+  "name": "mettles",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": { "node": ">=22.18 <25" },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p packages/base && tsc -p packages/checks && tsc -p packages/core && tsc -p packages/ui && tsc -p apps/web && tsc -p apps/worker && tsc -p apps/checker && tsc -p tsconfig.tools.json",
+    "arch": "depcruise apps packages --config .dependency-cruiser.cjs --output-type err-long",
+    "check:migrations": "node tools/check-migrations.mjs",
+    "check:locked": "node tools/check-locked.mjs",
+    "test": "vitest run",
+    "check": "pnpm check:locked && pnpm lint && pnpm typecheck && pnpm arch && pnpm check:migrations && pnpm test",
+    "build": "pnpm --filter @mettles/web build && node tools/prepare-standalone.mjs && node tools/build-services.mjs",
+    "verify": "pnpm check && pnpm build && node tools/verify-startup.mjs",
+    "e2e": "playwright test",
+    "next": "node tools/next-feature.mjs",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node tools/db.mjs migrate",
+    "db:reset": "node tools/db.mjs reset",
+    "dev": "pnpm --filter @mettles/web dev",
+    "dev:worker": "tsx watch --env-file=.env.local apps/worker/src/main.ts",
+    "dev:checker": "tsx watch --env-file=.env.local apps/checker/src/main.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.19.11",
+    "dependency-cruiser": "18.9.1",
+    "drizzle-kit": "0.31.11",
+    "drizzle-orm": "0.45.4",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "globals": "17.3.0",
+    "postgres": "3.4.11",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  }
+}

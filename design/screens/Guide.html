@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>DMARC guide page</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+body{margin:0;background:#fff}
+a{color:#2347c5}a:hover{color:#16181d}
+:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+@media(max-width:600px){.nv{flex-flow:row wrap!important}}
+.mb{display:none}summary{min-height:44px;box-sizing:border-box;align-content:center}
+@media(max-width:600px){.nv,.us{display:none!important}.mb{display:block!important}.sb{padding:16px!important;gap:12px!important}
+.t{min-width:0!important}.t thead{display:none}.t tr{display:block;padding:12px 0;border-top:1px solid #d5d9e3}.t th,.t td{display:block;width:auto!important;border:0!important;padding:3px 0!important}.t td[data-l]:not([data-l=""]){position:relative;padding-left:40%!important}.t td[data-l]:not([data-l=""])::before{content:attr(data-l);position:absolute;left:0;top:4px;width:37%;font-size:15px;color:#4b5161}.t a{display:inline-flex;min-height:44px;align-items:center}}
+</style>
+</head>
+<body>
+
+<div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; color: #16181d; font-size: 17px; line-height: 1.5; background: #ffffff">
+<div style="background: #2347c5; color: #ffffff">
+<div style="max-width: 1180px; margin: 0 auto; padding-left: 24px; padding-right: 24px; padding-top: 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px"><span style="font-weight: 800; font-size: 26px; letter-spacing: -0.5px; color: #ffffff">mettles</span>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 28px">
+<a href="CheckAll.html" style="color: #ffffff; text-decoration: none; padding: 10px 0">Free checks</a>
+<a href="Watch.html" style="color: #ffffff; text-decoration: none; padding: 10px 0">Watch</a>
+<a href="Pricing.html" style="color: #ffffff; text-decoration: none; padding: 10px 0">Pricing</a>
+<a href="SignIn.html" style="color: #ffffff; text-decoration: none; padding: 10px 0">Sign in</a></div></div>
+<div style="max-width: 1180px; margin: 0 auto; padding-left: 24px; padding-right: 24px; padding-top: 44px; padding-bottom: 52px">
+<h1 style="margin: 0 0 14px; font-size: clamp(38px, 5vw, 58px); line-height: 1.05; letter-spacing: -1.4px; max-width: 860px; overflow-wrap: anywhere">What a DMARC record does, and how to add one</h1>
+<p style="margin: 0; font-size: 20px; max-width: 660px">It tells other mail systems what to do with messages that pretend to come from you.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; max-width: 520px; margin-top: 24px"><input aria-label="Your domain" type="text" placeholder="northpine.example" style="flex: 1 1 220px; min-width: 0; height: 54px; box-sizing: border-box; border: 0; border-radius: 8px; padding: 0 18px; font: 400 15px/1.55 'JetBrains Mono', monospace">
+<a href="Checking.html" style="min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 17px 'Schibsted Grotesk', sans-serif; color: #16181d; border: 0; background: #ff5a36; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box">Check my DMARC</a></div></div></div>
+<div style="background: #ffffff">
+<div style="max-width: 1180px; margin: 0 auto; padding-left: 24px; padding-right: 24px; padding-top: 52px; padding-bottom: 60px">
+<h2 style="margin: 0 0 22px; font-size: 34px; line-height: 1.12; letter-spacing: -0.6px">Read one in ten seconds</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 18px 6px">
+<div style="flex: 1 1 190px; min-width: 0">
+<div style="background: #16181d; color: #ffffff; border-radius: 6px; padding: 12px 14px; font: 600 19px/1.3 'JetBrains Mono', monospace; overflow-wrap: anywhere">v=DMARC1;</div>
+<div style="width: 3px; height: 16px; background: #16181d; margin-left: 18px"></div><h4 style="margin: 4px 0 2px; font-size: 17px; line-height: 1.25">It's a DMARC record</h4>
+<p style="margin: 0; font-size: 16px">It must come first.</p></div>
+<div style="flex: 1 1 190px; min-width: 0">
+<div style="background: #ff5a36; color: #16181d; border-radius: 6px; padding: 12px 14px; font: 600 19px/1.3 'JetBrains Mono', monospace; overflow-wrap: anywhere">p=quarantine;</div>
+<div style="width: 3px; height: 16px; background: #16181d; margin-left: 18px"></div><h4 style="margin: 4px 0 2px; font-size: 17px; line-height: 1.25">Send fakes to spam</h4>
+<p style="margin: 0; font-size: 16px">The other choices are none and reject.</p></div>
+<div style="flex: 1 1 190px; min-width: 0">
+<div style="background: #16181d; color: #ffffff; border-radius: 6px; padding: 12px 14px; font: 600 19px/1.3 'JetBrains Mono', monospace; overflow-wrap: anywhere">rua=mailto:…</div>
+<div style="width: 3px; height: 16px; background: #16181d; margin-left: 18px"></div><h4 style="margin: 4px 0 2px; font-size: 17px; line-height: 1.25">Send me reports</h4>
+<p style="margin: 0; font-size: 16px">A mailbox you read.</p></div></div></div></div>
+<div style="background: #e9edfb">
+<div style="max-width: 1180px; margin: 0 auto; padding-left: 24px; padding-right: 24px; padding-top: 52px; padding-bottom: 60px">
+<h2 style="margin: 0 0 22px; font-size: 34px; line-height: 1.12; letter-spacing: -0.6px">Tighten it in three moves</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px">
+<div style="background: #ffffff; color: #16181d; border-radius: 12px; padding: 24px">
+<h3 style="margin: 0 0 6px; font-size: 21px">First, only watch</h3>
+<p style="margin: 0 0 10px; font: 400 15px/1.55 'JetBrains Mono', monospace">p=none</p>
+<p style="margin: 0">Nothing gets blocked. Read the reports until every real sender passes.</p></div>
+<div style="background: #c6d1f7; color: #16181d; border-radius: 12px; padding: 24px">
+<h3 style="margin: 0 0 6px; font-size: 21px">Then, send fakes to spam</h3>
+<p style="margin: 0 0 10px; font: 400 15px/1.55 'JetBrains Mono', monospace">p=quarantine</p>
+<p style="margin: 0">A safe middle step if you missed a sender.</p></div>
+<div style="background: #2347c5; color: #ffffff; border-radius: 12px; padding: 24px">
+<h3 style="margin: 0 0 6px; font-size: 21px">Finally, refuse them</h3>
+<p style="margin: 0 0 10px; font: 400 15px/1.55 'JetBrains Mono', monospace">p=reject</p>
+<p style="margin: 0">Mail that fails the check is turned away by systems that honor DMARC.</p></div></div></div></div>
+<div style="background: #ffffff">
+<div style="max-width: 1180px; margin: 0 auto; padding-left: 24px; padding-right: 24px; padding-top: 52px; padding-bottom: 60px">
+<h2 style="margin: 0 0 10px; font-size: 24px">Read next</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 28px">
+<a href="GuideSPF.html" style="padding: 8px 0">SPF</a>
+<a href="GuideDKIM.html" style="padding: 8px 0">DKIM</a>
+<a href="GuideMX.html" style="padding: 8px 0">MX</a></div></div></div>
+<div style="background: #16181d; color: #ffffff">
+<div style="max-width: 1180px; margin: 0 auto; padding-left: 24px; padding-right: 24px; padding-top: 28px; padding-bottom: 28px; display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between; align-items: center"><span><strong>mettles</strong>&nbsp; Little tools. Less trouble.</span><span style="display: flex; flex-wrap: wrap; gap: 0 24px">
+<a href="GuideSPF.html" style="color: #ffffff; padding: 8px 0">Mail guides</a>
+<a href="Privacy.html" style="color: #ffffff; padding: 8px 0">Privacy</a>
+<a href="Terms.html" style="color: #ffffff; padding: 8px 0">Terms</a>
+<a href="Support.html" style="color: #ffffff; padding: 8px 0">Support</a></span></div></div></div>
+
+</body>
+</html>

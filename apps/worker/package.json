@@ -1,0 +1,1 @@
+{ "name": "@mettles/worker", "private": true, "type": "module", "dependencies": { "@mettles/core": "workspace:*" } }

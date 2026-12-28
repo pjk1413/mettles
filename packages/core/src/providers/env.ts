@@ -1,0 +1,33 @@
+import { z } from "zod";
+
+// Every setting web and worker read. Read them only through env(). The checker has its own, shorter list.
+const schema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  DATABASE_URL: z.url(),
+  WEB_URL: z.url().default("http://localhost:3100"),
+  CHECKER_URL: z.url().default("http://localhost:3102"),
+  CHECKER_TOKEN: z.string().min(32),
+  TASKS_TOKEN: z.string().min(32),
+  FAKE_SERVICES: z.enum(["0", "1"]).default("0"),
+  TEST_NOW: z.iso.datetime().optional(),
+});
+
+export type Env = z.infer<typeof schema>;
+
+let cached: Env | undefined;
+
+export function env(): Env {
+  if (cached) return cached;
+  const parsed = schema.safeParse(process.env);
+  if (!parsed.success) {
+    const names = parsed.error.issues.map((issue) => issue.path.join(".")).join(", ");
+    throw new Error(`Missing or invalid settings: ${names}. Copy .env.example to .env.local and fill them in.`);
+  }
+  if (parsed.data.NODE_ENV === "production") {
+    if (parsed.data.FAKE_SERVICES === "1") throw new Error("FAKE_SERVICES=1 is not allowed in production.");
+    if (parsed.data.TEST_NOW) throw new Error("TEST_NOW is not allowed in production.");
+    if ([parsed.data.CHECKER_TOKEN, parsed.data.TASKS_TOKEN].some((token) => token.startsWith("local-"))) throw new Error("CHECKER_TOKEN and TASKS_TOKEN still have their local values.");
+  }
+  cached = parsed.data;
+  return cached;
+}

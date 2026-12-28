@@ -1,0 +1,1 @@
+{ "name": "@mettles/checker", "private": true, "type": "module", "dependencies": { "@mettles/base": "workspace:*", "@mettles/checks": "workspace:*", "zod": "4.6.7" } }

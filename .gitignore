@@ -1,0 +1,13 @@
+node_modules
+.next
+dist
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+test-results
+playwright-report
+.DS_Store
+next-env.d.ts
+.cache/
+gha-creds-*.json

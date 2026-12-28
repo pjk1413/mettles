@@ -1,0 +1,1 @@
+{ "name": "@mettles/checks", "private": true, "type": "module", "exports": { ".": "./src/index.ts" }, "dependencies": { "@mettles/base": "workspace:*", "zod": "4.6.7" } }

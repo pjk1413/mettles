@@ -1,0 +1,31 @@
+@import "@fontsource/schibsted-grotesk/400.css";
+@import "@fontsource/schibsted-grotesk/500.css";
+@import "@fontsource/schibsted-grotesk/700.css";
+@import "@fontsource/schibsted-grotesk/800.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/600.css";
+
+/* Tokens from docs/product/DESIGN.md. Use the names, never the raw values, in components. */
+:root {
+  --blue: #2347c5;
+  --blue-dark: #1a37a0;
+  --blue-light: #3a5fdf;
+  --ink: #16181d;
+  --muted: #4b5161;
+  --quiet: #5c6273;
+  --orange: #ff5a36;
+  --alert: #c22f10;
+  --alert-text: #a8270c;
+  --alert-bg: #ffe1d9;
+  --good: #1d5c8a;
+  --tint: #e9edfb;
+  --panel: #f2f3f6;
+  --line: #d5d9e3;
+  --field: #767d8f;
+  --sans: "Schibsted Grotesk", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.5 var(--sans); }
+a { color: var(--blue); }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.placeholder { min-height: 100vh; padding: 48px; box-sizing: border-box; background: var(--blue); color: #fff; }

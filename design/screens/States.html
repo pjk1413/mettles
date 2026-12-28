@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Empty, error and limit messages</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+body{margin:0;background:#fff}
+a{color:#2347c5}a:hover{color:#16181d}
+:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
+.mb{display:none}summary{min-height:44px;box-sizing:border-box;align-content:center}
+@media(max-width:600px){.nv,.us{display:none!important}.mb{display:block!important}.sb{padding:16px!important;gap:12px!important}
+.t{min-width:0!important}.t thead{display:none}.t tr{display:block;padding:12px 0;border-top:1px solid #d5d9e3}.t th,.t td{display:block;width:auto!important;border:0!important;padding:3px 0!important}.t td[data-l]:not([data-l=""]){position:relative;padding-left:40%!important}.t td[data-l]:not([data-l=""])::before{content:attr(data-l);position:absolute;left:0;top:4px;width:37%;font-size:15px;color:#4b5161}.t a{display:inline-flex;min-height:44px;align-items:center}}
+</style>
+</head>
+<body>
+
+<div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; color: #16181d; font-size: 17px; line-height: 1.5; background: #ffffff; padding: 40px clamp(16px, 4vw, 48px) 48px; box-sizing: border-box">
+<h1 style="margin: 0; font-size: clamp(30px, 3.4vw, 38px); line-height: 1.1; letter-spacing: -0.8px; overflow-wrap: anywhere; margin-bottom: 26px">When things don't go to plan</h1>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px">
+
+<div style="background: #f2f3f6; border-radius: 12px; padding: 26px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+<p style="margin: 0; font-size: 15px; color: #4b5161">Mail Check</p>
+<div style="display: flex; gap: 12px"><svg viewBox="0 0 25 25" width="25" height="25" aria-hidden="true" style="flex: none"><circle cx="12.5" cy="12.5" r="12.5" fill="#5c6273"></circle><path d="M7 12.5h11" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"></path></svg>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.2">We couldn't check DMARC</h2></div>
+<p style="margin: 0; flex: 1">The domain's name servers didn't answer in time. This doesn't mean the record is missing.</p>
+<button type="button" style="min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 17px 'Schibsted Grotesk', sans-serif; color: #16181d; border: 0; background: #16181d; color: #ffffff">Try again</button></div>
+
+<div style="background: #f2f3f6; border-radius: 12px; padding: 26px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+<p style="margin: 0; font-size: 15px; color: #4b5161">Mail Check</p>
+<div style="display: flex; gap: 12px"><svg viewBox="0 0 25 25" width="25" height="25" aria-hidden="true" style="flex: none"><circle cx="12.5" cy="12.5" r="12.5" fill="#5c6273"></circle><path d="M7 12.5h11" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"></path></svg>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.2">northpine doesn't look like a domain</h2></div>
+<p style="margin: 0; flex: 1">Include the ending, such as northpine.example.</p></div>
+
+<div style="background: #f2f3f6; border-radius: 12px; padding: 26px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+<p style="margin: 0; font-size: 15px; color: #4b5161">Mail Check</p>
+<div style="display: flex; gap: 12px"><svg viewBox="0 0 25 25" width="25" height="25" aria-hidden="true" style="flex: none"><circle cx="12.5" cy="12.5" r="12.5" fill="#5c6273"></circle><path d="M7 12.5h11" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"></path></svg>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.2">That's a lot of checks</h2></div>
+<p style="margin: 0; flex: 1">You can run more in 12 minutes. Earlier result links still work.</p></div>
+
+<div style="background: #f2f3f6; border-radius: 12px; padding: 26px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+<p style="margin: 0; font-size: 15px; color: #4b5161">Shared result</p>
+<div style="display: flex; gap: 12px"><svg viewBox="0 0 25 25" width="25" height="25" aria-hidden="true" style="flex: none"><circle cx="12.5" cy="12.5" r="12.5" fill="#5c6273"></circle><path d="M7 12.5h11" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"></path></svg>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.2">This result has expired</h2></div>
+<p style="margin: 0; flex: 1">Shared results last 30 days. Run a new check to see the domain as it is now.</p>
+<button type="button" style="min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 17px 'Schibsted Grotesk', sans-serif; color: #16181d; border: 0; background: #16181d; color: #ffffff">Check again</button></div>
+
+<div style="background: #e9edfb; border-radius: 12px; padding: 26px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+<p style="margin: 0; font-size: 15px; color: #4b5161">Sign up</p>
+<div style="display: flex; gap: 12px"><svg viewBox="0 0 25 25" width="25" height="25" aria-hidden="true" style="flex: none"><circle cx="12.5" cy="12.5" r="12.5" fill="#1d5c8a"></circle><path d="M7 13l4 4 7-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.2">Check your inbox</h2></div>
+<p style="margin: 0; flex: 1">We sent a link to you@agency.example. Open it to finish creating your account.</p>
+<button type="button" style="min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 17px 'Schibsted Grotesk', sans-serif; color: #16181d; border: 2px solid #16181d; background: transparent">Send it again</button></div>
+
+<div style="background: #e9edfb; border-radius: 12px; padding: 26px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+<p style="margin: 0; font-size: 15px; color: #4b5161">Watch, no alerts</p>
+<div style="display: flex; gap: 12px"><svg viewBox="0 0 25 25" width="25" height="25" aria-hidden="true" style="flex: none"><circle cx="12.5" cy="12.5" r="12.5" fill="#1d5c8a"></circle><path d="M7 13l4 4 7-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.2">Nothing needs you right now</h2></div>
+<p style="margin: 0; flex: 1">All 42 sites were checked in the last hour.</p></div>
+
+<div style="background: #ffe1d9; border-radius: 12px; padding: 26px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+<p style="margin: 0; font-size: 15px; color: #4b5161">Add sites</p>
+<div style="display: flex; gap: 12px"><svg viewBox="0 0 25 25" width="25" height="25" aria-hidden="true" style="flex: none"><circle cx="12.5" cy="12.5" r="12.5" fill="#c22f10"></circle><path d="M12.5 6v8M12.5 18v.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"></path></svg>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.2">You've used all 50 sites</h2></div>
+<p style="margin: 0; flex: 1">Remove one to add another. We won't charge you extra.</p>
+<a href="Dashboard.html" style="min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 17px 'Schibsted Grotesk', sans-serif; color: #16181d; border: 0; background: #16181d; color: #ffffff; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box">See sites</a></div>
+
+<div style="background: #ffe1d9; border-radius: 12px; padding: 26px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+<p style="margin: 0; font-size: 15px; color: #4b5161">Billing</p>
+<div style="display: flex; gap: 12px"><svg viewBox="0 0 25 25" width="25" height="25" aria-hidden="true" style="flex: none"><circle cx="12.5" cy="12.5" r="12.5" fill="#c22f10"></circle><path d="M12.5 6v8M12.5 18v.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"></path></svg>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.2">Your payment didn't go through</h2></div>
+<p style="margin: 0; flex: 1">Watching continues for 3 more days. Update your card to keep it running.</p>
+<a href="Billing.html" style="min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 17px 'Schibsted Grotesk', sans-serif; color: #16181d; border: 0; background: #16181d; color: #ffffff; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box">Update card</a></div>
+
+<div style="background: #ffe1d9; border-radius: 12px; padding: 26px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+<p style="margin: 0; font-size: 15px; color: #4b5161">Billing, after 3 days</p>
+<div style="display: flex; gap: 12px"><svg viewBox="0 0 25 25" width="25" height="25" aria-hidden="true" style="flex: none"><circle cx="12.5" cy="12.5" r="12.5" fill="#c22f10"></circle><path d="M12.5 6v8M12.5 18v.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"></path></svg>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.2">Watching is paused</h2></div>
+<p style="margin: 0; flex: 1">We aren't checking your 42 sites. Your settings and history are safe. Update your card to restart.</p>
+<a href="Billing.html" style="min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 17px 'Schibsted Grotesk', sans-serif; color: #16181d; border: 0; background: #16181d; color: #ffffff; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box">Update card</a></div>
+</div></div>
+
+</body>
+</html>

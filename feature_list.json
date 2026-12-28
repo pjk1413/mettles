@@ -1,0 +1,701 @@
+{
+ "_readme": "The only task list. Work in order, one feature at a time (pnpm next prints it). Only Patrick changes titles, behavior or verification; pnpm check:locked notices. Agents change status, evidence and notes.",
+ "statuses": [
+  "not_started",
+  "in_progress",
+  "passing",
+  "blocked"
+ ],
+ "goals": {
+  "1": "Free checks and public pages",
+  "2": "Accounts, payment and watching",
+  "3": "Links, headers, jobs, forms, Slack and reports",
+  "4": "Ready to launch"
+ },
+ "features": [
+  {
+   "id": "F01",
+   "goal": 1,
+   "priority": 1,
+   "area": "web",
+   "title": "Site shell and public pages",
+   "user_visible_behavior": "A visitor can open the home, Watch, pricing, support, privacy and terms pages, and join the launch list.",
+   "status": "not_started",
+   "needs": [],
+   "screens": [
+    "Main",
+    "Watch",
+    "Pricing",
+    "Support",
+    "Privacy",
+    "Terms",
+    "Notify",
+    "NotifyDone"
+   ],
+   "verification": [
+    "packages/ui has the shared parts the public screens repeat: header, footer, buttons, tool drawings from design/symbols, tool board, panels, plain table that stacks on phones. Self-hosted fonts load with no outside requests.",
+    "/, /watch, /pricing, /support, /privacy, /terms, /notify and /notify/done match their screens at 390 and 1280 px. Playwright opens each from the header or footer with no dead links. Links to pages that later features add may point there but are listed in the feature's notes.",
+    "Joining the launch list works with JavaScript off, shows /notify/done, and refuses a bad email next to the field. While PAID_SIGNUP=0, every paid button leads to /notify.",
+    "The support form stores the message in a support_messages table and shows it was sent. It limits message length to 5,000 characters and refuses a bad email.",
+    "Bracketed text comes from packages/core/src/pending-text.json and shows as written. A Vitest test lists every bracketed string found in the app and fails if one is not in that file.",
+    "An address that doesn't exist shows the not-found message from States2 with status 404. An unexpected error shows a plain page with the way home, no internals, and one log line."
+   ],
+   "evidence": [],
+   "notes": "The home page's check form posts to /api/checks from F06; until then it may lead to /notify. Add PAID_SIGNUP (default 0) to env. Sending support messages by email comes with F09's outbox."
+  },
+  {
+   "id": "F02",
+   "goal": 1,
+   "priority": 2,
+   "area": "checker",
+   "title": "Safe lookups and the fixture internet",
+   "user_visible_behavior": "Nothing visible. The checker can open outside addresses safely, and tests have a pretend internet to check.",
+   "status": "not_started",
+   "needs": [
+    "F01"
+   ],
+   "screens": [],
+   "verification": [
+    "packages/checks/src/net/ offers DNS queries, web requests and certificate reads that follow docs/product/SECURITY.md 'Opening addresses strangers give us' and the limits in CHECKS.md. Nothing else in the repo opens a customer-supplied address.",
+    "tests/fixtures/internet starts local DNS, HTTP and HTTPS servers with a small set of named sites, and lets a test change any answer, delay it or break it. Names end in .example. Adding a site is a few lines.",
+    "Vitest proves refusal of: 127.0.0.1, 10/8, 172.16/12, 192.168/16, 169.254.169.254, 100.64/10, 0.0.0.0, ::1, fc00::/7, fe80::/10, ::ffff:127.0.0.1, decimal and hex IPv4 forms, other ports, non-http schemes, and addresses with credentials.",
+    "Vitest proves refusal when one of several DNS answers is private, when a redirect leads to a private address, and when a name answers publicly the first time and privately the second. In the last case the test shows only one resolution is used for the connection.",
+    "Endless bodies, compressed bombs, slow headers and redirect loops all stop within their limits and come back as unknown or the documented result, with no leaked timer or socket (the test process exits by itself).",
+    "The test-only connector is refused when FAKE_SERVICES is not 1. The built checker, started in production mode, still refuses a fixture address."
+   ],
+   "evidence": [],
+   "notes": "Use dns-packet and ipaddr.js. The checker API is POST /run/{check} with a zod-checked body. Real internet lookups are not part of any test."
+  },
+  {
+   "id": "F03",
+   "goal": 1,
+   "priority": 3,
+   "area": "checks",
+   "title": "Mail check",
+   "user_visible_behavior": "Mettles can tell whether a domain's SPF, MX, DMARC and DKIM records are right.",
+   "status": "not_started",
+   "needs": [
+    "F02"
+   ],
+   "screens": [
+    "Result"
+   ],
+   "verification": [
+    "The checker answers /run/mail with one finding each for SPF, MX, DMARC and DKIM, following every rule in CHECKS.md 'Mail'. Findings carry the raw record, its parts for the record strip, and a code the UI turns into text.",
+    "A table of at least 40 labeled records in tests/fixtures/mail-cases.ts covers good, broken and unusual cases for every rule, including nested includes at 10 and 11 lookups, split TXT strings, null MX, inherited DMARC with sp, and an empty DKIM key. All give the expected status.",
+    "Every lookup is made to time out in turn, and return SERVFAIL in turn. The finding is unknown each time, never a problem or a pass.",
+    "DKIM without a selector is not_checked. A selector with odd characters is refused as input.",
+    "Hostile records (100 KB TXT, include loops, control characters, HTML) return a normal finding within the time limit."
+   ],
+   "evidence": [],
+   "notes": "Text for people lives with the UI in F07, keyed by finding code. Suggested fixes: SPF and DMARC suggestions never guess a mail provider the records don't show."
+  },
+  {
+   "id": "F04",
+   "goal": 1,
+   "priority": 4,
+   "area": "checks",
+   "title": "Domain check",
+   "user_visible_behavior": "Mettles can tell whether a site's DNS, certificate, redirects and availability are right.",
+   "status": "not_started",
+   "needs": [
+    "F02"
+   ],
+   "screens": [
+    "CheckDomain"
+   ],
+   "verification": [
+    "The checker answers /run/domain with findings for name servers, certificate, redirects and availability, following CHECKS.md 'Domain'.",
+    "Fixture sites cover: healthy, certificate wrong name, expired, self-signed, 5 days left, 20 days left; redirect to HTTPS, to HTTP, a loop, 11 hops; status 200, 404, 403, 429, 500, refused connection, timeout, no address. Each gives the documented status.",
+    "The DNS provider's name comes back for the listed name servers, and null for others. Look-alike names such as cloudflare.com.evil.example give null.",
+    "The result includes the values Watch will need later: record sets, certificate dates and issuer, each redirect hop, status code and time taken."
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "F05",
+   "goal": 1,
+   "priority": 5,
+   "area": "checks",
+   "title": "Links and security headers checks",
+   "user_visible_behavior": "Mettles can find broken links on a page and missing security headers on a site.",
+   "status": "not_started",
+   "needs": [
+    "F02"
+   ],
+   "screens": [
+    "CheckLinks",
+    "CheckSecurity"
+   ],
+   "verification": [
+    "/run/links follows CHECKS.md 'Links': the 200-link limit, skips, HEAD then GET, at most 2 at a time per host, and the three outcomes. A fixture page with 60 links across 5 hosts gives the exact expected list.",
+    "Links answering 403, 405 to both methods, 429 and timeout are unknown. 404 and 410 are problems. 500 is a problem only after a second try.",
+    "A link to a private address is reported as couldn't be checked and is never opened.",
+    "/run/security reads the six headers from the final HTTPS page. Cases cover each header missing, CSP frame-ancestors standing in for X-Frame-Options, and a weak HSTS max-age.",
+    "A page with no links, a non-HTML page and a page over 2 MB each give a clear result."
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "F06",
+   "goal": 1,
+   "priority": 6,
+   "area": "results",
+   "title": "Run a free check",
+   "user_visible_behavior": "A visitor types a domain, watches the four checks finish, and gets a summary at a private address that lasts 30 days.",
+   "status": "not_started",
+   "needs": [
+    "F03",
+    "F04",
+    "F05"
+   ],
+   "screens": [
+    "Main",
+    "Checking",
+    "CheckAll",
+    "States"
+   ],
+   "verification": [
+    "Submitting a domain on the home page opens /r/{key}, shows the Checking screen while parts run, and becomes the CheckAll summary by itself. With JavaScript off, the page refreshes itself until done.",
+    "Each part runs once even if two tabs ask at the same time. If the visitor leaves, the worker's tick finishes waiting parts. A part stuck for 2 minutes is taken over, and after 3 tries is unknown.",
+    "The summary counts match the findings: problems first in the order mail, domain, links, security, then what works, then what couldn't be checked. No problems shows a calm heading, not a boast.",
+    "A pasted address like https://Www.Northpine.example/about checks www.northpine.example. northpine, 'cedar clinic', an IP address and an empty field each show the message from States, next to the field.",
+    "Limits: 10 checks in 15 minutes and 60 a day per visitor, 30 an hour per domain. Over the limit shows the States message with the real wait. Existing results still open.",
+    "`pnpm switch free-checks off` stops new checks with a plain message and leaves results readable. `on` restores them.",
+    "Results older than 30 days show the expired message with status 410 and are deleted by the worker. A wrong key gives 404. Result pages are noindex and send Referrer-Policy: no-referrer."
+   ],
+   "evidence": [],
+   "notes": "The browser asks the web app to run each part, so nothing depends on work after a response ends. Core calls the checker through providers/checker.ts, which in production also sends a Google identity token when CHECKER_AUDIENCE is set."
+  },
+  {
+   "id": "F07",
+   "goal": 1,
+   "priority": 7,
+   "area": "results",
+   "title": "Results and fixes",
+   "user_visible_behavior": "Each of the four results explains what's wrong in plain words and shows exactly how to fix it.",
+   "status": "not_started",
+   "needs": [
+    "F06"
+   ],
+   "screens": [
+    "Result",
+    "CheckDomain",
+    "CheckLinks",
+    "CheckSecurity"
+   ],
+   "verification": [
+    "/r/{key}/mail, /domain, /links and /security match their screens, with tabs showing each count. Every finding code from F03 to F05 has a title, a why, and steps where something can be fixed. A Vitest test fails if a code has no text.",
+    "Problem records show the record strip. DNS steps name the provider when known and say 'your DNS provider' otherwise. Suggested records copy exactly as shown.",
+    "'I fixed it, check again' reruns that part with fresh lookups, no cached answer, and shows the new result at the same address. A Playwright test changes the fixture record and sees the problem turn into a pass.",
+    "Adding a DKIM selector on the mail result checks it and keeps it with the result.",
+    "'Send these steps to someone' offers copy and a mailto link holding the steps and the result link.",
+    "Each page says what the check doesn't tell you. Unknown findings read as 'couldn't be checked' with the likely reason.",
+    "A result holding HTML in a record, page title and link text shows it as text."
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "F08",
+   "goal": 1,
+   "priority": 8,
+   "area": "web",
+   "title": "Mail guides and search",
+   "user_visible_behavior": "Someone searching for help with SPF, DKIM, DMARC or MX finds a short, useful guide and can check their domain from it.",
+   "status": "not_started",
+   "needs": [
+    "F07"
+   ],
+   "screens": [
+    "GuideSPF",
+    "GuideDKIM",
+    "Guide",
+    "GuideMX"
+   ],
+   "verification": [
+    "/guides/spf, /dkim, /dmarc and /mx match their screens. The check form on each starts a free check and opens the mail result.",
+    "Every public page has its own title, description, canonical address and one h1. /sitemap.xml lists exactly the public pages. /robots.txt keeps /app, /r, /report and /api out.",
+    "The pages' main text is in the HTML the server sends.",
+    "On a production build, Playwright with a throttled phone profile measures Largest Contentful Paint under 2.5 s on / and /guides/dmarc, and layout shift under 0.1."
+   ],
+   "evidence": [],
+   "notes": "The commands in the guides must agree with the rules in CHECKS.md."
+  },
+  {
+   "id": "F09",
+   "goal": 2,
+   "priority": 9,
+   "area": "accounts",
+   "title": "Accounts",
+   "user_visible_behavior": "Someone can create an account, confirm their email, sign in, reset a password and sign out.",
+   "status": "not_started",
+   "needs": [
+    "F01"
+   ],
+   "screens": [
+    "Signup",
+    "VerifySent",
+    "SignIn",
+    "Forgot",
+    "ResetSent",
+    "Reset",
+    "EmailVerify",
+    "EmailReset",
+    "States2"
+   ],
+   "verification": [
+    "With PAID_SIGNUP=1, signup, 'check your inbox', the emailed confirm link, sign-in, forgot, 'link sent' and reset all work in one Playwright journey using the fake services, and match their screens. With PAID_SIGNUP=0, /signup leads to /notify and sign-in still works.",
+    "An auth provider interface has a fake, and a Supabase version that uses admin generateLink and verifyOtp so Mettles sends its own emails. The Supabase version passes tests against a local stub of its HTTP API. No test needs real keys.",
+    "Emails go through the messages outbox (docs/product/DATA.md): sent right away, retried by the worker with growing waits for a day, never sent twice for one unique key. The Resend version passes tests against a stub. EmailVerify and EmailReset match their screens in HTML and also have a plain text part.",
+    "Links last one hour and work once. An expired or used link shows the States2 message with 'Send a new link'. Opening a link does nothing until the button on the page is pressed.",
+    "Sessions follow SECURITY.md. Tests cover: a stolen old cookie after a password change, a request with a foreign Origin, and a signed-out visit to /app leading to sign-in and back.",
+    "Signup, sign-in and reset give the same answer and similar timing whether or not the email has an account, and are rate limited.",
+    "Support messages from F01 are now also emailed to the support address when one is set."
+   ],
+   "evidence": [],
+   "notes": "Passwords: at least 12 characters, no other composition rules."
+  },
+  {
+   "id": "F10",
+   "goal": 2,
+   "priority": 10,
+   "area": "billing",
+   "title": "Plans and payment",
+   "user_visible_behavior": "A signed-in person picks Solo or Agency, pays, and manages the plan from Settings.",
+   "status": "not_started",
+   "needs": [
+    "F09"
+   ],
+   "screens": [
+    "Plan",
+    "PlanDone",
+    "Billing",
+    "EmailPayment",
+    "States"
+   ],
+   "verification": [
+    "Each user has one workspace. Plan choice, payment and 'Payment received' work in a Playwright journey with the fake payment provider, and match Plan and PlanDone. The done page waits politely if the payment isn't confirmed yet.",
+    "A payments provider interface has a fake, and a Stripe version (Checkout, Customer Portal, webhooks) tested with the SDK's signed test events and a stub API. No test needs real keys.",
+    "Webhook tests: a bad signature is refused; the same event twice changes nothing; events in every order of created, paid, failed, cancelled end in the access Stripe reports.",
+    "Failed payment: watching stays on 3 days, EmailPayment is sent once, the app shows the States message, then watching pauses. Paying restarts it. Cancelling keeps access to the end of the paid month, then pauses.",
+    "Limits come from one place matching PRODUCT.md. 20 simultaneous requests to add the last allowed item add exactly one. Changing the plan name in a browser request grants nothing.",
+    "Settings, Billing matches its screen: plan, usage against limits, receipts that open on Stripe, cancel, and switching to Solo refused with what must be removed first.",
+    "The refusals in SECURITY.md 'Payments' for live keys and REVIEWED_BY are tested, along with proof that no route can start a charge while PAID_SIGNUP=0."
+   ],
+   "evidence": [],
+   "notes": "The usage numbers read zero until later features add those things. Add their counts as they land."
+  },
+  {
+   "id": "F11",
+   "goal": 2,
+   "priority": 11,
+   "area": "sites",
+   "title": "Sites",
+   "user_visible_behavior": "A customer pastes a list of sites, sees them all with their status, and can remove them.",
+   "status": "not_started",
+   "needs": [
+    "F10"
+   ],
+   "screens": [
+    "Welcome",
+    "AddDomains",
+    "Dashboard",
+    "RemoveSites",
+    "States"
+   ],
+   "verification": [
+    "First visit shows Welcome. Pasting one per line gives a check of each line before adding: ready, already added, or what's wrong with a suggested correction. Adding works for 50 lines.",
+    "Over the plan's limit, nothing is added, and the page says how many fit.",
+    "/app/sites lists every site with status and what's happening, most urgent first, with search and the All / Need you filter. It works for 50 sites on a phone and matches Dashboard.",
+    "Remove sites lets the customer pick several, says what is lost, and deletes them with their history. When a downgrade needs it, the page counts how many more to choose.",
+    "The isolation test from SECURITY.md exists as tests/isolation.test.ts: it lists every page and API address, calls each as customer B with customer A's ids, and expects 404. It fails when a new address isn't in its list.",
+    "The side menu has the five items and the usage bar, and becomes the Menu button on phones."
+   ],
+   "evidence": [],
+   "notes": "Statuses are 'Waiting for the first check' until F12."
+  },
+  {
+   "id": "F12",
+   "goal": 2,
+   "priority": 12,
+   "area": "watching",
+   "title": "Watching",
+   "user_visible_behavior": "Mettles checks each site on schedule, notices a change, makes sure it's real, and notices when it's fixed.",
+   "status": "not_started",
+   "needs": [
+    "F11"
+   ],
+   "screens": [],
+   "verification": [
+    "A tick claims due monitors with a lease and SKIP LOCKED, runs mail and domain checks through the checker, and stores results. Two ticks at once never run the same monitor twice, and a crashed tick's work is picked up after its lease ends.",
+    "With a controlled clock and fixture changes, each row of CHECKS.md 'Watching' for mail, DNS, certificate, redirects and availability opens exactly one issue with the right urgency, before and after values.",
+    "A difference that is gone at the second look opens nothing. An unknown answer opens nothing, changes no baseline and never becomes one.",
+    "Recovery closes the issue. 'This was expected' moves the baseline and closes it, and can be undone. Certificate reminders come at 30 (only certificates issued for more than 100 days), 14, 7 and 1 days on one issue.",
+    "Rotating addresses: a site that alternates between three known A records over a day opens nothing.",
+    "Time is spread: 50 sites added together do not all come due in the same tick after the first day. A tick stops claiming after 4 minutes.",
+    "Paused sites and workspaces without a working plan are not checked. History past the plan's length is deleted daily.",
+    "A new site's first check runs within one tick, and the first results become the starting point."
+   ],
+   "evidence": [],
+   "notes": "No messages are sent yet; F14 adds them. Keep monitors general: links, headers, forms and jobs plug in later."
+  },
+  {
+   "id": "F13",
+   "goal": 2,
+   "priority": 13,
+   "area": "watching",
+   "title": "To fix and site pages",
+   "user_visible_behavior": "A customer sees every open problem in one list, opens the fix in one click, and finds everything about a site on one page.",
+   "status": "not_started",
+   "needs": [
+    "F12"
+   ],
+   "screens": [
+    "Overview",
+    "Domain",
+    "SiteBright",
+    "SiteOak",
+    "SiteNorth",
+    "SiteTidewater",
+    "States"
+   ],
+   "verification": [
+    "/app matches Overview: 'Do these now' and 'Fix these this week', newest first in each, each row opening its fix. With no problems it shows the calm States message with when sites were last checked.",
+    "The site page matches Domain, SiteBright, SiteOak and SiteNorth for its states: open problems with before, now and steps on top, then everything we check, recent changes and settings.",
+    "'I fixed it, check now' runs the check at once and closes the issue if it's fixed, or says it's still there. Limited to once a minute per site.",
+    "'This was expected' closes the issue, and Undo brings it back. 'Send these steps to someone' works as in F07 and holds no private link.",
+    "Settings on the page: choose what is checked, add a DKIM selector, pause alerts, and remove the site with its warning.",
+    "A Playwright journey changes a fixture MX record, runs ticks, opens the problem from To fix, restores the record, checks now, and sees it move to recent changes."
+   ],
+   "evidence": [],
+   "notes": "Rows for links, headers, forms and jobs show once their features land."
+  },
+  {
+   "id": "F14",
+   "goal": 2,
+   "priority": 14,
+   "area": "alerts",
+   "title": "Email alerts",
+   "user_visible_behavior": "When something breaks, the right people get one clear email, and another when it's fixed.",
+   "status": "not_started",
+   "needs": [
+    "F13"
+   ],
+   "screens": [
+    "Alerts",
+    "Email",
+    "EmailCert",
+    "EmailFixed"
+   ],
+   "verification": [
+    "Opening an issue queues one email per recipient with what changed, whether it matters, what to do, and before and now values, matching Email and EmailCert. Closing it queues one 'fixed' email matching EmailFixed. Subjects start 'Urgent:' or 'Fix this week:' and name the site.",
+    "Running the same tick again, restarting mid-send, and two workers at once never send a second copy. A failed send is retried.",
+    "Several changes of the same kind on a site found together are one email. 40 sites failing in the same tick give each recipient one summary email, not 40.",
+    "Settings, Alerts matches its screen: recipients up to the plan's limit (each confirms by email before getting alerts), kinds on and off with security headers off at first, quiet hours in the workspace's time zone, and 'Send a test alert'.",
+    "Quiet hours hold 'this week' items and send them together afterward. 'Now' items go out at once. Tests cover hours across midnight and a clock change.",
+    "'This was expected' in an email opens a page with a confirm button and works without signing in, for that one issue only. Each alert email has a working way to stop them for that recipient."
+   ],
+   "evidence": [],
+   "notes": "If a tick finds that more than half of all checked sites went down together, send nothing, log an error and check again next tick: it's probably our network. Test this."
+  },
+  {
+   "id": "F15",
+   "goal": 3,
+   "priority": 15,
+   "area": "links",
+   "title": "Links watching",
+   "user_visible_behavior": "A customer picks a page, and hears once a day about links that broke or lead somewhere new.",
+   "status": "not_started",
+   "needs": [
+    "F14"
+   ],
+   "screens": [
+    "LinkPage",
+    "AddPage",
+    "SiteFern",
+    "EmailLinks",
+    "States2"
+   ],
+   "verification": [
+    "Adding a page matches AddPage: it checks the page at once, shows how many links it found, accepts links to skip, and respects the plan's page limit.",
+    "The home page of each new site is not added by itself; the site page offers it.",
+    "LinkPage lists every link with its result, problems first, with 'Check now' and 'Stop checking this page'.",
+    "The daily check opens one issue per site listing broken links and links that go somewhere new. SiteFern shows each with 'Ignore this link' or 'This was expected'. EmailLinks matches its screen.",
+    "Refused and timed-out links never open an issue. A page that won't load keeps its last good result and shows the States2 message.",
+    "A link must fail on two checks, the second at least 10 minutes later, before it counts."
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "F16",
+   "goal": 3,
+   "priority": 16,
+   "area": "security",
+   "title": "Security header watching",
+   "user_visible_behavior": "A customer can see each site's security headers and hear when one disappears, if they want to.",
+   "status": "not_started",
+   "needs": [
+    "F14"
+   ],
+   "screens": [
+    "Security",
+    "SiteNorth"
+   ],
+   "verification": [
+    "The site page shows 'N of 6 in place', opening Security with each header, its status and what it does.",
+    "A header that disappears or weakens opens one issue with before and now values. One that was never there never does.",
+    "No email goes out while the kind is off (it starts off); the issue still shows on the site. Turned on, one email goes out.",
+    "'Check now' updates the page."
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "F17",
+   "goal": 3,
+   "priority": 17,
+   "area": "jobs",
+   "title": "Jobs",
+   "user_visible_behavior": "A customer connects a backup or script with one line and hears when it doesn't run.",
+   "status": "not_started",
+   "needs": [
+    "F14"
+   ],
+   "screens": [
+    "Jobs",
+    "AddJob",
+    "JobDetail",
+    "EditJob",
+    "SiteMill",
+    "EmailJob",
+    "States2"
+   ],
+   "verification": [
+    "Add, edit and delete a job, match AddJob, EditJob and JobDetail. The full private address shows once at creation; afterward only its start. 'Change address' makes a new one and stops the old.",
+    "/ping/{key} follows CHECKS.md 'Jobs'. A wrong key gives 404 and changes nothing. It answers in under 200 ms in a test with 1,000 jobs, and is rate limited per key.",
+    "With a controlled clock: on time stays quiet; late opens one issue and one email matching EmailJob; the next check-in closes it. Alerts start only after the first check-in.",
+    "Schedules are right for hourly, daily, weekly and monthly, across both clock changes in America/Chicago, on the 31st, and when the workspace's time zone changes.",
+    "Jobs matches its screen, with the last 14 runs and a text version of that strip for screen readers. A job with a site also shows on that site's page (SiteMill). Plan limits hold.",
+    "'Pause alerts' stops messages and keeps recording check-ins."
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "F18",
+   "goal": 3,
+   "priority": 18,
+   "area": "alerts",
+   "title": "Slack and webhook alerts",
+   "user_visible_behavior": "Alerts also arrive in a Slack channel or at a customer's own address.",
+   "status": "not_started",
+   "needs": [
+    "F14"
+   ],
+   "screens": [
+    "Connect",
+    "SlackAlert",
+    "States2"
+   ],
+   "verification": [
+    "Connecting Slack works in a Playwright journey with a fake Slack: approve, pick a channel, send a test, disconnect. The real version uses OAuth with a checked state value and passes tests against a stub.",
+    "A Slack alert matches SlackAlert and goes out once per issue. If Slack says the connection is gone, the app shows the States2 message and email keeps working.",
+    "A webhook receives the JSON in Connect with an id, signed with an HMAC-SHA256 header over time and body. The secret shows once. A documented example on the page verifies a real message in a test.",
+    "Webhook deliveries go out through the checker, so private addresses are refused, including after a redirect or a DNS change. Redirects are not followed.",
+    "Failures retry with growing waits for a day, then stop and show in settings. A receiver that answers slowly or fails never delays emails. Repeats keep the same id.",
+    "Slack tokens and webhook secrets are encrypted in the database. A test reads the raw rows to prove it."
+   ],
+   "evidence": [],
+   "notes": "The channel list and connection text follow the screen. Slack app setup steps go in docs/DEPLOY.md."
+  },
+  {
+   "id": "F19",
+   "goal": 3,
+   "priority": 19,
+   "area": "proofs",
+   "title": "Prove you control a site",
+   "user_visible_behavior": "A customer shows that a site is theirs to test by adding a DNS record or a file.",
+   "status": "not_started",
+   "needs": [
+    "F14"
+   ],
+   "screens": [
+    "Prove",
+    "Account",
+    "States2"
+   ],
+   "verification": [
+    "Prove matches its screen, with both ways, copy buttons and 'Check now'. Either way alone is enough.",
+    "The value is random per workspace and site. Another workspace's value on the same domain proves nothing for this one.",
+    "A redirect to another registrable domain doesn't count for the file. The record on a parent domain counts for its subdomains; the file doesn't.",
+    "The worker keeps checking every 10 minutes for 3 days and emails when found. Afterward it checks weekly; after two misses a week apart, proof ends, form tests pause and the customer is told.",
+    "Account lists proved sites, matching its screen."
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "F20",
+   "goal": 3,
+   "priority": 20,
+   "area": "forms",
+   "title": "Form tests",
+   "user_visible_behavior": "A customer finds out the same day when a contact form stops delivering leads.",
+   "status": "not_started",
+   "needs": [
+    "F19"
+   ],
+   "screens": [
+    "AddForm",
+    "AddFormProve",
+    "FormDetail",
+    "EditForm",
+    "SiteCedar",
+    "EmailForm",
+    "States2"
+   ],
+   "verification": [
+    "AddForm reads the page through the checker, shows the fields and what will be typed, gives a test address, and sends the first test. If the site isn't proved, the form is saved, AddFormProve leads to Prove, and proving returns to the form.",
+    "No request that submits a form is ever made before proof, or after proof ends. A test records every request the fixture site received.",
+    "Fixture forms cover: URL-encoded and multipart, hidden token with cookie, select and required checkbox, GET form, two forms on a page, CAPTCHA, file upload, payment, script-only. Supported ones deliver; the rest give the plain reason.",
+    "Arrival counts only when a message holding that test's key reaches its address in time. A late message, another test's key, and a forged inbound request don't count. The inbound webhook checks its signature; the stored copy has no message body.",
+    "One missing lead triggers a second test 15 minutes later. Two missing open an issue and send EmailForm. A page that won't load is 'couldn't test' and opens nothing.",
+    "FormDetail, EditForm and SiteCedar match their screens, with history, pause, edit and stop. Plan limits hold. 'I fixed it, send a test' closes the issue when the lead arrives.",
+    "The same test is never submitted twice, even if the worker stops right after sending."
+   ],
+   "evidence": [],
+   "notes": "Inbound mail provider interface: a fake that the fixture site delivers to, and Resend inbound. Test addresses use INBOUND_DOMAIN (in.mettles.dev)."
+  },
+  {
+   "id": "F21",
+   "goal": 3,
+   "priority": 21,
+   "area": "reports",
+   "title": "Client reports",
+   "user_visible_behavior": "An Agency customer sends a client a read-only page about their site and can turn it off.",
+   "status": "not_started",
+   "needs": [
+    "F13"
+   ],
+   "screens": [
+    "Reports",
+    "ClientReport",
+    "States2"
+   ],
+   "verification": [
+    "Reports matches its screen: create for a site with chosen sections, copy the link, view, and turn off one report after a confirmation.",
+    "/report/{key} matches ClientReport at 1000 and 390 px and prints on Letter and A4 without cut rows. It shows only that site's chosen sections, no email addresses, private links, job addresses or other sites.",
+    "It opens without signing in, is noindex, and says what it doesn't prove.",
+    "Turned off, removed site and wrong key all show the same States2 message with status 404.",
+    "Solo workspaces see that reports are part of Agency and can't create one by calling the API. After a downgrade, existing links stop."
+   ],
+   "evidence": [],
+   "notes": "The agency's name comes from Account."
+  },
+  {
+   "id": "F22",
+   "goal": 3,
+   "priority": 22,
+   "area": "accounts",
+   "title": "Account settings and leaving",
+   "user_visible_behavior": "A customer can change their details, download their data and delete everything.",
+   "status": "not_started",
+   "needs": [
+    "F17",
+    "F18",
+    "F20",
+    "F21"
+   ],
+   "screens": [
+    "Account",
+    "States2"
+   ],
+   "verification": [
+    "Account matches its screen: name for reports, time zone, email change (confirmed at the new address, with a notice to the old), password change, sign out.",
+    "'Download my data' gives a JSON file with everything the workspace owns and no secrets or other customers' data. A test compares it with the tables that hold workspace data and fails when a new table is missed.",
+    "Deleting needs the email typed. It cancels the plan with the payment provider first, and stops with a clear message if that fails. Then it removes every row in the workspace, the user and the Supabase user, and ends sessions.",
+    "After deletion, no check, alert, ping, report or webhook works, and the same email can sign up again as new. A test scans every table for the workspace's ids.",
+    "If the Supabase deletion fails, the worker retries it until done."
+   ],
+   "evidence": [],
+   "notes": ""
+  },
+  {
+   "id": "F23",
+   "goal": 4,
+   "priority": 23,
+   "area": "quality",
+   "title": "Every state, phone and keyboard",
+   "user_visible_behavior": "Every page behaves on a phone, with a keyboard, and when something is empty, loading or broken.",
+   "status": "not_started",
+   "needs": [
+    "F15",
+    "F16",
+    "F22"
+   ],
+   "screens": [
+    "States",
+    "States2"
+   ],
+   "verification": [
+    "Each message in States and States2 appears in the app in its real situation. docs/evidence/F23/states.md lists each with the test that shows it.",
+    "Playwright visits every page at 320, 390 and 1280 px with sample data and with long names (60-character domain, 100-character job name): no sideways scrolling, no cut text, touch targets 44 px or more on phones.",
+    "axe finds nothing on any page. The main journeys (free check, sign up and pay, add sites, fix a problem, add a job) pass using only the keyboard, with visible focus and focus moved sensibly after each step.",
+    "Screenshots of every screen in design/README.md at both widths are saved and compared with design/images. Real differences are fixed; the rest are listed with a reason.",
+    "A crawl of every link and button on every page finds no dead ends, and every bracketed text matches pending-text.json."
+   ],
+   "evidence": [],
+   "notes": "Fix what this finds in place. New ideas go to the tracker."
+  },
+  {
+   "id": "F24",
+   "goal": 4,
+   "priority": 24,
+   "area": "ops",
+   "title": "Ready to deploy",
+   "user_visible_behavior": "Patrick can put Mettles online by following one page, and undo it.",
+   "status": "not_started",
+   "needs": [
+    "F23"
+   ],
+   "screens": [],
+   "verification": [
+    "Dockerfiles for web, worker and checker build and run as a non-root user with production settings against the test database and stub services. CI builds them. The checker image holds no database code or address.",
+    "docs/DEPLOY.md is a checklist a careful person can follow: Google Cloud services and identities (the checker's has no permissions), fixed outbound address, Cloud Scheduler, Supabase, Stripe, Resend sending and inbound, Slack, DNS records, secrets by name only, budget alert, and what each costs to leave on.",
+    "docs/OPERATIONS.md covers: what is watched, how to stop free checks, how to roll back, how to restore a backup, how to answer a deletion request. Each command in it is run in a local test.",
+    "`node tools/verify-restore.mjs` backs up the local database, restores it to a new one and compares every table. `node tools/verify-rollback.mjs` shows the previous build still works with the newest migrations.",
+    "Production start is refused for each missing or development setting, with a message naming it. With PAID_SIGNUP=1 it is also refused while pending-text.json has any bracketed text.",
+    "A secret scan of the repo and its history is clean. `pnpm audit --prod` has no high or critical finding, or each is explained."
+   ],
+   "evidence": [],
+   "notes": "Agents do not deploy, sign in to any cloud account or create real keys. If Docker isn't available, rely on CI's image build and say so."
+  },
+  {
+   "id": "F25",
+   "goal": 4,
+   "priority": 25,
+   "area": "quality",
+   "title": "Final acceptance",
+   "user_visible_behavior": "The whole product is checked against its promises by a fresh pair of eyes.",
+   "status": "not_started",
+   "needs": [
+    "F24"
+   ],
+   "screens": [],
+   "verification": [
+    "tests/acceptance/ holds one test or a named existing test for each of M01 to M21 in HARNESS_SPEC.md. docs/evidence/F25/acceptance.md maps each to its proof.",
+    "One long Playwright journey: free check, sign up, pay, add 5 sites, break one of each kind of thing, get each alert, fix them, share a report, cancel, delete the account.",
+    "Planted faults: tools/plant-faults.mjs makes 10 small breaking changes, one at a time (such as dropping a workspace filter, treating a timeout as a failure, skipping the second look, trusting an unsigned webhook), and the tests catch every one.",
+    "A reviewer with fresh context (a new agent or chat that reads only the repo) scores the whole product with docs/evaluator-rubric.md and lists faults. Everything it marks as a product-rule break or a wrong result is fixed, with a test.",
+    "From a clean clone, ./init.sh, pnpm verify and pnpm e2e pass, and CI on main is green.",
+    "progress.md ends with a handoff for Patrick: what works, what is blocked and why, what to click through first, and what only he can do."
+   ],
+   "evidence": [],
+   "notes": ""
+  }
+ ]
+}

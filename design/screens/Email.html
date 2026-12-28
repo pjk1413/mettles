@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Alert email</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+body{margin:0;background:#fff}
+a{color:#2347c5}a:hover{color:#16181d}
+:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
+.mb{display:none}summary{min-height:44px;box-sizing:border-box;align-content:center}
+@media(max-width:600px){.nv,.us{display:none!important}.mb{display:block!important}.sb{padding:16px!important;gap:12px!important}
+.t{min-width:0!important}.t thead{display:none}.t tr{display:block;padding:12px 0;border-top:1px solid #d5d9e3}.t th,.t td{display:block;width:auto!important;border:0!important;padding:3px 0!important}.t td[data-l]:not([data-l=""]){position:relative;padding-left:40%!important}.t td[data-l]:not([data-l=""])::before{content:attr(data-l);position:absolute;left:0;top:4px;width:37%;font-size:15px;color:#4b5161}.t a{display:inline-flex;min-height:44px;align-items:center}}
+</style>
+</head>
+<body>
+
+<div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; color: #16181d; font-size: 17px; line-height: 1.5; background: #e9edfb; padding: 32px 16px; min-height: 100vh; box-sizing: border-box">
+
+<div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden">
+
+<div style="background: #2347c5; color: #ffffff; padding: 18px 28px; font-weight: 800; font-size: 22px">mettles</div>
+
+<div style="padding: 30px 28px 34px">
+
+<p style="margin: 0 0 8px; font-weight: 700; color: #a8270c">Urgent: harborlight.example</p>
+
+<h1 style="margin: 0 0 14px; font-size: 32px; line-height: 1.12; letter-spacing: -0.6px">Incoming mail now goes to a different server</h1>
+
+<p style="margin: 0 0 22px">The MX record changed on December 27 at about 11:10 AM Central. We checked twice before emailing you.</p>
+
+<div style="font: 400 15px/1.55 'JetBrains Mono', monospace; display: grid; gap: 8px; overflow-wrap: anywhere">
+<div style="background: #eef0f4; padding: 12px 16px; border-radius: 6px">Before: 10 mx1.mailhost.example</div>
+<div style="background: #ffe1d9; padding: 12px 16px; border-radius: 6px">Now: 10 mail.newhost.example</div></div>
+
+<h2 style="margin: 28px 0 6px; font-size: 21px">Does it matter?</h2>
+
+<p style="margin: 0">Yes, unless someone planned to move this client's mail. New messages are being sent to the new server, so they may not reach the old inbox.</p>
+
+<h2 style="margin: 24px 0 6px; font-size: 21px">What to do</h2>
+
+<ol style="margin: 0 0 26px; padding-left: 24px; display: grid; gap: 6px">
+<li>Ask the client whether they're changing mail providers.</li>
+<li>If not, open their DNS provider and restore the "before" record.</li>
+<li>Change the DNS account password and review who has access.</li></ol>
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<a href="Domain.html" style="min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 17px 'Schibsted Grotesk', sans-serif; color: #16181d; background: #ff5a36; text-decoration: none; display: flex; align-items: center">Open in Mettles</a>
+<a href="Domain.html" style="min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 17px 'Schibsted Grotesk', sans-serif; color: #16181d; box-sizing: border-box; border: 2px solid #16181d; text-decoration: none; display: flex; align-items: center">This was expected</a></div>
+
+<p style="margin: 26px 0 0; font-size: 15px; color: #4b5161">We'll email you again if the old record returns. 
+<a href="Alerts.html">Change alert settings</a></p>
+</div></div></div>
+
+</body>
+</html>

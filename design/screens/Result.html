@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Mail Check result</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+body{margin:0;background:#fff}
+a{color:#2347c5}a:hover{color:#16181d}
+:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
+.mb{display:none}summary{min-height:44px;box-sizing:border-box;align-content:center}
+@media(max-width:600px){.nv,.us{display:none!important}.mb{display:block!important}.sb{padding:16px!important;gap:12px!important}
+.t{min-width:0!important}.t thead{display:none}.t tr{display:block;padding:12px 0;border-top:1px solid #d5d9e3}.t th,.t td{display:block;width:auto!important;border:0!important;padding:3px 0!important}.t td[data-l]:not([data-l=""]){position:relative;padding-left:40%!important}.t td[data-l]:not([data-l=""])::before{content:attr(data-l);position:absolute;left:0;top:4px;width:37%;font-size:15px;color:#4b5161}.t a{display:inline-flex;min-height:44px;align-items:center}}
+</style>
+</head>
+<body>
+
+<div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; color: #16181d; font-size: 17px; line-height: 1.5; background: #ffffff">
+
+<div style="background: #2347c5; color: #ffffff">
+
+<div style="max-width: 1080px; margin: 0 auto; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 14px 40px; align-items: center">
+
+<a href="Main.html" style="color: #ffffff; text-decoration: none; font-weight: 800; font-size: 26px; min-height: 44px; display: inline-flex; align-items: center; box-sizing: border-box; letter-spacing: -0.5px">mettles</a>
+
+<div style="flex: 1 1 320px; display: flex; gap: 8px; min-width: 0; max-width: 520px">
+<input aria-label="Domain to check" type="text" value="northpine.example" style="flex: 1; min-width: 0; height: 48px; box-sizing: border-box; border: 0; border-radius: 8px; padding: 0 16px; font: 400 15px/1.55 'JetBrains Mono', monospace; color: #16181d; background: #ffffff">
+
+<a href="Checking.html" style="min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 17px 'Schibsted Grotesk', sans-serif; color: #16181d; border: 0; background: #ff5a36; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box">Check</a>
+</div>
+</div>
+
+<div style="max-width: 1080px; margin: 0 auto; padding: 36px 24px 48px">
+
+<p style="margin: 0 0 8px; font-size: 18px">northpine.example, checked just now (sample result)</p>
+
+<h1 style="margin: 0; font-size: clamp(36px, 4.6vw, 54px); line-height: 1.06; letter-spacing: -1.2px; max-width: 800px">One thing to fix: there's no DMARC record</h1>
+
+<p style="margin: 16px 0 0; font-size: 19px; max-width: 640px">SPF and MX passed. DKIM hasn't been checked yet because we need your selector.</p>
+<nav aria-label="Check results" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px">
+<a href="CheckAll.html" style="color: #ffffff; background: #1a37a0; text-decoration: none; border-radius: 8px; padding: 10px 18px"><strong>Summary</strong><br><span style="font-size: 15px">3 to fix</span></a>
+<a href="Result.html" aria-current="page" style="color: #16181d; background: #ffffff; text-decoration: none; border-radius: 8px; padding: 10px 18px"><strong>Mail</strong><br><span style="font-size: 15px">1 to fix</span></a>
+<a href="CheckDomain.html" style="color: #ffffff; background: #1a37a0; text-decoration: none; border-radius: 8px; padding: 10px 18px"><strong>Domain</strong><br><span style="font-size: 15px">All good</span></a>
+<a href="CheckLinks.html" style="color: #ffffff; background: #1a37a0; text-decoration: none; border-radius: 8px; padding: 10px 18px"><strong>Links</strong><br><span style="font-size: 15px">1 to fix</span></a>
+<a href="CheckSecurity.html" style="color: #ffffff; background: #1a37a0; text-decoration: none; border-radius: 8px; padding: 10px 18px"><strong>Security</strong><br><span style="font-size: 15px">1 to fix</span></a></nav>
+</div>
+</div>
+
+<div style="max-width: 1080px; margin: 0 auto; padding: 48px 24px 72px; display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start">
+
+<div style="flex: 999 1 520px; min-width: 0">
+
+<div style="background: #ffe1d9; border-radius: 12px; padding: 28px">
+
+<div style="display: flex; gap: 16px"><svg viewBox="0 0 25 25" width="25" height="25" aria-hidden="true" style="flex: none"><circle cx="12.5" cy="12.5" r="12.5" fill="#c22f10"></circle><path d="M12.5 6v8M12.5 18v.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"></path></svg>
+<div style="flex: 1; min-width: 0">
+<h2 style="margin: 0 0 6px; font-size: 25px; line-height: 1.2">DMARC: missing</h2>
+
+<p style="margin: 0">Without it, receivers get no instructions for mail that fakes your domain, and you get no reports about it.</p></div></div>
+
+<div style="margin-top: 24px"></div>
+<h3 style="margin: 0 0 10px; font-size: 18px">How to add it</h3>
+<ol style="margin: 0 0 14px; padding-left: 24px; display: grid; gap: 6px">
+<li>Sign in to <strong>DNSHost</strong>. Your name servers show that's where this domain's DNS is managed.</li>
+<li>Open the DNS records for northpine.example and add a new one.</li>
+<li>Copy in these three values, then save.</li></ol>
+
+<div style="background: #ffffff; border-radius: 8px; padding: 18px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 20px; font: 400 15px/1.55 'JetBrains Mono', monospace; overflow-wrap: anywhere">
+<span style="color: #4b5161">Type</span><span>TXT</span><span style="color: #4b5161">Name</span><span>_dmarc</span><span style="color: #4b5161">Value</span><span>v=DMARC1; p=none; rua=mailto:dmarc@northpine.example</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px">
+<button type="button" style="min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 17px 'Schibsted Grotesk', sans-serif; color: #16181d; border: 0; background: #16181d; color: #ffffff">Copy value</button>
+<a href="Checking.html" style="min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 17px 'Schibsted Grotesk', sans-serif; color: #16181d; border: 0; background: #ff5a36; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box">I fixed it, check again</a>
+<button type="button" style="min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 17px 'Schibsted Grotesk', sans-serif; color: #16181d; border: 2px solid #16181d; background: transparent">Send these steps to someone</button></div>
+<p style="margin: 10px 0 0; font-size: 15px">New records can take up to an hour to show.</p>
+
+<h3 style="margin: 30px 0 12px; font-size: 18px">What each part means</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 18px 6px">
+<div style="flex: 1 1 190px; min-width: 0">
+<div style="background: #16181d; color: #ffffff; border-radius: 6px; padding: 12px 14px; font: 600 19px/1.3 'JetBrains Mono', monospace; overflow-wrap: anywhere">v=DMARC1;</div>
+<div style="width: 3px; height: 16px; background: #16181d; margin-left: 18px"></div><h4 style="margin: 4px 0 2px; font-size: 17px; line-height: 1.25">It's a DMARC record</h4>
+<p style="margin: 0; font-size: 16px">Receivers look for this first.</p></div>
+<div style="flex: 1 1 190px; min-width: 0">
+<div style="background: #ff5a36; color: #16181d; border-radius: 6px; padding: 12px 14px; font: 600 19px/1.3 'JetBrains Mono', monospace; overflow-wrap: anywhere">p=none;</div>
+<div style="width: 3px; height: 16px; background: #16181d; margin-left: 18px"></div><h4 style="margin: 4px 0 2px; font-size: 17px; line-height: 1.25">Watch only, for now</h4>
+<p style="margin: 0; font-size: 16px">Nothing is blocked yet. Tighten this once reports show your real mail passing.</p></div>
+<div style="flex: 1 1 190px; min-width: 0">
+<div style="background: #16181d; color: #ffffff; border-radius: 6px; padding: 12px 14px; font: 600 19px/1.3 'JetBrains Mono', monospace; overflow-wrap: anywhere">rua=mailto:…</div>
+<div style="width: 3px; height: 16px; background: #16181d; margin-left: 18px"></div><h4 style="margin: 4px 0 2px; font-size: 17px; line-height: 1.25">Send me reports</h4>
+<p style="margin: 0; font-size: 16px">Use a mailbox that exists.</p></div></div>
+</div>
+
+<div style="margin-top: 32px">
+
+<div style="display: flex; gap: 16px; padding: 24px 0; border-top: 1px solid #d5d9e3">
+<svg viewBox="0 0 25 25" width="25" height="25" aria-hidden="true" style="flex: none"><circle cx="12.5" cy="12.5" r="12.5" fill="#1d5c8a"></circle><path d="M7 13l4 4 7-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+
+<div style="flex: 1; min-width: 0">
+<h3 style="margin: 0 0 4px; font-size: 20px; line-height: 1.25">SPF: passed</h3>
+<p style="margin: 0">One valid record, using 4 of the 10 allowed DNS lookups.</p>
+<div style="margin-top: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 18px 6px">
+<div style="flex: 1 1 190px; min-width: 0">
+<div style="background: #2347c5; color: #ffffff; border-radius: 6px; padding: 12px 14px; font: 600 15px/1.3 'JetBrains Mono', monospace; overflow-wrap: anywhere">v=spf1</div>
+<div style="width: 3px; height: 16px; background: #16181d; margin-left: 18px"></div><h4 style="margin: 4px 0 2px; font-size: 17px; line-height: 1.25">It's an SPF record</h4>
+<p style="margin: 0; font-size: 16px">Lists who can send as you.</p></div>
+<div style="flex: 1 1 190px; min-width: 0">
+<div style="background: #2347c5; color: #ffffff; border-radius: 6px; padding: 12px 14px; font: 600 15px/1.3 'JetBrains Mono', monospace; overflow-wrap: anywhere">include:_spf.mailhost.example</div>
+<div style="width: 3px; height: 16px; background: #16181d; margin-left: 18px"></div><h4 style="margin: 4px 0 2px; font-size: 17px; line-height: 1.25">Your mail host can send</h4>
+<p style="margin: 0; font-size: 16px">Its servers are approved.</p></div>
+<div style="flex: 1 1 190px; min-width: 0">
+<div style="background: #2347c5; color: #ffffff; border-radius: 6px; padding: 12px 14px; font: 600 15px/1.3 'JetBrains Mono', monospace; overflow-wrap: anywhere">~all</div>
+<div style="width: 3px; height: 16px; background: #16181d; margin-left: 18px"></div><h4 style="margin: 4px 0 2px; font-size: 17px; line-height: 1.25">Others look suspicious</h4>
+<p style="margin: 0; font-size: 16px">Receivers may still accept them.</p></div></div></div></div>
+</div>
+
+<div style="display: flex; gap: 16px; padding: 24px 0; border-top: 1px solid #d5d9e3">
+<svg viewBox="0 0 25 25" width="25" height="25" aria-hidden="true" style="flex: none"><circle cx="12.5" cy="12.5" r="12.5" fill="#1d5c8a"></circle><path d="M7 13l4 4 7-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+
+<div style="flex: 1; min-width: 0">
+<h3 style="margin: 0 0 4px; font-size: 20px; line-height: 1.25">MX: passed</h3>
+<p style="margin: 0">Two mail servers are listed and both resolve.</p>
+<p style="margin: 10px 0 0; font: 400 15px/1.55 'JetBrains Mono', monospace; color: #4b5161; overflow-wrap: anywhere">10 mx1.mailhost.example<br>20 mx2.mailhost.example</p></div>
+</div>
+
+<div style="display: flex; gap: 16px; padding: 24px 0; border-top: 1px solid #d5d9e3"><svg viewBox="0 0 25 25" width="25" height="25" aria-hidden="true" style="flex: none"><circle cx="12.5" cy="12.5" r="12.5" fill="#5c6273"></circle><path d="M7 12.5h11" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"></path></svg>
+<div style="flex: 1; min-width: 0">
+<h3 style="margin: 0 0 4px; font-size: 20px; line-height: 1.25">DKIM: not checked</h3>
+<p style="margin: 0 0 14px">Your mail provider's DKIM settings show the selector. It's often a short word such as "s1".</p>
+
+<label for="sel" style="display: block; font-weight: 700; margin-bottom: 6px">DKIM selector</label>
+
+<div style="display: flex; gap: 8px; max-width: 380px"><input id="sel" type="text" style="flex: 1; min-width: 0; height: 48px; box-sizing: border-box; border: 1px solid #767d8f; border-radius: 8px; padding: 0 14px; font: 400 15px/1.55 'JetBrains Mono', monospace">
+<button type="button" style="min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 17px 'Schibsted Grotesk', sans-serif; color: #16181d; border: 2px solid #16181d; background: #ffffff">Check DKIM</button></div></div></div>
+</div>
+</div>
+
+<div style="flex: 1 1 280px; min-width: 0; display: grid; gap: 28px">
+
+<div style="background: #e9edfb; border-radius: 12px; padding: 26px">
+<h2 style="margin: 0 0 8px; font-size: 23px; line-height: 1.2">Know if this breaks later</h2>
+<p style="margin: 0 0 18px">Watch will recheck these records every hour and email you when one changes.</p>
+<a href="Notify.html" style="min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 17px 'Schibsted Grotesk', sans-serif; color: #16181d; border: 0; background: #ff5a36; width: 100%; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box">Tell me when it opens</a></div>
+
+<div>
+<h2 style="margin: 0 0 8px; font-size: 20px">Share this result</h2>
+<p style="margin: 0 0 14px">Anyone with the link can see it for 30 days.</p>
+<button type="button" style="min-height: 48px; padding: 0 22px; border-radius: 8px; font: 700 17px 'Schibsted Grotesk', sans-serif; color: #16181d; border: 2px solid #16181d; background: #ffffff; width: 100%">Copy link</button></div>
+
+<div>
+<h2 style="margin: 0 0 8px; font-size: 20px">What this doesn't tell you</h2>
+<p style="margin: 0">These records help receivers trust your mail. Passing doesn't guarantee it reaches the inbox.</p></div>
+</div>
+</div>
+</div>
+
+</body>
+</html>

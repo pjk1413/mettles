@@ -1,0 +1,100 @@
+import { request as httpRequest, type IncomingMessage } from "node:http";
+import { request as httpsRequest } from "node:https";
+import { Transform, Writable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
+import { checkServerIdentity, connect as tlsConnect } from "node:tls";
+import { NetworkError } from "./limits";
+import type { Certificate, ResolverAddress } from "./types";
+
+function capped(limit: number): Transform {
+  let size = 0;
+  return new Transform({
+    transform(chunk: Buffer, _encoding, callback) {
+      size += chunk.length;
+      if (size > limit) callback(new NetworkError("body_limit"));
+      else callback(null, chunk);
+    },
+  });
+}
+
+export async function readBody(response: IncomingMessage, limit: number, signal: AbortSignal): Promise<Buffer> {
+  const encoding = response.headers["content-encoding"]?.toLowerCase().trim();
+  const decoder = encoding === "gzip" ? createGunzip()
+    : encoding === "br" ? createBrotliDecompress()
+    : encoding === "deflate" ? createInflate()
+    : undefined;
+  if (!decoder && encoding && encoding !== "identity") {
+    response.destroy();
+    throw new NetworkError("unavailable");
+  }
+  const parts: Buffer[] = [];
+  const collector = new Writable({
+    write(chunk: Buffer, _encoding, callback) {
+      parts.push(chunk);
+      callback();
+    },
+  });
+  if (decoder) {
+    await pipeline(response, capped(limit), decoder, capped(limit), collector, { signal });
+  } else {
+    await pipeline(response, capped(limit), collector, { signal });
+  }
+  return Buffer.concat(parts);
+}
+
+export function requestPinned(
+  url: URL, destination: ResolverAddress, method: "GET" | "HEAD", signal: AbortSignal, ca?: Buffer,
+): Promise<IncomingMessage> {
+  return new Promise((resolve, reject) => {
+    const request = url.protocol === "https:" ? httpsRequest : httpRequest;
+    const outgoing = request({
+      hostname: destination.address,
+      port: destination.port,
+      path: url.pathname + url.search,
+      method,
+      agent: false,
+      signal,
+      servername: url.hostname.replace(/\.$/, ""),
+      ca,
+      headers: { host: url.host, "accept-encoding": "gzip, deflate, br" },
+    }, resolve);
+    outgoing.once("error", reject);
+    outgoing.end();
+  });
+}
+
+export function readCertificate(
+  url: URL, destination: ResolverAddress, signal: AbortSignal, ca?: Buffer,
+): Promise<Certificate> {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    const servername = url.hostname.replace(/\.$/, "");
+    const socket = tlsConnect({
+      host: destination.address,
+      port: destination.port,
+      servername,
+      ca,
+      rejectUnauthorized: false,
+    });
+    const abort = () => finish(signal.reason);
+    function finish(error: unknown, value?: Certificate) {
+      signal.removeEventListener("abort", abort);
+      socket.destroy();
+      if (value) resolve(value);
+      else reject(error);
+    }
+    signal.addEventListener("abort", abort, { once: true });
+    socket.once("error", finish);
+    socket.once("end", () => finish(new NetworkError("unavailable")));
+    socket.once("secureConnect", () => {
+      const certificate = socket.getPeerCertificate();
+      if (!certificate.valid_to) return finish(new NetworkError("unavailable"));
+      finish(undefined, {
+        certificate,
+        trusted: socket.authorized,
+        nameMatches: checkServerIdentity(servername, certificate) === undefined,
+      });
+    });
+  });
+}

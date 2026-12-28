@@ -1,0 +1,44 @@
+import type { IncomingHttpHeaders } from "node:http";
+import type { PeerCertificate } from "node:tls";
+import type { Answer, Question } from "dns-packet";
+
+export type Failure = "refused" | "timeout" | "unavailable" | "connection_refused" | "no_address" |
+  "body_limit" | "redirect_loop" | "redirect_limit";
+
+export type NetResult<T> = { ok: true; value: T } | { ok: false; reason: Failure };
+
+export type DnsType = Question["type"];
+export type DnsResponse = { rcode: "NOERROR" | "NXDOMAIN"; answers: Answer[] };
+export type ResolverAddress = { address: string; port: number };
+
+export type WebResponse = {
+  url: string;
+  redirects: string[];
+  status: number;
+  headers: IncomingHttpHeaders;
+  body: Buffer;
+};
+
+export type Certificate = { certificate: PeerCertificate; trusted: boolean; nameMatches: boolean };
+
+export const networkLimits = {
+  dnsMs: 5000,
+  requestMs: 10_000,
+  bytes: 2 * 1024 * 1024,
+  redirects: 10,
+  checkMs: 60_000,
+};
+
+export type FixtureNetwork = {
+  nameServers: readonly ResolverAddress[];
+  httpPort: number;
+  httpsPort: number;
+  ca: Buffer;
+  timeouts?: Partial<Pick<typeof networkLimits, "dnsMs" | "requestMs" | "checkMs">>;
+};
+
+export type Network = {
+  dns(name: string, type: DnsType, signal?: AbortSignal): Promise<NetResult<DnsResponse>>;
+  request(url: string, options?: { method?: "GET" | "HEAD"; signal?: AbortSignal }): Promise<NetResult<WebResponse>>;
+  certificate(url: string, signal?: AbortSignal): Promise<NetResult<Certificate>>;
+};

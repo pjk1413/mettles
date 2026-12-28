@@ -54,7 +54,7 @@
    "area": "checker",
    "title": "Safe lookups and the fixture internet",
    "user_visible_behavior": "Nothing visible. The checker can open outside addresses safely, and tests have a pretend internet to check.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F01"
    ],
@@ -67,8 +67,12 @@
     "Endless bodies, compressed bombs, slow headers and redirect loops all stop within their limits and come back as unknown or the documented result, with no leaked timer or socket (the test process exits by itself).",
     "The test-only connector is refused when FAKE_SERVICES is not 1. The built checker, started in production mode, still refuses a fixture address."
    ],
-   "evidence": [],
-   "notes": "Use dns-packet and ipaddr.js. The checker API is POST /run/{check} with a zod-checked body. Real internet lookups are not part of any test."
+   "evidence": [
+    "pnpm verify: pass (96 tests, builds, startup checks, and production fixture refusal).",
+    "pnpm e2e: 14 passed. F02 has no screens.",
+    "docs/evidence/F02/README.md records loopback guards, limits, cleanup, and the private-answer mutation."
+   ],
+   "notes": "Use dns-packet and ipaddr.js. The checker API is POST /run/{check} with a zod-checked body. Real internet lookups are not part of any test. Review: 12/12."
   },
   {
    "id": "F03",

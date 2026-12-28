@@ -3,7 +3,7 @@
 ## Current verified state
 - Start: `./init.sh`, then `pnpm dev` (site), `pnpm dev:worker`, `pnpm dev:checker`.
 - Verify: `pnpm verify && pnpm e2e`.
-- F01 is passing. Next: F02.
+- F01 and F02 are passing. Next: F03.
 - Blocked: nothing.
 
 ## Waiting for Patrick
@@ -11,6 +11,11 @@ Nothing blocks the build. Before paid launch: the bracketed text, and a person t
 
 ## Session log
 Newest first. Keep the last three here; move older ones to `docs/history/progress.md`.
+
+### 2026-12-28: F02 Safe lookups and the fixture internet
+- Added DNS, HTTP and TLS transports that validate targets before connecting, and loopback fixtures for network tests.
+- `pnpm verify`: 96 tests passed, including the production checker probe. `pnpm e2e`: 14 passed. [Evidence](docs/evidence/F02/README.md) records the network limits, cleanup, and mutation.
+- Next: F03.
 
 ### 2026-12-28: F01 Site shell and public pages
 - `./init.sh` passed on the Mac after PostgreSQL 17 was installed. Corepack fetched the pinned pnpm from the npm registry's .com endpoint after the .org endpoint timed out.

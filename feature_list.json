@@ -264,7 +264,7 @@
    "area": "accounts",
    "title": "Accounts",
    "user_visible_behavior": "Someone can create an account, confirm their email, sign in, reset a password and sign out.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F01"
    ],

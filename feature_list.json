@@ -136,7 +136,7 @@
    "area": "checks",
    "title": "Links and security headers checks",
    "user_visible_behavior": "Mettles can find broken links on a page and missing security headers on a site.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F02"
    ],

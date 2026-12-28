@@ -64,4 +64,4 @@ Settings live in `.env.local` (copied from `.env.example`). Read them in code on
 ## Current work
 Six lines at most: what is done, what is next, what is blocked.
 
-F01 and F02 are passing. The public pages and guarded network client are built. Next: **F03 Mail check**.
+3 of 25 features are passing. The checker returns SPF, MX, DMARC and DKIM findings with record parts. Next: **F04 Domain check**.

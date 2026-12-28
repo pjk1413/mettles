@@ -81,7 +81,7 @@
    "area": "checks",
    "title": "Mail check",
    "user_visible_behavior": "Mettles can tell whether a domain's SPF, MX, DMARC and DKIM records are right.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F02"
    ],
@@ -95,8 +95,12 @@
     "DKIM without a selector is not_checked. A selector with odd characters is refused as input.",
     "Hostile records (100 KB TXT, include loops, control characters, HTML) return a normal finding within the time limit."
    ],
-   "evidence": [],
-   "notes": "Text for people lives with the UI in F07, keyed by finding code. Suggested fixes: SPF and DMARC suggestions never guess a mail provider the records don't show."
+   "evidence": [
+    "pnpm verify: 198 tests passed, builds and startup checks passed.",
+    "pnpm e2e: 14 passed. F03 does not change a screen.",
+    "docs/evidence/F03/README.md records 68 labeled cases, 26 loopback DNS failures, hostile records, and the SPF mutation."
+   ],
+   "notes": "Text for people lives with the UI in F07, keyed by finding code. Suggested fixes: SPF and DMARC suggestions never guess a mail provider the records don't show. Positive includes cannot pass using an open child policy. DNS results are tied to the requested owner and its CNAME chain. Review: 12/12."
   },
   {
    "id": "F04",

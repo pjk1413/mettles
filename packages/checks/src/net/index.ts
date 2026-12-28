@@ -1,5 +1,6 @@
 import { getServers } from "node:dns";
 import { isIP } from "node:net";
+import { answersForName } from "./answers";
 import { dnsQuery } from "./dns";
 import { NetworkError, result, within } from "./limits";
 import { isPublicAddress, redirectUrl, targetName, webUrl } from "./target";
@@ -24,13 +25,14 @@ export function createNetwork({ fakeServices, fixture }: { fakeServices: "0" | "
   async function pin(url: URL, signal: AbortSignal): Promise<ResolverAddress> {
     const host = targetName(url.hostname, fake);
     const [v4, v6] = await Promise.all([resolve(host, "A", signal), resolve(host, "AAAA", signal)]);
-    const addresses = [...v4.answers, ...v6.answers].flatMap(answer =>
+    const answers = [...v4.answers, ...v6.answers];
+    if (answers.some(answer => (answer.type === "A" || answer.type === "AAAA") && !isPublicAddress(answer.data))) throw new NetworkError("refused");
+    const [address] = answersForName(host, answers).flatMap(answer =>
       answer.type === "A" || answer.type === "AAAA" ? [answer.data] : []);
-    if (addresses.some(address => !isPublicAddress(address))) throw new NetworkError("refused");
-    if (v4.rcode === "NXDOMAIN" || v6.rcode === "NXDOMAIN" || !addresses[0]) throw new NetworkError("no_address");
+    if (v4.rcode === "NXDOMAIN" || v6.rcode === "NXDOMAIN" || !address) throw new NetworkError("no_address");
     const https = url.protocol === "https:";
     if (fixture) return { address: "127.0.0.1", port: https ? fixture.httpsPort : fixture.httpPort };
-    return { address: addresses[0], port: Number(url.port || (https ? 443 : 80)) };
+    return { address, port: Number(url.port || (https ? 443 : 80)) };
   }
 
   async function fetchPage(input: string, method: "GET" | "HEAD", signal: AbortSignal): Promise<WebResponse> {

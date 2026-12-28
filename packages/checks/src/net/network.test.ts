@@ -177,3 +177,9 @@ it("refuses fixture routing outside fake mode and fails closed without a fixture
   expect(await fake.request(`http://${alpha}/`)).toEqual({ ok: false, reason: "unavailable" });
   expect(await fake.request("https://public.invalid/")).toEqual({ ok: false, reason: "refused" });
 });
+
+it("does not connect using an unrelated public address from a DNS reply", async () => {
+  fixture.dns(beta, "A", { answers: [{ name: alpha, type: "A", data: liveV4 }] });
+  expect(await network.request(`http://${beta}/`)).toEqual({ ok: false, reason: "no_address" });
+  expect(fixture.webCalls).toHaveLength(0);
+});

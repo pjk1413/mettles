@@ -52,3 +52,40 @@ it("reports transport reachability without turning an HTTP error into a passing 
     await fixture.close();
   }
 });
+
+it("checks all four mail records through the authenticated route and validates selectors", async () => {
+  const fixture = await fixtureInternet();
+  const checker = checkerServer({ CHECKER_TOKEN: token, FAKE_SERVICES: "1" }, fixture.options);
+  checker.listen(4418, "127.0.0.1");
+  await once(checker, "listening");
+  const post = (body: unknown) => fetch("http://127.0.0.1:4418/run/mail", {
+    method: "POST",
+    headers: { "x-checker-token": token, "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  try {
+    const name = "alpha.example";
+    fixture.dns(name, "TXT", { answers: [{ name, type: "TXT", data: [Buffer.from("v=spf1 -all")] }] });
+    fixture.dns(name, "MX", { answers: [{ name, type: "MX", data: { preference: 0, exchange: "." } }] });
+    const dmarc = `_dmarc.${name}`;
+    fixture.dns(dmarc, "TXT", { answers: [{ name: dmarc, type: "TXT", data: [Buffer.from("v=DMARC1; p=none")] }] });
+    for (const selector of ["bad/selector", "bad selector", "bad_selector", "-bad", "bad..selector", "bad;selector"]) {
+      const refused = await post({ domain: name, selector });
+      expect(refused.status).toBe(400);
+      await refused.json();
+    }
+    expect(fixture.dnsCalls).toHaveLength(0);
+    const response = await post({ domain: name });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ findings: [
+      { kind: "spf", status: "pass", code: "spf_valid", raw: ["v=spf1 -all"], parts: [{ code: "version", value: "v=spf1" }, { code: "all_reject", value: "-all" }] },
+      { kind: "mx", status: "pass", code: "mx_no_mail", raw: ["0 ."] },
+      { kind: "dmarc", status: "advice", code: "dmarc_watch_only", policy: "none" },
+      { kind: "dkim", status: "not_checked", code: "dkim_needs_selector" },
+    ] });
+  } finally {
+    checker.closeAllConnections();
+    await new Promise<void>(resolve => checker.close(() => resolve()));
+    await fixture.close();
+  }
+});

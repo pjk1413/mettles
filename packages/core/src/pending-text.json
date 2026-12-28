@@ -1,0 +1,10 @@
+{
+  "date": "[DATE]",
+  "backupPeriod": "[BACKUP PERIOD]",
+  "supportEmail": "[SUPPORT EMAIL]",
+  "replyTime": "[REPLY TIME]",
+  "policyChanges": "[HOW WE TELL YOU ABOUT CHANGES]",
+  "refundPolicy": "[REFUND POLICY]",
+  "legalWording": "[LEGAL WORDING]",
+  "jurisdiction": "[STATE OR COUNTRY]"
+}

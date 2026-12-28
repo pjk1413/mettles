@@ -4,9 +4,12 @@
 @import "@fontsource/schibsted-grotesk/800.css";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/600.css";
+@import "./public.css";
 
 /* Tokens from docs/product/DESIGN.md. Use the names, never the raw values, in components. */
 :root {
+  --paper: #ffffff;
+  --divider: #aab4d6;
   --blue: #2347c5;
   --blue-dark: #1a37a0;
   --blue-light: #3a5fdf;
@@ -25,7 +28,6 @@
   --sans: "Schibsted Grotesk", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 }
-body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.5 var(--sans); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 var(--sans); }
 a { color: var(--blue); }
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
-.placeholder { min-height: 100vh; padding: 48px; box-sizing: border-box; background: var(--blue); color: #fff; }

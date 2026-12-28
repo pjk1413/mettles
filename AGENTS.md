@@ -64,4 +64,4 @@ Settings live in `.env.local` (copied from `.env.example`). Read them in code on
 ## Current work
 Six lines at most: what is done, what is next, what is blocked.
 
-The harness is in place and green. Nothing of the product is built. Next: **F01 Site shell and public pages**.
+F01 is passing. The public pages, launch list and support form are built. Next: **F02 Safe lookups and the fixture internet**.

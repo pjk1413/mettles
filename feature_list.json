@@ -20,7 +20,7 @@
    "area": "web",
    "title": "Site shell and public pages",
    "user_visible_behavior": "A visitor can open the home, Watch, pricing, support, privacy and terms pages, and join the launch list.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [],
    "screens": [
     "Main",
@@ -40,8 +40,12 @@
     "Bracketed text comes from packages/core/src/pending-text.json and shows as written. A Vitest test lists every bracketed string found in the app and fails if one is not in that file.",
     "An address that doesn't exist shows the not-found message from States2 with status 404. An unexpected error shows a plain page with the way home, no internals, and one log line."
    ],
-   "evidence": [],
-   "notes": "The home page's check form posts to /api/checks from F06; until then it may lead to /notify. Add PAID_SIGNUP (default 0) to env. Sending support messages by email comes with F09's outbox."
+   "evidence": [
+    "pnpm verify: pass (39 tests, builds and startup refusal checks).",
+    "pnpm e2e: 14 passed across phone and desktop, including both forms with JavaScript disabled and persisted rows.",
+    "docs/evidence/F01/README.md links 390 and 1280 px screenshots and records the persistence mutation and local error test."
+   ],
+   "notes": "The home page's check form posts to /api/checks from F06; until then it may lead to /notify. Add PAID_SIGNUP (default 0) to env. Sending support messages by email comes with F09's outbox. Future links: /signin (F09) and /guides/spf (F08). Review: 12/12."
   },
   {
    "id": "F02",

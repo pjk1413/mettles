@@ -9,6 +9,7 @@ const schema = z.object({
   CHECKER_TOKEN: z.string().min(32),
   TASKS_TOKEN: z.string().min(32),
   FAKE_SERVICES: z.enum(["0", "1"]).default("0"),
+  PAID_SIGNUP: z.enum(["0", "1"]).default("0"),
   TEST_NOW: z.iso.datetime().optional(),
 });
 

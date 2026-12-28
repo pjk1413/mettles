@@ -20,7 +20,7 @@
    "area": "web",
    "title": "Site shell and public pages",
    "user_visible_behavior": "A visitor can open the home, Watch, pricing, support, privacy and terms pages, and join the launch list.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [],
    "screens": [
     "Main",

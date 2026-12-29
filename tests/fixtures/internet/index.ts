@@ -18,7 +18,8 @@ type DnsCall = Question & { resolver: number; transport: "udp" | "tcp"; recursiv
 type DnsRule = (query: DnsCall, callCount: number) => DnsReply;
 type WebCall = {
   host: string; path: string; method: string; servername?: string | false;
-  post?: { body: string; timestamp?: string; signature?: string };
+  cookie?: string;
+  post?: { body: string; timestamp?: string; signature?: string; contentType?: string };
 };
 type WebReply = {
   status?: number;
@@ -84,7 +85,8 @@ export async function fixtureInternet() {
     const servername = request.socket instanceof TLSSocket ? request.socket.servername ?? undefined : undefined;
     const reply = (call: WebCall) => {
       webCalls.push(call);
-      const rule = webRules.get(`${host}${path}`)?.(call) ?? { body: `Fixture for ${host}` };
+      const handle = webRules.get(`${host}${path}`) ?? webRules.get(`${host}${path.split("?")[0]}`);
+      const rule = handle?.(call) ?? { body: `Fixture for ${host}` };
       if (rule.drop) return response.destroy();
       const send = () => {
         response.writeHead(rule.status ?? 200, rule.headers);
@@ -94,15 +96,17 @@ export async function fixtureInternet() {
       if (rule.delayMs) response.once("close", later(rule.delayMs, send));
       else send();
     };
-    if (method !== "POST") return void reply({ host, path, method, servername });
+    const cookie = request.headers.cookie;
+    if (method !== "POST") return void reply({ host, path, method, servername, ...(cookie ? { cookie } : {}) });
     let body = "";
     request.setEncoding("utf8");
     request.on("data", (chunk: string) => {
       body += chunk;
       if (body.length > 100_000) request.destroy();
     });
-    request.on("end", () => reply({ host, path, method, servername, post: {
+    request.on("end", () => reply({ host, path, method, servername, cookie, post: {
       body, timestamp: request.headers["x-mettles-timestamp"]?.toString(), signature: request.headers["x-mettles-signature"]?.toString(),
+      contentType: request.headers["content-type"],
     } }));
   }
 

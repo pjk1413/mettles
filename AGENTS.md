@@ -64,4 +64,4 @@ Settings live in `.env.local` (copied from `.env.example`). Read them in code on
 ## Current work
 Six lines at most: what is done, what is next, what is blocked.
 
-19 of 25 features are passing. Customers can prove site ownership with DNS or an HTTPS file and see proof status in Account. Next: **F20 Form tests**.
+20 of 25 features are passing. Proved sites can send daily marked test leads, show delivery history, and alert after two missed leads. Next: **F21 Client reports**.

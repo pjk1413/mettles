@@ -7,7 +7,7 @@ import { isPublicAddress, redirectUrl, targetName, webUrl } from "./target";
 import { networkLimits, type DnsType, type FixtureNetwork, type Network, type RequestOptions, type ResolverAddress, type WebResponse } from "./types";
 import { readBody, readCertificate, requestPinned } from "./web";
 
-export { networkLimits, type DnsResponse, type DnsType, type FixtureNetwork, type NetResult, type Network, type RedirectHop, type RequestOptions, type WebResponse } from "./types";
+export { networkLimits, type DnsResponse, type DnsType, type FixtureNetwork, type FormPayload, type NetResult, type Network, type RedirectHop, type RequestOptions, type WebResponse } from "./types";
 
 export function createNetwork({ fakeServices, fixture }: { fakeServices: "0" | "1"; fixture?: FixtureNetwork }): Network {
   const fake = fakeServices === "1";
@@ -95,7 +95,16 @@ export function createNetwork({ fakeServices, fixture }: { fakeServices: "0" | "
       if (url.protocol !== "https:") throw new NetworkError("refused");
       const destination = await pin(url, scope);
       return within(scope, limits.requestMs, async requestSignal => {
-        const response = await requestPinned(url, destination, { method: "POST", ...payload }, requestSignal, fixture?.ca);
+        const response = await requestPinned(url, destination, { method: "POST", webhook: payload }, requestSignal, fixture?.ca);
+        response.destroy();
+        return response.statusCode!;
+      });
+    })),
+    submitForm: (input, form, signal) => result(() => within(signal, limits.checkMs, async scope => {
+      const url = webUrl(input, fake);
+      const destination = await pin(url, scope);
+      return within(scope, limits.requestMs, async requestSignal => {
+        const response = await requestPinned(url, destination, { method: form.method, form }, requestSignal, fixture?.ca);
         response.destroy();
         return response.statusCode!;
       });

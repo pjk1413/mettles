@@ -1,3 +1,4 @@
+import { workspaceForms } from "@mettles/core/forms";
 import { jobSummaries } from "@mettles/core/jobs";
 import { env } from "@mettles/core/providers";
 import { watchOverview } from "@mettles/core/watching";
@@ -17,8 +18,8 @@ const tools = [
 
 export default async function App() {
   const { workspaceId, workspace } = await billingViewer("/app");
-  const [overview, jobs] = await Promise.all([watchOverview(workspaceId), jobSummaries(workspaceId)]);
-  if (overview.sites.length || jobs.length) return <WatchOverview workspaceId={workspaceId} overview={overview} jobs={jobs} timeZone={workspace.timeZone} />;
+  const [overview, jobs, forms] = await Promise.all([watchOverview(workspaceId), jobSummaries(workspaceId), workspaceForms(workspaceId)]);
+  if (overview.sites.length || jobs.length) return <WatchOverview workspaceId={workspaceId} overview={overview} jobs={jobs} forms={forms} timeZone={workspace.timeZone} />;
   const paid = env().PAID_SIGNUP === "1";
   return (
     <SiteFrame workspaceId={workspaceId} used={0} active="To fix">

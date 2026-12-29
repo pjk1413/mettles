@@ -17,6 +17,8 @@ const schema = z.object({
   SUPABASE_URL: z.url().optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   RESEND_API_KEY: z.string().min(1).optional(),
+  RESEND_WEBHOOK_SECRET: z.string().min(1).optional(),
+  INBOUND_DOMAIN: z.string().regex(/^(?:[a-z0-9-]+\.)+[a-z0-9-]+$/u).default("in.mettles.dev"),
   MAIL_FROM: z.string().min(1).optional(),
   SUPPORT_EMAIL: z.email().optional(),
   FAKE_MAIL_DIR: z.string().min(1).default(".cache/mettles-mail"),

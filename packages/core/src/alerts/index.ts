@@ -2,5 +2,5 @@ export { addAlertRecipient, alertSettingsFor, sendTestAlerts, updateAlertSetting
 export { alertLinkPurpose, followAlertLink } from "./service-links";
 export { alertEmailInput, alertKind, alertPreferencesInput, type AlertKind } from "./types";
 export { queueWatchAlerts } from "./service";
-export { quietNow } from "./service-time";
+export { quietNow, quietRelease } from "./service-time";
 export { purgeAlertLinks } from "./service-purge";

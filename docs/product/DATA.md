@@ -20,7 +20,7 @@ A guide, not a contract: names may change as features land. Update this file in 
 | jobs | jobs, check_ins | Workspace-owned schedules with optional sites. Ping keys are hashed. Check-ins and missed runs use scheduled due times. | F17 |
 | integrations | slack_states, slack_connections, webhook_connections | Hashed one-use OAuth state and versioned workspace destinations. Tokens, webhook addresses and signing secrets are encrypted. | F18 |
 | proofs | site_proofs | A distinct value per workspace and site, scheduled verification and two weekly misses before proof ends. | F19 |
-| forms | forms, form_tests, inbound_messages | Inbound mail keeps only the key, time and match, not the body | F20 |
+| forms | forms, form_tests, inbound_messages | Saved form setup, durable test states, and inbound receipt digests with time and match. No inbound message bodies. | F20 |
 | reports | reports | Key stored hashed, plus an encrypted copy so "Copy link" works | F21 |
 
 History is trimmed daily to a working plan's length, with the trim day on the workspace. Observations that match the one before only update its `last_seen`.

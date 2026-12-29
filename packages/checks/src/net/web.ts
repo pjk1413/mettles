@@ -5,7 +5,7 @@ import { pipeline } from "node:stream/promises";
 import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
 import { checkServerIdentity, connect as tlsConnect } from "node:tls";
 import { NetworkError } from "./limits";
-import type { Certificate, ResolverAddress, WebhookPayload } from "./types";
+import type { Certificate, FormPayload, ResolverAddress, WebhookPayload } from "./types";
 
 function capped(limit: number): Transform {
   let size = 0;
@@ -44,12 +44,15 @@ export async function readBody(response: IncomingMessage, limit: number, signal:
 }
 
 export function requestPinned(
-  url: URL, destination: ResolverAddress, outbound: { method: "GET" | "HEAD" } | ({ method: "POST" } & WebhookPayload),
+  url: URL, destination: ResolverAddress,
+  outbound: { method: "GET" | "HEAD" } | { method: "POST"; webhook: WebhookPayload } | { method: "GET" | "POST"; form: FormPayload },
   signal: AbortSignal, ca?: Buffer,
 ): Promise<IncomingMessage> {
   return new Promise((resolve, reject) => {
     const request = url.protocol === "https:" ? httpsRequest : httpRequest;
-    const post = outbound.method === "POST" ? outbound : null;
+    const webhook = "webhook" in outbound ? outbound.webhook : null;
+    const form = "form" in outbound ? outbound.form : null;
+    const body = webhook?.body ?? form?.body;
     const outgoing = request({
       hostname: destination.address,
       port: destination.port,
@@ -61,16 +64,18 @@ export function requestPinned(
       ca,
       headers: {
         host: url.host,
-        ...(post ? {
+        ...(webhook ? {
           "content-type": "application/json",
-          "content-length": Buffer.byteLength(post.body),
-          "x-mettles-timestamp": post.timestamp,
-          "x-mettles-signature": post.signature,
+          "content-length": Buffer.byteLength(webhook.body),
+          "x-mettles-timestamp": webhook.timestamp,
+          "x-mettles-signature": webhook.signature,
         } : { "accept-encoding": "gzip, deflate, br" }),
+        ...(form?.body && form.contentType ? { "content-type": form.contentType, "content-length": form.body.length } : {}),
+        ...(form?.cookie ? { cookie: form.cookie } : {}),
       },
     }, resolve);
     outgoing.once("error", reject);
-    outgoing.end(post?.body);
+    outgoing.end(body);
   });
 }
 

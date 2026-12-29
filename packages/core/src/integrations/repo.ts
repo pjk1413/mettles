@@ -1,5 +1,6 @@
 import { and, eq, gt, isNotNull, isNull, lte } from "drizzle-orm";
 import { alertSettings } from "../alerts/schema";
+import { forms } from "../forms/schema";
 import { jobs } from "../jobs/schema";
 import { db } from "../providers";
 import { sites } from "../sites/schema";
@@ -101,6 +102,11 @@ export async function integrationAllowed(workspaceId: string, context: AlertCont
     const [job] = await db().select({ paused: jobs.alertsPausedAt, late: jobs.lateDueAt }).from(jobs)
       .where(and(eq(jobs.workspaceId, workspaceId), eq(jobs.id, context.jobId)));
     if (!job || job.paused || (opening ? job.late?.getTime() !== context.due : job.late)) return false;
+  }
+  if (context.formId) {
+    const [form] = await db().select({ paused: forms.pausedAt, issue: forms.issueAt }).from(forms)
+      .where(and(eq(forms.workspaceId, workspaceId), eq(forms.id, context.formId)));
+    if (!form || form.paused || (opening ? form.issue?.getTime() !== context.due : form.issue)) return false;
   }
   return true;
 }

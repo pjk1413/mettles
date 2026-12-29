@@ -50,11 +50,13 @@ export type RequestOptions = {
 };
 
 export type WebhookPayload = { body: string; timestamp: string; signature: string };
+export type FormPayload = { method: "GET" | "POST"; body?: Buffer; contentType?: string; cookie?: string };
 
 export type Network = {
   dns(name: string, type: DnsType, signal?: AbortSignal): Promise<NetResult<DnsResponse>>;
   dnsAt(server: string, name: string, type: DnsType, signal?: AbortSignal): Promise<NetResult<DnsResponse>>;
   request(url: string, options?: RequestOptions): Promise<NetResult<WebResponse>>;
   postWebhook(url: string, payload: WebhookPayload, signal?: AbortSignal): Promise<NetResult<number>>;
+  submitForm(url: string, payload: FormPayload, signal?: AbortSignal): Promise<NetResult<number>>;
   certificate(url: string, signal?: AbortSignal): Promise<NetResult<Certificate>>;
 };

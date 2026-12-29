@@ -1,3 +1,5 @@
+import type { workspaceForms } from "@mettles/core/forms";
+import type { jobSummaries } from "@mettles/core/jobs";
 import type { LinkSiteStats } from "@mettles/core/link-pages";
 import type { MonitorKind, Signal, SiteDetail } from "@mettles/core/watching";
 import { calendarDate, dateTime, issueTitle, recordName, showReading } from "../watch-copy";
@@ -36,10 +38,22 @@ function readStatus(detail: SiteDetail, group: typeof groups[number], zone: stri
   return { text, mark: "good", icon: "✓" };
 }
 
-export function SiteReadings({ detail, timeZone, at, links, jobs }: {
+type Forms = Awaited<ReturnType<typeof workspaceForms>>;
+
+function formReading({ form, proof, sitePausedAt }: Forms[number]) {
+  if (form.issueAt) return { text: "Leads aren’t arriving", mark: "problem", icon: "!" };
+  if (proof !== "proved") return { text: "Waiting for proof", mark: "quiet", icon: "–" };
+  if (form.pausedAt || sitePausedAt) return { text: "Paused", mark: "quiet", icon: "–" };
+  if (form.lastArrivedAt) return { text: "Latest completed test arrived", mark: "good", icon: "✓" };
+  return { text: "Waiting for the first test lead", mark: "quiet", icon: "–" };
+}
+
+export function SiteReadings({ detail, timeZone, at, links, jobs, forms }: {
   detail: SiteDetail; timeZone: string; at: Date; links: LinkSiteStats; jobs: Awaited<ReturnType<typeof jobSummaries>>;
+  forms: Forms;
 }) {
-  const path = `/app/sites/${encodeURIComponent(detail.site.domain)}/links`;
+  const root = `/app/sites/${encodeURIComponent(detail.site.domain)}`;
+  const path = root + "/links";
   const active = detail.settings.some(check => check.kind === "links" && check.enabled);
   const label = !links.pages ? "No pages yet" : !active ? "Checks are switched off" : links.problems
     ? `${links.problems} of ${links.total} need fixing` : links.pending ? "Waiting for a second check"
@@ -72,6 +86,17 @@ export function SiteReadings({ detail, timeZone, at, links, jobs }: {
         <span><strong>Security headers</strong><br /><span>{headerStatus}</span></span>
         <a href={`/app/sites/${encodeURIComponent(detail.site.domain)}/security`} aria-label="See details for security headers">See details</a>
       </li>
+      <li><span className="watch-mark quiet" aria-hidden="true">–</span>
+        <span><strong>Forms</strong><br />{forms.length ? `${forms.length} saved` : "No forms yet"}</span>
+        <a href={root + "/forms/add"}>Test a form</a>
+      </li>
+      {forms.map(entry => {
+        const { text, mark, icon } = formReading(entry);
+        return <li key={entry.form.id}><span className={`watch-mark ${mark}`} aria-hidden="true">{icon}</span>
+          <span><strong>{entry.form.name}</strong><br />{text}</span>
+          <a href={`${root}/forms/${entry.form.id}`} aria-label={`See details for ${entry.form.name}`}>See details</a>
+        </li>;
+      })}
       <li>
         <span className={`watch-mark ${missed ? "problem" : "quiet"}`} aria-hidden="true">{missed ? "!" : "–"}</span>
         <span><strong>Jobs</strong><br /><span>{jobText}</span></span>
@@ -87,11 +112,20 @@ const historyLabels = {
   reminder: "expires soon", renewed: "renewed",
 };
 
-export function SiteHistory({ detail, timeZone }: { detail: SiteDetail; timeZone: string }) {
+export function SiteHistory({ detail, timeZone, forms }: { detail: SiteDetail; timeZone: string; forms: Forms }) {
   const { site, readings, changes } = detail;
+  const formChanges = forms.flatMap(({ form }) => form.issueAt ? [{
+    id: form.id, at: form.issueAt, lastArrivedAt: form.lastArrivedAt, name: form.name,
+  }] : []);
   return <section className="watch-history">
     <h2>Recent changes</h2>
     <ul>
+      {formChanges.sort((first, second) => second.at.getTime() - first.at.getTime()).map(change => <li key={change.id}>
+        <div><strong>{change.name} stopped delivering</strong>
+          {change.lastArrivedAt && <p>Last good test {dateTime(change.lastArrivedAt, timeZone)}</p>}
+        </div>
+        <time dateTime={change.at.toISOString()}>{dateTime(change.at, timeZone)}</time>
+      </li>)}
       {changes.map(({ change, signal, undoable }) => {
         const name = recordName(signal ?? "certificate");
         return <li key={change.id}>
@@ -114,7 +148,6 @@ export function SiteHistory({ detail, timeZone }: { detail: SiteDetail; timeZone
         <p>{readings.length ? "The first results are the starting point." : "Waiting for the first check."}</p></div>
         <time dateTime={site.addedAt.toISOString()}>{dateTime(site.addedAt, timeZone)}</time></li>}
     </ul>
-    {!changes.length && !site.addedAt && <p>No recent changes.</p>}
+    {!formChanges.length && !changes.length && !site.addedAt && <p>No recent changes.</p>}
   </section>;
 }
-import type { jobSummaries } from "@mettles/core/jobs";

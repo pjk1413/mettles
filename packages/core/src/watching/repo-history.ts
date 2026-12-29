@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { and, desc, eq, isNotNull, isNull, lt, lte, notInArray, or, sql } from "drizzle-orm";
 import { subscriptions, workingThrough } from "../billing/schema";
+import { formTests } from "../forms/schema";
 import { checkIns } from "../jobs/schema";
 import { db, now } from "../providers";
 import { workspaces } from "../workspaces/schema";
@@ -90,7 +91,8 @@ export async function trimHistory(workspaceId: string, dayStart: Date, cutoff: D
   const recentRuns = db().select({ id: rankedRuns.id }).from(rankedRuns).where(lte(rankedRuns.position, 14));
   const jobsHistory = await db().delete(checkIns).where(and(eq(checkIns.workspaceId, workspaceId),
     lt(checkIns.recordedAt, cutoff), notInArray(checkIns.id, recentRuns)));
-  return readings.count + history.count + closed.count + jobsHistory.count;
+  const formHistory = await db().delete(formTests).where(and(eq(formTests.workspaceId, workspaceId), lt(formTests.sentAt, cutoff)));
+  return readings.count + history.count + closed.count + jobsHistory.count + formHistory.count;
 }
 
 export async function latestLinkNotice(workspaceId: string, issueId: string, kind: "opened" | "fixed" = "opened") {

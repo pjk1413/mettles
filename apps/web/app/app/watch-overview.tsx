@@ -1,3 +1,4 @@
+import type { workspaceForms } from "@mettles/core/forms";
 import type { jobSummaries } from "@mettles/core/jobs";
 import { now } from "@mettles/core/providers";
 import type { watchOverview } from "@mettles/core/watching";
@@ -8,15 +9,18 @@ import "./sites/watching.css";
 
 type Overview = Awaited<ReturnType<typeof watchOverview>>;
 
-export function WatchOverview({ workspaceId, overview, jobs, timeZone }: {
-  workspaceId: string; overview: Overview; jobs: Awaited<ReturnType<typeof jobSummaries>>; timeZone: string;
+export function WatchOverview({ workspaceId, overview, jobs, forms, timeZone }: {
+  workspaceId: string; overview: Overview; jobs: Awaited<ReturnType<typeof jobSummaries>>;
+  forms: Awaited<ReturnType<typeof workspaceForms>>; timeZone: string;
 }) {
   const { sites, problems } = overview;
   const at = now();
   const overdue = jobs.filter(({ job }) => job.lateDueAt);
-  const issueCount = problems.length + overdue.length;
+  const formIssues = forms.filter(({ form }) => form.issueAt);
+  const issueCount = problems.length + overdue.length + formIssues.length;
   const noIssues = issueCount === 0;
-  const affected = new Set([...problems.map(problem => problem.siteId), ...overdue.map(({ job }) => job.siteId)]);
+  const affected = new Set([...problems.map(problem => problem.siteId), ...overdue.map(({ job }) => job.siteId),
+    ...formIssues.map(({ form }) => form.siteId)]);
   const healthy = sites.filter(site => !affected.has(site.id) && site.state === "known" && site.lastChecked && !site.pausedAt);
   const everyRecentlyChecked = healthy.length > 0 && healthy.every(site => at.getTime() - site.lastChecked!.getTime() < 3_600_000);
   const latest = sites.reduce<Date | null>((date, site) => site.lastChecked && (!date || site.lastChecked > date) ? site.lastChecked : date, null);
@@ -40,7 +44,11 @@ export function WatchOverview({ workspaceId, overview, jobs, timeZone }: {
           id: job.id, domain, href: `/app/jobs/${job.id}`, title: `${job.name} didn’t check in`,
           opened: new Date(job.lateDueAt!.getTime() + job.grace * 60_000), tool: "jobs" as const,
         }));
-        const group = [...rows, ...lateJobs].sort((first, second) => second.opened.getTime() - first.opened.getTime() || first.id.localeCompare(second.id));
+        const missingLeads = (urgency === "now" ? formIssues : []).map(({ form, domain }) => ({
+          id: form.id, domain, href: `/app/sites/${encodeURIComponent(domain)}/forms/${form.id}`, title: `${form.name} leads aren’t arriving`,
+          opened: form.issueAt!, tool: "forms" as const,
+        }));
+        const group = [...rows, ...lateJobs, ...missingLeads].sort((first, second) => second.opened.getTime() - first.opened.getTime() || first.id.localeCompare(second.id));
         if (!group.length) return null;
         return <section key={urgency} className="watch-group">
           <h2>{urgency === "now" ? "Do these now" : "Fix these this week"}</h2>

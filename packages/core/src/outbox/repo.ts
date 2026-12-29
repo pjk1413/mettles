@@ -73,3 +73,9 @@ export async function cancelPendingIntegration(key: string) {
   await db().update(messages).set({ payload: null })
     .where(and(eq(messages.key, key), inArray(messages.kind, integrationKinds), isNull(messages.sentAt)));
 }
+
+export async function cancelPendingFormAlerts(formId: string, issueAt?: Date) {
+  await db().update(messages).set({ payload: null }).where(and(eq(messages.kind, "alert"), isNull(messages.sentAt),
+    like(messages.key, `alert/%/form/${formId}/${issueAt ? `${issueAt.getTime()}/open` : "%"}`),
+  ));
+}

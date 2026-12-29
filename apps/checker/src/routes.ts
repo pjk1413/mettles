@@ -1,4 +1,5 @@
 import { checkCertificate, checkDomain, checkWeb, domainInput, readDns } from "@mettles/checks/domain-check";
+import { formPageInput, formSubmitInput, inspectForms, submitCheckedForm } from "@mettles/checks/forms";
 import { checkLinks, linksInput } from "@mettles/checks/links";
 import { checkMail, mailInput } from "@mettles/checks/mail";
 import type { Network } from "@mettles/checks/net";
@@ -37,6 +38,8 @@ export function checkRoutes(network: Network): ReadonlyMap<string, Route> {
     ["/run/watch-certificate", checked(domainInput, ({ domain }, signal) => checkCertificate(domain, network, signal))],
     ["/run/domain", checked(domainInput, (input, signal) => checkDomain(input, network, signal))],
     ["/run/links", checked(linksInput, (input, signal) => checkLinks(input, network, signal))],
+    ["/run/form-inspect", checked(formPageInput, (input, signal) => inspectForms(input, network, signal))],
+    ["/run/form-submit", checked(formSubmitInput, (input, signal) => submitCheckedForm(input, network, signal))],
     ["/run/proof", checked(proofInput, (input, signal) => checkProof(input, network, signal))],
     ["/run/security", checked(securityInput, (input, signal) => checkSecurity(input, network, signal))],
   ]);

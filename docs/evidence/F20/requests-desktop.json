@@ -1,0 +1,22 @@
+{
+  "beforeProof": [
+    "GET /forms/basic",
+    "GET /forms/basic"
+  ],
+  "proved": [
+    "GET /forms/basic",
+    "GET /forms/basic",
+    "GET /forms/basic",
+    "GET /forms/basic",
+    "POST /forms/submit",
+    "GET /forms/basic",
+    "POST /forms/submit",
+    "GET /forms/basic",
+    "POST /forms/submit",
+    "GET /forms/basic",
+    "POST /forms/submit",
+    "GET /forms/basic",
+    "GET /forms/basic"
+  ],
+  "afterLoss": []
+}

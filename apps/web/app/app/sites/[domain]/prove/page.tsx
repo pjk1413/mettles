@@ -1,13 +1,14 @@
 import { listSites } from "@mettles/core/sites";
 import { siteProofView } from "@mettles/core/proofs";
 import { Panel } from "@mettles/ui";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { billingViewer } from "../../../../billing-viewer";
 import { CopyText } from "../../../../r/[key]/result-actions";
 import { SiteFrame } from "../../site-frame";
 import { dateTime } from "../../watch-copy";
 import { WatchButton } from "../watch-button";
 import { checkProofNow, startSiteProof } from "./actions";
+import { proofFormPath } from "./form-return";
 import "../../watching.css";
 import "./proof.css";
 
@@ -23,19 +24,21 @@ const messages: Record<string, string> = {
 
 export default async function ProvePage({ params, searchParams }: {
   params: Promise<{ domain: string }>;
-  searchParams: Promise<{ message?: string }>;
+  searchParams: Promise<{ message?: string; form?: string }>;
 }) {
   const { domain } = await params;
   const root = `/app/sites/${encodeURIComponent(domain)}`;
   const { workspaceId, workspace } = await billingViewer(`${root}/prove`);
-  const [view, sites, { message }] = await Promise.all([siteProofView(workspaceId, domain), listSites(workspaceId), searchParams]);
+  const [view, sites, { message, form }] = await Promise.all([siteProofView(workspaceId, domain), listSites(workspaceId), searchParams]);
   if (!view) notFound();
   const { proof } = view;
+  const back = await proofFormPath(workspaceId, domain, form);
+  if (back && proof?.status === "proved") redirect(back);
   if (!proof) return <SiteFrame workspaceId={workspaceId} used={sites.length}>
-    <a className="back-to-sites" href={root}>Back to your site</a>
+    <a className="back-to-sites" href={back ?? root}>{back ? "Back to your form" : "Back to your site"}</a>
     <h1>Prove you control {domain}</h1>
     <p className="site-intro">Get the value to add as a DNS record or an HTTPS file.</p>
-    <form action={startSiteProof.bind(null, domain)}><WatchButton variant="primary">Get proof value</WatchButton></form>
+    <form action={startSiteProof.bind(null, domain, back ? form : undefined)}><WatchButton variant="primary">Get proof value</WatchButton></form>
   </SiteFrame>;
   const dnsValue = "mettles-site=" + proof.token;
   const fileAddress = `https://${domain}/.well-known/mettles.txt`;
@@ -45,7 +48,7 @@ export default async function ProvePage({ params, searchParams }: {
   const heading = active ? "Site proved" : proof.status === "expired" ? "The first checks ended"
     : proof.status === "lost" ? "Proof of control expired" : "Not found yet";
   return <SiteFrame workspaceId={workspaceId} used={sites.length}>
-    <a className="back-to-sites" href={root}>Back to your site</a>
+    <a className="back-to-sites" href={back ?? root}>{back ? "Back to your form" : "Back to your site"}</a>
     <h1>Prove you control {domain}</h1>
     <p className="site-intro">We send test leads only to sites whose owner has agreed. Add either the DNS record or the file.</p>
     {notice && <p className="watch-notice" role="status">{notice}</p>}
@@ -60,7 +63,7 @@ export default async function ProvePage({ params, searchParams }: {
           </dl>
           <div className="proof-actions">
             <CopyText text={dnsValue} label="Copy value" />
-            <form action={checkProofNow.bind(null, domain)}><WatchButton variant="primary" busy="Checking…">Check now</WatchButton></form>
+            <form action={checkProofNow.bind(null, domain, back ? form : undefined)}><WatchButton variant="primary" busy="Checking…">Check now</WatchButton></form>
           </div>
           <p>New records can take up to an hour to show. We’ll keep checking and email you.</p>
         </section>

@@ -8,6 +8,7 @@
     "./mail": "./src/mail/index.ts",
     "./domain-check": "./src/domain-check/index.ts",
     "./links": "./src/links/index.ts",
+    "./forms": "./src/forms/index.ts",
     "./proof": "./src/proof/index.ts",
     "./security": "./src/security/index.ts"
   },

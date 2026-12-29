@@ -1,4 +1,5 @@
 import type { checkCertificate, checkWeb, readDns } from "@mettles/checks/domain-check";
+import type { FormPageInput, FormPageResult, FormSubmitInput, FormSubmitResult } from "@mettles/checks/forms";
 import type { ProofResult } from "@mettles/checks/proof";
 import type { CheckPayloads } from "../types";
 import { env } from "./env";
@@ -9,6 +10,8 @@ type Payloads = CheckPayloads & {
   "watch-certificate": Awaited<ReturnType<typeof checkCertificate>>;
   webhook: { httpStatus: number } | { reason: string };
   proof: ProofResult;
+  "form-inspect": FormPageResult;
+  "form-submit": FormSubmitResult;
 };
 
 type WebhookPost = { url: string; body: string; timestamp: string; signature: string };
@@ -24,7 +27,7 @@ async function checkerIdentity(audience: string): Promise<string> {
 }
 
 async function sendCheck<T extends keyof Payloads>(
-  tool: T, body: { domain: string; selector?: string; token?: string } | { url: string; skip?: string[] } | WebhookPost, timeout = 65_000,
+  tool: T, body: { domain: string; selector?: string; token?: string } | { url: string; skip?: string[] } | WebhookPost | FormSubmitInput, timeout = 65_000,
 ) {
   const settings = env();
   const headers = new Headers({ "content-type": "application/json", "x-checker-token": settings.CHECKER_TOKEN });
@@ -54,4 +57,12 @@ export function postWebhook(payload: WebhookPost) {
 
 export function readSiteProof(domain: string, token: string) {
   return sendCheck("proof", { domain, token });
+}
+
+export function readFormPage(input: FormPageInput) {
+  return sendCheck("form-inspect", input);
+}
+
+export function sendFormTest(input: FormSubmitInput) {
+  return sendCheck("form-submit", input);
 }

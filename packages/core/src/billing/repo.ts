@@ -1,6 +1,7 @@
 import { and, count, eq } from "drizzle-orm";
 import { users } from "../accounts/schema";
 import { alertRecipients } from "../alerts/schema";
+import { forms } from "../forms/schema";
 import { jobs } from "../jobs/schema";
 import { linkPages } from "../link-pages/schema";
 import { db } from "../providers";
@@ -63,5 +64,10 @@ export async function countLinkPages(workspaceId: string): Promise<number> {
 
 export async function countJobs(workspaceId: string): Promise<number> {
   const [row] = await db().select({ count: count() }).from(jobs).where(eq(jobs.workspaceId, workspaceId));
+  return row?.count ?? 0;
+}
+
+export async function countForms(workspaceId: string): Promise<number> {
+  const [row] = await db().select({ count: count() }).from(forms).where(eq(forms.workspaceId, workspaceId));
   return row?.count ?? 0;
 }

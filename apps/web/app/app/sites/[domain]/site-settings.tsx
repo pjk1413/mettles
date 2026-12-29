@@ -30,7 +30,7 @@ export function SiteSettings({ detail, expanded }: { detail: SiteDetail; expande
         <form action={togglePause.bind(null, domain, !site.pausedAt)} className="watch-pause">
           <WatchButton>{site.pausedAt ? "Resume alerts for this site" : "Pause alerts for this site"}</WatchButton>
         </form>
-        <form action={startSiteProof.bind(null, domain)} className="watch-pause">
+        <form action={startSiteProof.bind(null, domain, undefined)} className="watch-pause">
           <WatchButton>Prove you control this site</WatchButton>
         </form>
         <section className="watch-remove">

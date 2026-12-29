@@ -3,6 +3,8 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import { sameSecret } from "../packages/base/src";
 import { ed25519FixtureKey } from "../tests/fixtures/mail-cases";
+import { receiveFixtureLead } from "./fake-inbound";
+import { formSiteFixture } from "../tests/fixtures/form-site";
 import { fakeSlack } from "./fake-slack";
 import { fixtureInternet } from "../tests/fixtures/internet";
 
@@ -69,6 +71,7 @@ const controlPaths = [
 ];
 
 const slack = fakeSlack();
+const formSite = enableControl ? formSiteFixture(fixture, receiveFixtureLead) : undefined;
 const webhookCalls = () => fixture.webCalls.filter(call => call.path === "/receive-mettles" && call.post).map(call => call.post);
 if (enableControl) fixture.web("beta.example", "/receive-mettles", { status: 204 });
 
@@ -76,6 +79,17 @@ const control = enableControl ? createServer((request, response) => {
   if (slack.handle(request, response)) return;
   const token = request.headers["x-checker-token"]?.toString();
   if (!sameSecret(token, process.env.CHECKER_TOKEN ?? "")) return void response.writeHead(401).end();
+  if (request.method === "GET" && request.url === "/forms-fixture/requests") {
+    const calls = fixture.webCalls.filter(call => call.path.startsWith("/forms/"));
+    return void response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ calls, leads: formSite?.leads }));
+  }
+  if (request.method === "POST" && request.url?.startsWith("/forms-fixture/")) {
+    const mode = request.url.slice("/forms-fixture/".length);
+    if (mode === "reset") formSite?.reset();
+    else if (mode === "deliver" || mode === "miss" || mode === "down") formSite?.mode(mode);
+    else return void response.writeHead(404).end();
+    return void response.writeHead(204).end();
+  }
   if (request.method === "GET" && request.url === "/slack-fixture/messages") {
     return void response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(slack.posts));
   }

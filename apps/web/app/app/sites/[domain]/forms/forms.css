@@ -1,0 +1,30 @@
+@import "../../watching.css";
+
+.form-columns { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 24px 42px; align-items: start; max-width: 980px; }
+.form-columns .plain-table { overflow-wrap: anywhere; }
+.form-editor { max-width: 600px; }
+.form-editor h2, .form-columns h2, .form-proof h2 { font-size: 22px; margin: 0 0 10px; line-height: 1.2; }
+.form-editor label { display: block; font-weight: 700; margin: 14px 0 5px; }
+.form-editor :is(input:not([type="hidden"]), select) { width: 100%; box-sizing: border-box; min-height: 48px; border: 1px solid var(--muted); border-radius: 8px; padding: 0 12px; color: var(--ink); background: var(--paper); font: inherit; }
+.form-editor button { margin: 12px 0 0; }
+.form-columns section h2:not(:first-child), .form-editor h2:not(:first-child) { margin-top: 20px; }
+.form-guide p { margin: 10px 0 0; }
+.form-notice, .form-proof { border-radius: 8px; padding: 12px 16px; background: var(--tint); margin: 14px 0; }
+.form-proof { max-width: 800px; }
+.form-error { color: var(--alert-text); }
+.form-address, .form-code { overflow-wrap: anywhere; }
+.form-page-address { margin: 14px 0; overflow-wrap: anywhere; }
+.form-page-address strong { display: block; margin-bottom: 5px; }
+.form-page-address span { display: block; padding: 10px 12px; border: 1px solid var(--muted); border-radius: 8px; }
+.form-first-run input { max-width: 240px; }
+.form-first-run button { display: block; }
+.form-code { display: block; padding: 12px; border-radius: 7px; background: var(--ink); color: var(--paper); margin-bottom: 10px; }
+.form-result { display: inline-flex; gap: 8px; align-items: center; }
+.form-fix ol { padding-left: 24px; }
+.form-pause { margin-top: 16px; }
+.form-stop { margin-top: 22px; max-width: 600px; padding: 12px 16px; border: 1px solid var(--alert-text); border-radius: 8px; }
+.form-stop summary { color: var(--alert-text); font-weight: 700; cursor: pointer; min-height: 44px; align-content: center; }
+
+@media (max-width: 720px) {
+  .form-columns { grid-template-columns: minmax(0, 1fr); }
+}

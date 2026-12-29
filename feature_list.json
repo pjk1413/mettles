@@ -623,7 +623,7 @@
    "area": "forms",
    "title": "Form tests",
    "user_visible_behavior": "A customer finds out the same day when a contact form stops delivering leads.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F19"
    ],
@@ -645,8 +645,14 @@
     "FormDetail, EditForm and SiteCedar match their screens, with history, pause, edit and stop. Plan limits hold. 'I fixed it, send a test' closes the issue when the lead arrives.",
     "The same test is never submitted twice, even if the worker stops right after sending."
    ],
-   "evidence": [],
-   "notes": "Inbound mail provider interface: a fake that the fixture site delivers to, and Resend inbound. Test addresses use INBOUND_DOMAIN (in.mettles.dev)."
+   "evidence": [
+    "pnpm verify: pass (424 tests, builds and startup checks)",
+    "pnpm e2e: 90 passed across phone and desktop",
+    "docs/evidence/F20/README.md",
+    "docs/evidence/F20/requests-phone.json",
+    "docs/evidence/F20/requests-desktop.json"
+   ],
+   "notes": "Inbound mail provider interface: a fake that the fixture site delivers to, and Resend inbound. Test addresses use INBOUND_DOMAIN (in.mettles.dev). The local fixture recorded zero submissions before proof or after loss. A durable reservation survived a lost acknowledgement. No real providers were used. Review: 12/12."
   },
   {
    "id": "F21",

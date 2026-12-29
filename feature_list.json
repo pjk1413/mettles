@@ -466,7 +466,7 @@
    "area": "links",
    "title": "Links watching",
    "user_visible_behavior": "A customer picks a page, and hears once a day about links that broke or lead somewhere new.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F14"
    ],

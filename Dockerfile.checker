@@ -1,0 +1,12 @@
+FROM node:24-bookworm-slim AS build
+WORKDIR /source
+COPY . .
+RUN corepack enable && pnpm install --frozen-lockfile
+RUN node tools/build-services.mjs
+
+FROM node:24-bookworm-slim
+WORKDIR /app
+ENV NODE_ENV=production PORT=8080
+COPY --from=build --chown=node:node /source/apps/checker/dist/main.js ./checker.mjs
+USER node
+CMD ["node", "checker.mjs"]

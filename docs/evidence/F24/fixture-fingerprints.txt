@@ -1,0 +1,6 @@
+# Published Ed25519 DKIM record from the mail-check test data.
+c4d280b7c6d9a350e07ac58890d02c49f0afd991:tests/fixtures/mail-cases.ts:generic-api-key:16
+tests/fixtures/mail-cases.ts:generic-api-key:16
+# Private TLS key generated solely for the alpha.example/beta.example loopback fixture.
+c18892b601ed6b3c951bc9549f073f048a20505f:tests/fixtures/internet/fixture-key.pem:private-key:1
+tests/fixtures/internet/fixture-key.pem:private-key:1

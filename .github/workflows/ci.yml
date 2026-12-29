@@ -27,3 +27,11 @@ jobs:
       - run: MIGRATION_BASE=HEAD~1 pnpm verify
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc }
+      - run: mkdir -p .cache && bash tools/verify-containers.sh

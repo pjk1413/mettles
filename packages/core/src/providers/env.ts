@@ -20,6 +20,11 @@ const schema = z.object({
   MAIL_FROM: z.string().min(1).optional(),
   SUPPORT_EMAIL: z.email().optional(),
   FAKE_MAIL_DIR: z.string().min(1).default(".cache/mettles-mail"),
+  STRIPE_SECRET_KEY: z.string().min(1).optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
+  STRIPE_SOLO_PRICE: z.string().min(1).optional(),
+  STRIPE_AGENCY_PRICE: z.string().min(1).optional(),
+  STRIPE_PORTAL_CONFIGURATION: z.string().min(1).optional(),
   TEST_NOW: z.iso.datetime().optional(),
 });
 
@@ -33,6 +38,9 @@ export function env(): Env {
   if (!parsed.success) {
     const names = parsed.error.issues.map((issue) => issue.path.join(".")).join(", ");
     throw new Error(`Missing or invalid settings: ${names}. Copy .env.example to .env.local and fill them in.`);
+  }
+  if (parsed.data.PAID_SIGNUP !== "1" && /^(?:sk|rk)_live_/u.test(parsed.data.STRIPE_SECRET_KEY ?? "")) {
+    throw new Error("Live Stripe keys require PAID_SIGNUP=1.");
   }
   if (parsed.data.NODE_ENV === "production") {
     if (parsed.data.FAKE_SERVICES === "1") throw new Error("FAKE_SERVICES=1 is not allowed in production.");

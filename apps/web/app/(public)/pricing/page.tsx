@@ -1,19 +1,21 @@
+import { plans } from "@mettles/core/billing";
 import { PlainTable, PublicHero, PublicSection, Questions } from "@mettles/ui";
 import { PlanCards } from "../plans";
 import { pageMetadata } from "../../public-pages";
 
 export const metadata = pageMetadata("/pricing");
 
+const { solo, agency } = plans;
 const comparison = [
-  ["Price", "Free", "$12 a month", "$49 a month"],
-  ["Watched sites", "None", "5", "50"],
-  ["Pages checked for links", "None", "5", "100"],
-  ["Forms tested", "None", "2", "20"],
-  ["Jobs", "None", "5", "50"],
-  ["People who get alerts", "None", "2", "10"],
-  ["Slack and webhook alerts", "No", "Yes", "Yes"],
-  ["Change history", "None", "90 days", "1 year"],
-  ["Client reports", "No", "No", "Yes"],
+  ["Price", "Free", `$${solo.monthlyDollars} a month`, `$${agency.monthlyDollars} a month`],
+  ["Watched sites", "None", solo.limits.sites, agency.limits.sites],
+  ["Pages checked for links", "None", solo.limits.pages, agency.limits.pages],
+  ["Forms tested", "None", solo.limits.forms, agency.limits.forms],
+  ["Jobs", "None", solo.limits.jobs, agency.limits.jobs],
+  ["People who get alerts", "None", solo.limits.recipients, agency.limits.recipients],
+  ["Slack and webhook alerts", "No", solo.integrations ? "Yes" : "No", agency.integrations ? "Yes" : "No"],
+  ["Change history", "None", `${solo.historyDays} days`, agency.historyDays === 365 ? "1 year" : `${agency.historyDays} days`],
+  ["Client reports", "No", solo.clientReports ? "Yes" : "No", agency.clientReports ? "Yes" : "No"],
 ] as const;
 
 const questions = [
@@ -26,7 +28,7 @@ const questions = [
 export default function Pricing() {
   return (
     <>
-      <PublicHero title="Free to check. From $12 a month to watch.">
+      <PublicHero title={`Free to check. From $${solo.monthlyDollars} a month to watch.`}>
         Every paid plan includes all six tools. The only difference is how much you look after.
       </PublicHero>
       <PublicSection><PlanCards /></PublicSection>

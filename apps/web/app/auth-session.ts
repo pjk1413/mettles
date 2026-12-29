@@ -37,6 +37,7 @@ export async function accountRequest() {
 }
 
 export function afterSignIn(raw: unknown): string {
+  if (raw === "/plan" || raw === "/plan/done") return raw;
   return typeof raw === "string" && /^\/app(?:\/[A-Za-z0-9._~-]+)*$/u.test(raw)
     && !raw.split("/").some(part => part === ".." || part === ".") ? raw : "/app";
 }

@@ -64,4 +64,4 @@ Settings live in `.env.local` (copied from `.env.example`). Read them in code on
 ## Current work
 Six lines at most: what is done, what is next, what is blocked.
 
-9 of 25 features are passing. Accounts support signup, email confirmation, sign-in, password reset and sign-out. The worker retries emails through the outbox. Next: **F10 Plans and payment**.
+10 of 25 features are passing. One workspace per user, with provider-confirmed Watch plans, Billing, and payment recovery. Next: **F11 Sites**.

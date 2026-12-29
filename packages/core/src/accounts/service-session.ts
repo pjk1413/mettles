@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { reserveAccountAttempt } from "../limits";
 import { authProvider, checkDigest, now, transaction } from "../providers";
+import { ensureWorkspace } from "../workspaces";
 import { addSession, confirmUser, createUser, lockAccount, removeSession, userByEmail, userBySession } from "./repo";
 import { privateKey, type signInInput } from "./types";
 import { privateResponse } from "./service-timing";
@@ -9,6 +10,7 @@ import type { z } from "zod";
 export const sessionSeconds = 30 * 86_400;
 
 export async function newSession(userId: string): Promise<string> {
+  await ensureWorkspace(userId);
   const token = randomBytes(32).toString("base64url");
   await addSession(checkDigest("account-session", token), userId, new Date(now().getTime() + sessionSeconds * 1000));
   return token;

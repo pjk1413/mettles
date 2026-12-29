@@ -43,6 +43,20 @@
       "when": 1798506061092,
       "tag": "0005_fake_auth_store",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798507386014,
+      "tag": "0006_billing_and_workspaces",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798508187777,
+      "tag": "0007_scheduled_billing_cancellation",
+      "breakpoints": true
     }
   ]
 }

@@ -10,9 +10,9 @@ A guide, not a contract: names may change as features land. Update this file in 
 | accounts | users, sessions, email_links | `users.auth_id` is the Supabase user. Sessions and email links have hashed keys. The provider token is encrypted until the link is used or expires | F09 |
 | outbox | messages | Every email, Slack and webhook message: kind, destination, encrypted payload, tries, next try, sent. A unique key and a lease stop duplicates. Payloads are cleared after sending or the retry window | F09 |
 | fake Auth | fake_auth_users | Local Auth stand-in. Only the fake provider writes salted password digests and hashed one-use token keys here | F09 |
-| workspaces | fake Auth | fake_auth_users | Local Auth stand-in. Only the fake provider writes salted password digests and hashed one-use token keys here | F09 |
-| workspaces | Name, time zone, owner. One per user | F10 |
-| billing | subscriptions, billing_events | | F10 |
+| workspaces | workspaces | Name, time zone, owner, payment customer and current checkout. One per user | F10 |
+| billing | subscriptions, billing_events | Provider-confirmed access, paid term and grace period. Webhook event IDs are unique | F10 |
+| fake payments | fake_checkouts | Local checkout, payment and receipt state. Only the fake provider accesses it | F10 |
 | sites | sites | Unique (workspace, domain). Paused, chosen checks, DKIM selector, DNS provider | F11 |
 | watching | monitors, observations, baselines, issues, changes | A monitor is one thing checked on one site, with `next_at` and a lease. One open issue per monitor and kind | F12 |
 | alerts | alert_settings, recipients, channels | | F14, F18 |

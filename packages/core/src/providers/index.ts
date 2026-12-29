@@ -7,3 +7,5 @@ export { authProvider } from "./auth";
 export type { AuthIdentity, AuthLinkInput } from "./auth-types";
 export { mailProvider, type Email } from "./mail";
 export { seal, unseal } from "./seal";
+export { paymentProvider, fakePaymentProvider } from "./payment";
+export { InvalidPaymentSignature, type PaymentProvider, type PaymentSnapshot } from "./payment-types";

@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { FreeCheckLimit, reserveAccountAttempt } from "../limits";
 import { accountEmail, deliverEmail, queueEmail } from "../outbox";
 import { authProvider, checkDigest, env, now, seal, transaction, unseal, type AuthLinkInput } from "../providers";
+import { ensureWorkspace } from "../workspaces";
 import { activeLink, addEmailLink, confirmUser, consumeLinks, createUser, lockAccount, purgeAccountData, revokeSessions, userByEmail } from "./repo";
 import { newSession } from "./service-session";
 import { privateResponse } from "./service-timing";
@@ -76,6 +77,7 @@ export async function useAccountLink(raw: string, purpose: LinkPurpose, visitor:
     if (verified?.id !== current.user.authId || verified.email !== current.user.email) return expired;
     if (purpose === "confirm") {
       await confirmUser(current.user.id, now());
+      await ensureWorkspace(current.user.id);
       return { state: "confirmed" };
     }
     await revokeSessions(current.user.id);

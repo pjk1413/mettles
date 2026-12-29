@@ -39,3 +39,9 @@
 - `pnpm verify` passed (283 tests, builds and startup checks). `pnpm e2e` passed (28 tests).
 - The stale-lease test detected a missing attempt fence. See [F06 evidence](docs/evidence/F06/README.md) for both viewport sizes and browser journeys.
 - Next: F07 Results and fixes.
+
+### 2026-12-28: F07 Results and fixes
+- The four result pages explain findings, show suggested values, and support fresh rechecks and saved DKIM selectors.
+- `pnpm verify` passed (286 tests, builds and startup checks). `pnpm e2e` passed (34 tests).
+- The recheck test detected removal of the lease revision check. See [F07 evidence](docs/evidence/F07/README.md) for browser journeys and screenshots.
+- Next: F08 Mail guides and search.

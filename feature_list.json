@@ -303,7 +303,7 @@
    "area": "billing",
    "title": "Plans and payment",
    "user_visible_behavior": "A signed-in person picks Solo or Agency, pays, and manages the plan from Settings.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F09"
    ],
@@ -323,8 +323,14 @@
     "Settings, Billing matches its screen: plan, usage against limits, receipts that open on Stripe, cancel, and switching to Solo refused with what must be removed first.",
     "The refusals in SECURITY.md 'Payments' for live keys and REVIEWED_BY are tested, along with proof that no route can start a charge while PAID_SIGNUP=0."
    ],
-   "evidence": [],
-   "notes": "The usage numbers read zero until later features add those things. Add their counts as they land."
+   "evidence": [
+    "./init.sh and pnpm verify: pass (312 tests, builds, startup checks)",
+    "pnpm e2e: 64 passed, including confirmation polling, workspace separation, charge refusal with signup off, and Billing states",
+    "All 24 event orders reconciled to provider state. Failed renewal sent one email, preserved the three-day grace period, then paused. A payment restored access.",
+    "20 simultaneous additions filled exactly one slot. The downgrade fixture returned 37 sites and one form to remove. The mutation let all 20 add and failed.",
+    "docs/evidence/F10/README.md links all 12 screenshots, compared with the approved phone and desktop designs."
+   ],
+   "notes": "The usage numbers read zero until later features add those things. Add their counts as they land. Stripe SDK used localhost stubs and signed fixtures. Paid signup and all browser purchases remained fake. Review: 12/12."
   },
   {
    "id": "F11",

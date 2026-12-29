@@ -8,3 +8,4 @@ Things noticed but deliberately not built. One line each. Patrick decides what b
 | 2026-12-28 | F09 | Confirm deployment access logs omit the query string on emailed account-link routes. |
 | 2026-12-28 | F15 | Revisit a dismissed recovery email when the same link issue reopens and recovers again that day. |
 | 2026-12-28 | F16 | Preserve a pending security notification separately from history when a still-open issue outlives the plan’s history window. |
+| 2026-12-28 | F17 | Include multiple job recoveries held in the same quiet-hours window in the shared alert summary. |

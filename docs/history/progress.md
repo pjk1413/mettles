@@ -87,3 +87,10 @@
 - The browser changed and restored an MX record through the local checker and worker, followed the issue from To fix, and saw its recovery. Removing the one-minute limit made the concurrent recheck test fail. The limit was restored.
 - Reviewed 12/12. Verification and twelve screen captures are in [F13 evidence](docs/evidence/F13/README.md).
 - Next: F14 Email alerts.
+
+### 2026-12-28: F14 Email alerts
+- Confirmed recipients get grouped alerts and recoveries. Quiet hours, email actions, retries, and outage safeguards are in place.
+- `pnpm verify` passed 359 tests, builds and startup checks. `pnpm e2e` passed 78 browser tests.
+- Fake delivery verified one digest for 40 sites per recipient, quiet-hours release through a clock change, and no duplicate after a mid-send crash. Removing the quiet hold made the controlled test fail. The hold was restored.
+- Reviewed 12/12. Verification and eight screen captures are in [F14 evidence](docs/evidence/F14/README.md).
+- Next: F15 Links watching.

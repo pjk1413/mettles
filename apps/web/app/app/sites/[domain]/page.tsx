@@ -1,9 +1,11 @@
 import { dnsProvider } from "@mettles/checks/domain-check";
+import { jobSummaries } from "@mettles/core/jobs";
 import { linkSiteStats } from "@mettles/core/link-pages";
 import { now } from "@mettles/core/providers";
 import { watchSiteDetail } from "@mettles/core/watching";
 import { notFound } from "next/navigation";
 import { billingViewer } from "../../../billing-viewer";
+import { JobIssue } from "../../jobs/job-display";
 import { SiteFrame } from "../site-frame";
 import { LinkFix } from "./link-fix";
 import { SiteFix } from "./site-fix";
@@ -37,7 +39,9 @@ export default async function SitePage({ params, searchParams }: {
   const { workspaceId, workspace } = await billingViewer(`/app/sites/${encodeURIComponent(domain)}`);
   const detail = await watchSiteDetail(workspaceId, domain);
   if (!detail) notFound();
-  const [linkStats, { message }] = await Promise.all([linkSiteStats(workspaceId, detail.site.id), searchParams]);
+  const [linkStats, jobs, { message }] = await Promise.all([
+    linkSiteStats(workspaceId, detail.site.id), jobSummaries(workspaceId, detail.site.id), searchParams,
+  ]);
   const notice = typeof message === "string" && Object.hasOwn(messages, message) ? messages[message] : null;
   const names = detail.readings.find(row => row.signal === "ns")?.value;
   const provider = names?.type === "records" ? dnsProvider(names.values) : null;
@@ -45,21 +49,23 @@ export default async function SitePage({ params, searchParams }: {
   const healthy = detail.settings.some(row => row.enabled) && detail.settings.every(row => !row.enabled || row.lastState === "known");
   const at = now();
   const timeZone = workspace.timeZone;
+  const overdue = jobs.filter(({ job }) => job.lateDueAt);
   return (
     <SiteFrame workspaceId={workspaceId} used={detail.siteCount}>
       <a className="back-to-sites" href="/app/sites">All sites</a>
       <div className="site-heading"><h1>{detail.site.domain}</h1></div>
       {notice && <p className="watch-notice" role="status">{notice}</p>}
       {detail.site.pausedAt && message !== "paused" && <p className="watch-notice">Checks and alerts are paused for this site.</p>}
+      {overdue.map(({ job }) => <JobIssue key={job.id} job={job} timeZone={timeZone} mode="site" />)}
       {detail.problems.length ? detail.problems.map(issue => issue.signal === "links"
         ? <LinkFix key={issue.id} issue={issue} domain={domain} timeZone={timeZone} at={at} />
         : <SiteFix key={issue.id} issue={issue} domain={domain} provider={provider} timeZone={timeZone} at={at} />
-      ) : <div className="watch-calm watch-site-calm">
+      ) : !overdue.length && <div className="watch-calm watch-site-calm">
         <span className={`watch-mark ${healthy ? "" : "quiet"}`} aria-hidden="true">{healthy ? "✓" : "–"}</span>
         <strong>{allUnknown ? "We couldn’t check this site" : detail.readings.length ? "Nothing needs you on this site" : "Waiting for the first check"}</strong>
       </div>}
       <div className="watch-detail-columns">
-        <SiteReadings detail={detail} timeZone={timeZone} at={at} links={linkStats} />
+        <SiteReadings detail={detail} timeZone={timeZone} at={at} links={linkStats} jobs={jobs} />
         <SiteHistory detail={detail} timeZone={timeZone} />
       </div>
       <SiteSettings detail={detail} expanded={message === "settings" || message === "selector" || message === "paused" || message === "resumed"} />

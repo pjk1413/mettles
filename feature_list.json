@@ -527,7 +527,7 @@
    "area": "jobs",
    "title": "Jobs",
    "user_visible_behavior": "A customer connects a backup or script with one line and hears when it doesn't run.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F14"
    ],
@@ -548,8 +548,12 @@
     "Jobs matches its screen, with the last 14 runs and a text version of that strip for screen readers. A job with a site also shows on that site's page (SiteMill). Plan limits hold.",
     "'Pause alerts' stops messages and keeps recording check-ins."
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "pnpm verify: 387 tests passed, builds and startup checks",
+    "pnpm e2e: 84 passed, including lifecycle and latency with 1,001 jobs at both widths",
+    "14 screenshots and verification notes in docs/evidence/F17/README.md"
+   ],
+   "notes": "Check-ins continue while alerts are paused. The private address is shown only after creation or rotation. Grouping multiple quiet-hours job recoveries is in the tech debt tracker. Review: 12/12."
   },
   {
    "id": "F18",

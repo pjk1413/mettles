@@ -17,7 +17,7 @@ A guide, not a contract: names may change as features land. Update this file in 
 | watching | monitors, observations, baselines, issues, changes, watch_runs | A monitor schedules a group of readings on one site with `next_at`, last check time, an enable switch and a fenced lease. One open issue per monitor and signal, including grouped security header changes. Changes keep issue transitions and certificate milestones. Watch runs with simultaneous failures hold outage alerts until a later known check | F12 |
 | alerts | alert_settings, alert_recipients, alert_links, alert_deliveries | Per-workspace quiet hours and kinds, verified recipients, hashed email actions, and one delivery per change and recipient | F14 |
 | links | link_pages, link_results | One leased monitor per watched page. Saved destinations, last good results, skip lists and link confirmations. One open link summary per site | F15 |
-| jobs | jobs, check_ins | | F17 |
+| jobs | jobs, check_ins | Workspace-owned schedules with optional sites. Ping keys are hashed. Check-ins and missed runs use scheduled due times. | F17 |
 | proofs | site_proofs | | F19 |
 | forms | forms, form_tests, inbound_messages | Inbound mail keeps only the key, time and match, not the body | F20 |
 | reports | reports | Key stored hashed, plus an encrypted copy so "Copy link" works | F21 |

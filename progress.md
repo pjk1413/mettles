@@ -3,7 +3,7 @@
 ## Current verified state
 - Start: `./init.sh`, then `pnpm dev` (site), `pnpm dev:worker`, `pnpm dev:checker`.
 - Verify: `pnpm verify && pnpm e2e`.
-- 16 of 25 features are passing. Next: F17 Jobs.
+- 17 of 25 features are passing. Next: F18 Slack and webhook alerts.
 - Blocked: nothing.
 
 ## Waiting for Patrick
@@ -11,6 +11,13 @@ Nothing blocks the build. Before paid launch: the bracketed text, and a person t
 
 ## Session log
 Newest first. Keep the last three here; move older ones to `docs/history/progress.md`.
+
+### 2026-12-29: F17 Jobs
+- Customers can connect scheduled jobs, review their check-ins, and get an alert when a run is missed.
+- `pnpm verify` passed 387 tests, builds and startup checks. `pnpm e2e` passed 84 browser tests.
+- The fake ping endpoint met 200 ms with 1,001 jobs. The worker sent one opening and one recovery email and kept recording while alerts were paused.
+- Reverting the early-window comparison made the boundary regression fail. The comparison was restored. Reviewed 12/12. See [F17 evidence](docs/evidence/F17/README.md) for screenshots and timings.
+- Next: F18 Slack and webhook alerts.
 
 ### 2026-12-28: F16 Security header watching
 - Customers can review six security headers, recheck them on demand, and opt in to one email for confirmed losses.
@@ -25,10 +32,3 @@ Newest first. Keep the last three here; move older ones to `docs/history/progres
 - The local checker found a broken file and changed destination. The worker grouped them into one digest and kept the previous results after the source page failed.
 - Removing the ten-minute delay made the boundary test fail. The delay was restored. Reviewed 12/12. See [F15 evidence](docs/evidence/F15/README.md) for the ten screen captures.
 - Next: F16 Security header watching.
-
-### 2026-12-28: F14 Email alerts
-- Confirmed recipients get grouped alerts and recoveries. Quiet hours, email actions, retries, and outage safeguards are in place.
-- `pnpm verify` passed 359 tests, builds and startup checks. `pnpm e2e` passed 78 browser tests.
-- Fake delivery verified one digest for 40 sites per recipient, quiet-hours release through a clock change, and no duplicate after a mid-send crash. Removing the quiet hold made the controlled test fail. The hold was restored.
-- Reviewed 12/12. Verification and eight screen captures are in [F14 evidence](docs/evidence/F14/README.md).
-- Next: F15 Links watching.

@@ -36,8 +36,8 @@ function readStatus(detail: SiteDetail, group: typeof groups[number], zone: stri
   return { text, mark: "good", icon: "✓" };
 }
 
-export function SiteReadings({ detail, timeZone, at, links }: {
-  detail: SiteDetail; timeZone: string; at: Date; links: LinkSiteStats;
+export function SiteReadings({ detail, timeZone, at, links, jobs }: {
+  detail: SiteDetail; timeZone: string; at: Date; links: LinkSiteStats; jobs: Awaited<ReturnType<typeof jobSummaries>>;
 }) {
   const path = `/app/sites/${encodeURIComponent(detail.site.domain)}/links`;
   const active = detail.settings.some(check => check.kind === "links" && check.enabled);
@@ -53,6 +53,9 @@ export function SiteReadings({ detail, timeZone, at, links }: {
   const securityIssue = detail.problems.some(issue => issue.signal === "security");
   const headerIcon = securityIssue ? "problem" : headerCount === 6 ? "good" : "quiet";
   const mark = !active ? "quiet" : links.problems ? "problem" : links.pending || links.unknown || !links.total ? "quiet" : "good";
+  const missed = jobs.filter(({ job }) => job.lateDueAt).length;
+  const jobText = !jobs.length ? "None added" : missed ? `${missed} ${missed === 1 ? "job" : "jobs"} overdue`
+    : jobs.every(({ job }) => job.lastCheckInAt) ? `${jobs.length} ${jobs.length === 1 ? "job is" : "jobs are"} checking in` : "Waiting for the first check-in";
   return <section>
     <h2>Everything we check</h2>
     <ul className="watch-reads">
@@ -68,6 +71,12 @@ export function SiteReadings({ detail, timeZone, at, links }: {
       <li><span className={`watch-mark ${headerIcon}`} aria-hidden="true">{headerIcon === "problem" ? "!" : headerIcon === "good" ? "✓" : "–"}</span>
         <span><strong>Security headers</strong><br /><span>{headerStatus}</span></span>
         <a href={`/app/sites/${encodeURIComponent(detail.site.domain)}/security`} aria-label="See details for security headers">See details</a>
+      </li>
+      <li>
+        <span className={`watch-mark ${missed ? "problem" : "quiet"}`} aria-hidden="true">{missed ? "!" : "–"}</span>
+        <span><strong>Jobs</strong><br /><span>{jobText}</span></span>
+        {!jobs.length ? <a href={`/app/jobs/add?site=${detail.site.id}`}>Add a job</a>
+          : <a href={jobs.length === 1 ? `/app/jobs/${jobs[0]!.job.id}` : "/app/jobs"}>See jobs</a>}
       </li>
     </ul>
   </section>;
@@ -108,3 +117,4 @@ export function SiteHistory({ detail, timeZone }: { detail: SiteDetail; timeZone
     {!changes.length && !site.addedAt && <p>No recent changes.</p>}
   </section>;
 }
+import type { jobSummaries } from "@mettles/core/jobs";

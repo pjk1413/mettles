@@ -25,6 +25,8 @@ test("adds 50 sites, shows the phone menu and dashboard filters, and removes a s
   await evidence(page, info, "Welcome");
 
   await page.getByRole("link", { name: /Add your first sites/ }).click();
+  await expect(page).toHaveURL(sitesOrigin + "/app/sites/add");
+  await expect(page.getByRole("heading", { name: "Add your first sites" })).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "mettles" })).toBeFocused();
   await expect(page.getByRole("link", { name: "mettles" })).toHaveCSS("outline-style", "solid");

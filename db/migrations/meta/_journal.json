@@ -99,6 +99,13 @@
       "when": 1798520300495,
       "tag": "0013_security_watching",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798521940077,
+      "tag": "0014_jobs",
+      "breakpoints": true
     }
   ]
 }

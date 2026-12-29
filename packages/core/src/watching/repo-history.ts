@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import { and, desc, eq, isNull, lt, or } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, lt, lte, notInArray, or, sql } from "drizzle-orm";
 import { subscriptions, workingThrough } from "../billing/schema";
+import { checkIns } from "../jobs/schema";
 import { db, now } from "../providers";
 import { workspaces } from "../workspaces/schema";
 import { baselines, changes, issues, observations } from "./schema";
@@ -83,7 +84,13 @@ export async function trimHistory(workspaceId: string, dayStart: Date, cutoff: D
   const readings = await db().delete(observations).where(and(eq(observations.workspaceId, workspaceId), lt(observations.lastSeen, cutoff)));
   const history = await db().delete(changes).where(and(eq(changes.workspaceId, workspaceId), lt(changes.occurredAt, cutoff)));
   const closed = await db().delete(issues).where(and(eq(issues.workspaceId, workspaceId), lt(issues.closedAt, cutoff)));
-  return readings.count + history.count + closed.count;
+  const rankedRuns = db().select({
+    id: checkIns.id, position: sql<number>`row_number() over (partition by ${checkIns.jobId} order by ${checkIns.dueAt} desc)`.as("position"),
+  }).from(checkIns).where(and(eq(checkIns.workspaceId, workspaceId), isNotNull(checkIns.dueAt))).as("ranked_runs");
+  const recentRuns = db().select({ id: rankedRuns.id }).from(rankedRuns).where(lte(rankedRuns.position, 14));
+  const jobsHistory = await db().delete(checkIns).where(and(eq(checkIns.workspaceId, workspaceId),
+    lt(checkIns.recordedAt, cutoff), notInArray(checkIns.id, recentRuns)));
+  return readings.count + history.count + closed.count + jobsHistory.count;
 }
 
 export async function latestLinkNotice(workspaceId: string, issueId: string, kind: "opened" | "fixed" = "opened") {

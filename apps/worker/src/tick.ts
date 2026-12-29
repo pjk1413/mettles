@@ -1,5 +1,6 @@
 import { purgeAlertLinks, queueWatchAlerts } from "@mettles/core/alerts";
 import { purgeAccounts } from "@mettles/core/accounts";
+import { watchJobs } from "@mettles/core/jobs";
 import { purgeCheckLimits } from "@mettles/core/limits";
 import { retryMessages } from "@mettles/core/outbox";
 import { purgeResults, runWaitingResults } from "@mettles/core/results";
@@ -18,7 +19,7 @@ const steps: Record<string, () => Promise<number>> = {
 export async function tick(): Promise<Record<string, number>> {
   const cycle = await runWatchCycle();
   const done: Record<string, number> = {
-    watched: cycle.watched, queuedAlerts: cycle.suspect ? 0 : await queueWatchAlerts(),
+    watched: cycle.watched, overdueJobs: await watchJobs(), queuedAlerts: cycle.suspect ? 0 : await queueWatchAlerts(),
   };
   for (const [name, step] of Object.entries(steps)) done[name] = await step();
   done.messages = await retryMessages(cycle.suspect);

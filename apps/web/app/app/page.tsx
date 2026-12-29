@@ -1,3 +1,4 @@
+import { jobSummaries } from "@mettles/core/jobs";
 import { env } from "@mettles/core/providers";
 import { watchOverview } from "@mettles/core/watching";
 import { Button, ButtonLink, ToolDrawing } from "@mettles/ui";
@@ -11,13 +12,13 @@ const tools = [
   { tool: "links", name: "Links", description: "Choose a page to check" },
   { tool: "security", name: "Security", description: "Starts when you add a site" },
   { tool: "forms", name: "Forms", description: "Test a contact form" },
-  { tool: "jobs", name: "Jobs", description: "Connect a backup or script" },
+  { tool: "jobs", name: "Jobs", description: "Connect a backup or script", href: "/app/jobs/add" },
 ] as const;
 
 export default async function App() {
   const { workspaceId, workspace } = await billingViewer("/app");
-  const overview = await watchOverview(workspaceId);
-  if (overview.sites.length) return <WatchOverview workspaceId={workspaceId} overview={overview} timeZone={workspace.timeZone} />;
+  const [overview, jobs] = await Promise.all([watchOverview(workspaceId), jobSummaries(workspaceId)]);
+  if (overview.sites.length || jobs.length) return <WatchOverview workspaceId={workspaceId} overview={overview} jobs={jobs} timeZone={workspace.timeZone} />;
   const paid = env().PAID_SIGNUP === "1";
   return (
     <SiteFrame workspaceId={workspaceId} used={0} active="To fix">

@@ -14,7 +14,8 @@ const publicPages = [
   "/privacy", "/pricing", "/robots.txt", "/signin", "/signup", "/signup/resend", "/sitemap.xml",
   "/support", "/terms", "/unavailable", "/watch",
 ];
-const accountPages = ["/app", "/app/settings/billing", "/app/settings/alerts", "/app/sites", "/app/sites/add", "/app/sites/remove", "/plan", "/plan/done"];
+const accountPages = ["/app", "/app/settings/billing", "/app/settings/alerts", "/app/sites", "/app/sites/add", "/app/sites/remove",
+  "/app/jobs", "/app/jobs/add", "/plan", "/plan/done"];
 
 const cases: Record<string, RouteCase> = {
   ...Object.fromEntries(publicPages.map(path => [path, { statuses: [200] }])),
@@ -32,6 +33,9 @@ const cases: Record<string, RouteCase> = {
   "/app/sites/[domain]/links": { statuses: [404] },
   "/app/sites/[domain]/links/add": { statuses: [404] },
   "/app/sites/[domain]/security": { statuses: [404] },
+  "/app/jobs/[id]": { statuses: [404] },
+  "/app/jobs/[id]/edit": { statuses: [404] },
+  "/ping/[key]": { statuses: [404] },
   "/plan/fake/[id]": { statuses: [404] },
   "/plan/fake/receipt/[id]": { statuses: [404] },
   "/alert/[key]": { statuses: [404] },
@@ -64,6 +68,13 @@ test("customer B cannot read or remove customer A's sites, checkout or receipt",
   await reviewSites(page, domain);
   await page.getByRole("button", { name: "Watch 1 site" }).click();
   await expect(page).toHaveURL(sitesOrigin + "/app/sites");
+  const jobName = `Private backup ${randomUUID().slice(0, 8)}`;
+  await page.goto(sitesOrigin + "/app/jobs/add");
+  await page.getByLabel("Name", { exact: true }).fill(jobName);
+  await page.getByRole("button", { name: "Save job" }).click();
+  const jobLink = page.getByRole("link", { name: "Open this job" });
+  await expect(jobLink).toBeVisible();
+  const jobId = (await jobLink.getAttribute("href"))!.split("/").at(-1)!;
 
   const other = await browser.newContext();
   try {
@@ -74,7 +85,7 @@ test("customer B cannot read or remove customer A's sites, checkout or receipt",
     // Public and capability routes must not acquire workspace access from a signed-in cookie.
     for (const [route, expected] of Object.entries(cases)) {
       const path = route === "/plan/fake/[id]" ? checkout : route === "/plan/fake/receipt/[id]" ? receipt
-        : route.replace("[key]", "missing-share-key").replace("[tool]", "mail").replace("[domain]", domain);
+        : route.replace("[key]", "missing-share-key").replace("[tool]", "mail").replace("[domain]", domain).replace("[id]", jobId);
       const response = await other.request.fetch(sitesOrigin + path, {
         method: expected.method ?? "GET", data: expected.data, maxRedirects: 0,
       });
@@ -87,7 +98,9 @@ test("customer B cannot read or remove customer A's sites, checkout or receipt",
         expect(body, path).not.toContain("Check the links on a page");
         expect(body, path).not.toContain("What it does");
       } else if (path.startsWith("/app")) {
-        expect(await response.text(), path).not.toContain(domain);
+        const body = await response.text();
+        expect(body, path).not.toContain(domain);
+        expect(body, path).not.toContain(jobName);
       }
       await response.dispose();
     }

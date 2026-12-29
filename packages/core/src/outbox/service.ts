@@ -2,8 +2,8 @@ import { mailProvider, now, seal, unseal, type Email } from "../providers";
 import { claimMessage, finishMessage, insertMessage, stopOldMessages } from "./repo";
 import type { MessageKind } from "./types";
 
-export async function queueEmail(key: string, kind: MessageKind, email: Email): Promise<void> {
-  await insertMessage(key, kind, email.to, seal(`email:${key}`, JSON.stringify(email)), now());
+export async function queueEmail(key: string, kind: MessageKind, email: Email, sendAfter?: Date): Promise<void> {
+  await insertMessage(key, kind, email.to, seal(`email:${key}`, JSON.stringify(email)), now(), sendAfter);
 }
 
 export async function deliverEmail(key?: string, holdAlerts = false): Promise<boolean> {

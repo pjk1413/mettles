@@ -5,8 +5,8 @@ import type { MessageKind } from "./types";
 
 const day = 86_400_000;
 
-export async function insertMessage(key: string, kind: MessageKind, destination: string, payload: string, at: Date): Promise<void> {
-  await db().insert(messages).values({ key, kind, destination, payload, nextAt: at, createdAt: at }).onConflictDoNothing();
+export async function insertMessage(key: string, kind: MessageKind, destination: string, payload: string, at: Date, nextAt = at): Promise<void> {
+  await db().insert(messages).values({ key, kind, destination, payload, nextAt, createdAt: at }).onConflictDoNothing();
 }
 
 export function claimMessage(at: Date, key?: string, holdAlerts = false) {
@@ -43,4 +43,14 @@ export async function stopOldMessages(at: Date): Promise<void> {
 export async function cancelPendingAlerts(recipientId: string) {
   await db().update(messages).set({ payload: null })
     .where(and(isNull(messages.sentAt), like(messages.key, `alert/${recipientId}/%`)));
+}
+
+export async function cancelPendingJobAlerts(jobId: string, due?: Date) {
+  await db().update(messages).set({ payload: null })
+    .where(and(eq(messages.kind, "alert"), isNull(messages.sentAt), like(messages.key, `alert/%/job/${jobId}/${due?.getTime() ?? "%"}`)));
+}
+
+export async function emailWasSent(key: string) {
+  const rows = await db().select({ key: messages.key }).from(messages).where(and(eq(messages.key, key), isNotNull(messages.sentAt)));
+  return rows.length > 0;
 }

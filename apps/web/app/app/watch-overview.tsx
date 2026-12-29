@@ -1,3 +1,4 @@
+import type { jobSummaries } from "@mettles/core/jobs";
 import { now } from "@mettles/core/providers";
 import type { watchOverview } from "@mettles/core/watching";
 import { ButtonLink, ToolDrawing } from "@mettles/ui";
@@ -7,11 +8,15 @@ import "./sites/watching.css";
 
 type Overview = Awaited<ReturnType<typeof watchOverview>>;
 
-export function WatchOverview({ workspaceId, overview, timeZone }: { workspaceId: string; overview: Overview; timeZone: string }) {
+export function WatchOverview({ workspaceId, overview, jobs, timeZone }: {
+  workspaceId: string; overview: Overview; jobs: Awaited<ReturnType<typeof jobSummaries>>; timeZone: string;
+}) {
   const { sites, problems } = overview;
   const at = now();
-  const noIssues = problems.length === 0;
-  const affected = new Set(problems.map(problem => problem.siteId));
+  const overdue = jobs.filter(({ job }) => job.lateDueAt);
+  const issueCount = problems.length + overdue.length;
+  const noIssues = issueCount === 0;
+  const affected = new Set([...problems.map(problem => problem.siteId), ...overdue.map(({ job }) => job.siteId)]);
   const healthy = sites.filter(site => !affected.has(site.id) && site.state === "known" && site.lastChecked && !site.pausedAt);
   const everyRecentlyChecked = healthy.length > 0 && healthy.every(site => at.getTime() - site.lastChecked!.getTime() < 3_600_000);
   const latest = sites.reduce<Date | null>((date, site) => site.lastChecked && (!date || site.lastChecked > date) ? site.lastChecked : date, null);
@@ -22,22 +27,31 @@ export function WatchOverview({ workspaceId, overview, timeZone }: { workspaceId
   return (
     <SiteFrame workspaceId={workspaceId} used={sites.length} active="To fix">
       <div className="site-heading">
-        <h1>{noIssues ? "To fix" : `${problems.length} ${problems.length === 1 ? "thing" : "things"} to fix`}</h1>
+        <h1>{noIssues ? "To fix" : `${issueCount} ${issueCount === 1 ? "thing" : "things"} to fix`}</h1>
         <ButtonLink href="/app/sites/add" variant="outline">Add sites</ButtonLink>
       </div>
       {(["now", "this_week"] as const).map(urgency => {
-        const group = problems.filter(({ issue }) => issue.urgency === urgency);
+        const rows = problems.filter(({ issue }) => issue.urgency === urgency).map(({ issue, domain }) => ({
+          id: issue.id, domain, href: `/app/sites/${encodeURIComponent(domain)}#issue-${issue.id}`,
+          title: issueTitle(issue, at), opened: issue.openedAt,
+          tool: issue.signal === "links" ? "links" as const : (issue.signal === "certificate" || issue.signal === "security") ? "security" as const : "mail" as const,
+        }));
+        const lateJobs = (urgency === "now" ? overdue : []).map(({ job, domain }) => ({
+          id: job.id, domain, href: `/app/jobs/${job.id}`, title: `${job.name} didn’t check in`,
+          opened: new Date(job.lateDueAt!.getTime() + job.grace * 60_000), tool: "jobs" as const,
+        }));
+        const group = [...rows, ...lateJobs].sort((first, second) => second.opened.getTime() - first.opened.getTime() || first.id.localeCompare(second.id));
         if (!group.length) return null;
         return <section key={urgency} className="watch-group">
           <h2>{urgency === "now" ? "Do these now" : "Fix these this week"}</h2>
-          <ul>{group.map(({ issue, domain }) => (
-            <li key={issue.id}>
-              <a href={`/app/sites/${encodeURIComponent(domain)}#issue-${issue.id}`} className={`watch-row ${urgency === "now" ? "urgent" : ""}`}>
-                <ToolDrawing tool={issue.signal === "links" ? "links" : (issue.signal === "certificate" || issue.signal === "security") ? "security" : "mail"} />
+          <ul>{group.map(row => (
+            <li key={row.id}>
+              <a href={row.href} className={`watch-row ${urgency === "now" ? "urgent" : ""}`}>
+                <ToolDrawing tool={row.tool} />
                 <span className="watch-row-content">
-                  <strong>{issueTitle(issue, at)}</strong>
-                  <span>{domain}</span>
-                  <time dateTime={issue.openedAt.toISOString()}>{foundWhen(issue.openedAt, at, timeZone)}</time>
+                  <strong>{row.title}</strong>
+                  {row.domain && <span>{row.domain}</span>}
+                  <time dateTime={row.opened.toISOString()}>{foundWhen(row.opened, at, timeZone)}</time>
                 </span>
                 <span className="watch-row-link">See the fix</span>
               </a>

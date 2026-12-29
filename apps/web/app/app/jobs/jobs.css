@@ -1,0 +1,53 @@
+@import "../sites/watching.css";
+
+.job-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 36px 44px; align-items: start; }
+.job-detail-columns { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.job-columns h2, .job-summary h2, .job-empty h2 { margin: 0 0 12px; font-size: 23px; line-height: 1.2; }
+.job-form { border-top: 1px solid var(--line); padding: 14px 0 0; max-width: 560px; }
+.job-form label { display: block; font-weight: 700; margin: 14px 0 6px; }
+.job-form :is(input, select) { width: 100%; min-height: 48px; min-width: 0; box-sizing: border-box; border: 1px solid var(--muted); border-radius: 8px; padding: 0 12px; font: inherit; color: var(--ink); background: var(--paper); }
+.job-form button[type="submit"] { margin-top: 20px; }
+.job-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.job-fields > div { min-width: 0; }
+.job-help { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+.job-error { color: var(--alert-text); font-weight: 700; }
+.job-waiting p, .job-empty p { margin: 0; }
+.job-columns .job-waiting h2 { display: flex; align-items: center; gap: 8px; font-size: 18px; }
+.job-waiting + .job-help { margin-top: 14px; }
+.job-empty { margin-top: 24px; }
+.job-empty code { display: block; width: fit-content; max-width: 100%; overflow-wrap: anywhere; margin-top: 12px; }
+.job-setup-preview { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 14px; }
+.job-columns .job-setup-preview h2 { font-size: 19px; }
+.job-setup-preview code { display: block; background: var(--ink); color: var(--paper); border-radius: 6px; padding: 12px; overflow-wrap: anywhere; }
+.job-setup-preview p { margin-bottom: 0; }
+.job-command { background: var(--panel); border-radius: 10px; padding: 20px; margin-bottom: 18px; overflow-wrap: anywhere; }
+.job-command code { display: block; background: var(--ink); color: var(--paper); padding: 12px; border-radius: 6px; margin: 0 0 12px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.job-command p:last-child, .job-private p:last-child { margin-bottom: 0; }
+.job-command h2, .job-private h2 { font-size: 20px; }
+.job-private { overflow-wrap: anywhere; }
+.job-private > code { display: block; margin: 0 0 12px; overflow-wrap: anywhere; }
+.job-private .job-command { padding: 0; }
+.job-private p:last-child { font-size: 15px; color: var(--muted); }
+.job-summary { background: var(--tint); border-radius: 12px; padding: 22px 26px; margin-bottom: 30px; }
+.job-summary p, .job-fix p { margin-top: 0; }
+.job-fix ol { padding-left: 24px; }
+.job-fix a { color: var(--ink); }
+.job-fix-compact { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 28px; }
+.job-fix-compact > div { flex: 1 1 360px; min-width: 0; }
+.job-fix-compact > div > p:last-child { margin-bottom: 0; }
+.job-delete { max-width: 560px; margin-top: 28px; border: 2px solid var(--alert-text); border-radius: 8px; }
+.job-delete summary { padding: 12px 18px; min-height: 24px; cursor: pointer; font-weight: 700; color: var(--alert-text); }
+.job-delete form { padding: 0 18px 18px; }
+.job-delete .job-delete-button { border-color: var(--alert-text); background: var(--alert-text); color: var(--paper); }
+.job-strip { display: inline-flex; align-items: flex-end; gap: 3px; height: 26px; }
+.job-strip > span { width: 7px; height: 100%; border-radius: 2px; background: var(--good); }
+.job-strip > [data-result="Missed"] { height: 27%; background: var(--alert-text); }
+.job-strip > [data-result="Late"] { height: 60%; background: var(--alert-text); }
+.job-strip > [data-result="Waiting"] { height: 16%; background: var(--line); }
+.job-result { display: inline-flex; gap: 8px; align-items: center; }
+.job-domain { display: block; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+
+@media (max-width: 720px) {
+  .job-columns, .job-detail-columns { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .job-summary { padding: 18px; }
+}

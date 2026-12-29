@@ -527,7 +527,7 @@
    "area": "jobs",
    "title": "Jobs",
    "user_visible_behavior": "A customer connects a backup or script with one line and hears when it doesn't run.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F14"
    ],

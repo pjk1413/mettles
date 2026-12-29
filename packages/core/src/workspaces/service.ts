@@ -1,5 +1,6 @@
+import { z } from "zod";
 import { transaction } from "../providers";
-import { byOwner, insertWorkspace, lockWorkspace } from "./repo";
+import { byOwner, insertWorkspace, lockWorkspace, updateWorkspaceName } from "./repo";
 
 export type Workspace = NonNullable<Awaited<ReturnType<typeof byOwner>>>;
 
@@ -16,4 +17,11 @@ export async function inWorkspaceTransaction<T>(workspaceId: string, work: (work
     if (!workspace) throw new Error("The workspace is missing.");
     return work(workspace);
   });
+}
+
+export async function changeWorkspaceName(workspaceId: string, input: unknown) {
+  const name = z.string().trim().min(1).max(100).regex(/^[^@\p{Cc}\p{Zl}\p{Zp}]+$/u).safeParse(input);
+  if (!name.success) return false;
+  await inWorkspaceTransaction(workspaceId, () => updateWorkspaceName(workspaceId, name.data));
+  return true;
 }

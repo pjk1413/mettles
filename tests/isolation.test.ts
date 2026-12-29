@@ -15,7 +15,7 @@ const publicPages = [
   "/support", "/terms", "/unavailable", "/watch",
 ];
 const accountPages = ["/app", "/app/settings/billing", "/app/settings/alerts", "/app/settings/connect", "/app/settings/account", "/app/sites", "/app/sites/add", "/app/sites/remove",
-  "/app/jobs", "/app/jobs/add", "/plan", "/plan/done"];
+  "/app/jobs", "/app/jobs/add", "/app/reports", "/plan", "/plan/done"];
 
 const cases: Record<string, RouteCase> = {
   ...Object.fromEntries(publicPages.map(path => [path, { statuses: [200] }])),
@@ -47,6 +47,7 @@ const cases: Record<string, RouteCase> = {
   "/alert/[key]": { statuses: [404] },
   "/r/[key]": { statuses: [404] },
   "/r/[key]/[tool]": { statuses: [404] },
+  "/report/[key]": { statuses: [404] },
 };
 
 function implementedRoutes(directory: string, parts: string[] = []): string[] {

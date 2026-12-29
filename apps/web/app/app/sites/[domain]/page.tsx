@@ -1,9 +1,11 @@
 import { dnsProvider } from "@mettles/checks/domain-check";
+import { workspacePlan } from "@mettles/core/billing";
 import { workspaceForms } from "@mettles/core/forms";
 import { jobSummaries } from "@mettles/core/jobs";
 import { linkSiteStats } from "@mettles/core/link-pages";
 import { now } from "@mettles/core/providers";
 import { watchSiteDetail } from "@mettles/core/watching";
+import { ButtonLink } from "@mettles/ui";
 import { notFound } from "next/navigation";
 import { billingViewer } from "../../../billing-viewer";
 import { JobIssue } from "../../jobs/job-display";
@@ -42,9 +44,9 @@ export default async function SitePage({ params, searchParams }: {
   const { workspaceId, workspace } = await billingViewer(`/app/sites/${encodeURIComponent(domain)}`);
   const detail = await watchSiteDetail(workspaceId, domain);
   if (!detail) notFound();
-  const [linkStats, jobs, forms, { message }] = await Promise.all([
+  const [linkStats, jobs, forms, plan, { message }] = await Promise.all([
     linkSiteStats(workspaceId, detail.site.id), jobSummaries(workspaceId, detail.site.id),
-    workspaceForms(workspaceId, detail.site.id), searchParams,
+    workspaceForms(workspaceId, detail.site.id), workspacePlan(workspaceId), searchParams,
   ]);
   const notice = typeof message === "string" && Object.hasOwn(messages, message) ? messages[message] : null;
   const names = detail.readings.find(row => row.signal === "ns")?.value;
@@ -58,7 +60,9 @@ export default async function SitePage({ params, searchParams }: {
   return (
     <SiteFrame workspaceId={workspaceId} used={detail.siteCount}>
       <a className="back-to-sites" href="/app/sites">All sites</a>
-      <div className="site-heading"><h1>{detail.site.domain}</h1></div>
+      <div className="site-heading"><h1>{detail.site.domain}</h1>
+        {plan === "agency" && <ButtonLink href={`/app/reports?site=${detail.site.id}`} variant="outline">Create client report</ButtonLink>}
+      </div>
       {notice && <p className="watch-notice" role="status">{notice}</p>}
       {detail.site.pausedAt && message !== "paused" && <p className="watch-notice">Checks and alerts are paused for this site.</p>}
       {overdue.map(({ job }) => <JobIssue key={job.id} job={job} timeZone={timeZone} mode="site" />)}

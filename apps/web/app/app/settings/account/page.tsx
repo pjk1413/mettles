@@ -5,15 +5,16 @@ import { billingViewer } from "../../../billing-viewer";
 import { WorkspaceFrame } from "../../../workspace-frame";
 import { signOut } from "../../actions";
 import { SettingsTabs } from "../tabs";
+import { saveReportName } from "./name-action";
 import "../../sites/watching.css";
 import "./account.css";
 
 export const metadata = { title: "Account | Mettles" };
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ name?: string }> }) {
   const viewer = await billingViewer("/app/settings/account");
   const { workspaceId, workspace } = viewer;
-  const [plan, usage, proofs] = await Promise.all([workspacePlan(workspaceId), workspaceUsage(workspaceId), listProofs(workspaceId)]);
+  const [plan, usage, proofs, { name }] = await Promise.all([workspacePlan(workspaceId), workspaceUsage(workspaceId), listProofs(workspaceId), searchParams]);
   return <WorkspaceFrame active="Settings" used={usage.sites} limit={plans[plan].limits.sites}>
     <SettingsTabs active="Account" />
     <h1>Account</h1>
@@ -24,6 +25,13 @@ export default async function AccountPage() {
           <div><dt>Email</dt><dd>{viewer.email}</dd></div>
           <div><dt>Time zone</dt><dd>{workspace.timeZone}</dd></div>
         </dl>
+        <form action={saveReportName} className="account-report-name">
+          <label htmlFor="report-name">Name for reports</label>
+          <input id="report-name" name="name" defaultValue={workspace.name} required maxLength={100} />
+          {name === "saved" && <p role="status">Name saved.</p>}
+          {name === "invalid" && <p role="alert">Enter a name without an email address.</p>}
+          <Button type="submit" variant="outline">Save name</Button>
+        </form>
         <form action={signOut}><Button type="submit" variant="outline">Sign out</Button></form>
       </section>
       <section className="account-proofs">

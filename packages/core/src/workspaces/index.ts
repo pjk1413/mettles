@@ -1,1 +1,1 @@
-export { ensureWorkspace, inWorkspaceTransaction, type Workspace } from "./service";
+export { changeWorkspaceName, ensureWorkspace, inWorkspaceTransaction, type Workspace } from "./service";

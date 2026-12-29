@@ -64,4 +64,4 @@ Settings live in `.env.local` (copied from `.env.example`). Read them in code on
 ## Current work
 Six lines at most: what is done, what is next, what is blocked.
 
-20 of 25 features are passing. Proved sites can send daily marked test leads, show delivery history, and alert after two missed leads. Next: **F21 Client reports**.
+21 of 25 features are passing. Agency workspaces can share and revoke a private-by-link client report for one site. Next: **F22 Account settings and leaving**.

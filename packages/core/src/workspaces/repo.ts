@@ -15,3 +15,7 @@ export async function lockWorkspace(id: string) {
   const [row] = await db().select().from(workspaces).where(eq(workspaces.id, id)).for("update");
   return row;
 }
+
+export async function updateWorkspaceName(id: string, name: string) {
+  await db().update(workspaces).set({ name }).where(eq(workspaces.id, id));
+}

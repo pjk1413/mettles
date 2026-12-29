@@ -661,7 +661,7 @@
    "area": "reports",
    "title": "Client reports",
    "user_visible_behavior": "An Agency customer sends a client a read-only page about their site and can turn it off.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F13"
    ],
@@ -677,8 +677,14 @@
     "Turned off, removed site and wrong key all show the same States2 message with status 404.",
     "Solo workspaces see that reports are part of Agency and can't create one by calling the API. After a downgrade, existing links stop."
    ],
-   "evidence": [],
-   "notes": "The agency's name comes from Account."
+   "evidence": [
+    "pnpm verify: pass (428 tests, builds and startup checks)",
+    "pnpm e2e: 92 passed across phone and desktop",
+    "docs/evidence/F21/README.md",
+    "docs/evidence/F21/ClientReport-Letter.pdf",
+    "docs/evidence/F21/ClientReport-A4.pdf"
+   ],
+   "notes": "The agency's name comes from Account. Selected public summaries omit account details and private destinations. Revocation, site removal and loss of Agency access return the same 404. Both print formats retained every row. Review: 12/12."
   },
   {
    "id": "F22",

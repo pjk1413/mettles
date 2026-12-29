@@ -116,3 +116,10 @@
 - Reverting the early-window comparison made the boundary regression fail. The comparison was restored. Reviewed 12/12. See [F17 evidence](docs/evidence/F17/README.md) for screenshots and timings.
 - Main CI exposed equal timestamps in an older watching fixture. The test now advances one millisecond before accepting the change and still checks the exact history order.
 - Next: F18 Slack and webhook alerts.
+
+### 2026-12-29: F18 Slack and webhook alerts
+- Watch customers can send alerts to Slack or a signed webhook, with independent delivery retries and visible failures.
+- `pnpm verify` passed 393 tests, builds and startup checks. `pnpm e2e` passed 86 browser tests.
+- The fake Slack installation, selected channel, test, revocation and email fallback passed. The checker sent the signed JSON, refused private addresses and left email delivery independent.
+- Removing cancellation of an unsent opening made the recovery regression fail. The cancellation was restored. Reviewed 12/12. See [F18 evidence](docs/evidence/F18/README.md) for six screen captures.
+- Next: F19 Prove you control a site.

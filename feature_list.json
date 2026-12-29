@@ -727,7 +727,7 @@
    "area": "quality",
    "title": "Every state, phone and keyboard",
    "user_visible_behavior": "Every page behaves on a phone, with a keyboard, and when something is empty, loading or broken.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F15",
     "F16",

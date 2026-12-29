@@ -499,7 +499,7 @@
    "area": "security",
    "title": "Security header watching",
    "user_visible_behavior": "A customer can see each site's security headers and hear when one disappears, if they want to.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F14"
    ],

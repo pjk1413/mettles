@@ -51,4 +51,11 @@ async function certificate(domain: string): Promise<Readings> {
   } };
 }
 
-export const readMonitor = { records, web, certificate };
+async function security(domain: string): Promise<Readings> {
+  const result = await callChecker("security", domain);
+  if (result.code !== "security_checked") return {};
+  const headers = result.findings.map(header => header.value?.includes("\u0000") ? { ...header, value: header.value.replaceAll("\u0000", "�") } : header);
+  return { security: { type: "security", headers } };
+}
+
+export const readMonitor = { records, web, certificate, security };

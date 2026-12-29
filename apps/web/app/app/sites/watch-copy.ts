@@ -1,9 +1,9 @@
-import { mxChange, type Reading, type Signal, type SiteIssue } from "@mettles/core/watching";
+import { mxChange, securityLosses, type Reading, type Signal, type SiteIssue } from "@mettles/core/watching";
 
 const records: Record<Signal, string> = {
   mx: "MX", ns: "Name server", spf: "SPF", dmarc: "DMARC", dkim: "DKIM",
   a: "A", aaaa: "AAAA", cname: "CNAME", txt: "TXT",
-  certificate: "Certificate", redirects: "Redirect", availability: "Availability", links: "Links",
+  certificate: "Certificate", redirects: "Redirect", availability: "Availability", links: "Links", security: "Security headers",
 };
 
 export function recordName(signal: Signal) {
@@ -30,6 +30,8 @@ export function showReading(reading: Reading | null, timeZone: string): string {
   switch (reading.type) {
     case "records":
       return reading.values.length ? reading.values.join("\n") : "No record";
+    case "security":
+      return reading.headers.map(header => `${header.name}: ${header.value ?? "Not set"}`).join("\n");
     case "links":
       return `${reading.problems.length} of ${reading.checked} links need fixing`;
     case "certificate": {
@@ -48,6 +50,10 @@ export function showReading(reading: Reading | null, timeZone: string): string {
 
 export function issueTitle(issue: SiteIssue, at: Date): string {
   const { signal, after } = issue;
+  if (after.type === "security") {
+    const count = securityLosses(issue.before, after).length;
+    return count === 1 ? "A security header was removed or weakened" : `${count} security headers were removed or weakened`;
+  }
   if (after.type === "links") return `${after.problems.length} ${after.problems.length === 1 ? "link needs" : "links need"} fixing`;
   if (signal === "mx") return {
     removed: "The MX records were removed", stopped: "The site no longer accepts incoming mail",
@@ -72,6 +78,10 @@ export function issueTitle(issue: SiteIssue, at: Date): string {
 
 export function fixCopy(issue: SiteIssue, domain: string, provider: string | null, timeZone: string) {
   const { signal, before, after } = issue;
+  if (after.type === "security") return {
+    why: "Browsers may no longer apply protections the site had before.",
+    steps: ["Open your host’s HTTPS response settings.", "Check which headers changed and restore the previous values if the change wasn’t planned."],
+  };
   if (after.type === "certificate") return {
     why: after.problem ? "Browsers may show visitors a security warning instead of the site."
       : `After ${dateTime(new Date(after.validTo), timeZone)}, browsers will show visitors a security warning instead of the site.`,

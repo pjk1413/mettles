@@ -9,7 +9,7 @@ import { billingViewer } from "../../../billing-viewer";
 
 const issueInput = z.uuid();
 const settingsInput = z.object({
-  monitor: z.array(z.enum(["records", "certificate", "web", "links"])).max(4),
+  monitor: z.array(z.enum(["records", "certificate", "web", "links", "security"])).max(5),
   selector: z.string().max(253),
 });
 

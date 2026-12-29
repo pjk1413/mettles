@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { day } from "./config";
+import { securityLosses } from "./service-security";
 import type { Milestone, Reading, Signal, Urgency } from "./types";
 
 const addressSignals: Signal[] = ["a", "aaaa", "cname"];
@@ -34,6 +35,7 @@ function certificateDecision(
 
 export function decide(signal: Signal, value: Reading, baseline: Reading | null, at: Date): Decision {
   if (value.type === "certificate") return certificateDecision(value, baseline, at);
+  if (value.type === "security") return securityLosses(baseline, value).length ? { urgency: "this_week" } : { keep: value };
   if (value.type === "availability") {
     return value.available || equivalent(baseline, value) ? { keep: value } : { urgency: "now" };
   }

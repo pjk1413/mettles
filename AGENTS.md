@@ -64,4 +64,4 @@ Settings live in `.env.local` (copied from `.env.example`). Read them in code on
 ## Current work
 Six lines at most: what is done, what is next, what is blocked.
 
-15 of 25 features are passing. Customers can choose pages and receive one daily digest for a site’s confirmed broken links and new destinations. Next: **F16 Security header watching**.
+16 of 25 features are passing. Customers can review six security headers, recheck them on demand, and opt in to one email for confirmed losses. Next: **F17 Jobs**.

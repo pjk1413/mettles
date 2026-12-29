@@ -70,10 +70,14 @@ const records = (values: string[]) => ({ type: "records", values });
 it("creates checks immediately, persists their starting values, and only advances last seen for repeat answers", async () => {
   mx(0);
   expect(await addSites(workspace.id, domain)).toMatchObject({ added: 1 });
-  expect(await tick()).toMatchObject({ watched: 3 });
+  expect(await tick()).toMatchObject({ watched: 4 });
   expect((await baseline("mx"))?.value).toEqual(records(["0 ."]));
   expect((await baseline("certificate"))?.value).toMatchObject({ type: "certificate", validTo: new Date(expires).toISOString(), problem: null });
-  expect(fixture.webCalls).toEqual([expect.objectContaining({ host: domain, method: "HEAD" })]);
+  expect(fixture.webCalls).toHaveLength(2);
+  expect(fixture.webCalls).toEqual(expect.arrayContaining([
+    expect.objectContaining({ host: domain, method: "HEAD" }),
+    expect.objectContaining({ host: domain, method: "GET" }),
+  ]));
   await due("records");
   const reads = await db().select().from(observations).where(and(eq(observations.workspaceId, workspace.id), eq(observations.signal, "mx")));
   expect(reads).toHaveLength(1);

@@ -92,6 +92,13 @@
       "when": 1798517697922,
       "tag": "0012_links_watching",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798520300495,
+      "tag": "0013_security_watching",
+      "breakpoints": true
     }
   ]
 }

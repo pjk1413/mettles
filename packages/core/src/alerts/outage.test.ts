@@ -32,6 +32,7 @@ beforeEach(async () => {
     if (tool === "mail") return { findings: [] };
     if (tool === "watch-records") return { NS: [], A: [], AAAA: [], CNAME: [], TXT: [] };
     if (tool === "watch-certificate") return { certificate: null };
+    if (tool === "security") return { code: "security_unavailable" };
     if (slowWeb) {
       slowWeb = false;
       time += 70_000;
@@ -51,7 +52,7 @@ afterEach(async () => {
 
 it("holds a widespread outage, retries all checked sites next tick, and stays quiet after recovery", async () => {
   const logger = vi.spyOn(log, "error").mockImplementation(() => {});
-  expect(await runWatchCycle()).toMatchObject({ watched: 9, suspect: false });
+  expect(await runWatchCycle()).toMatchObject({ watched: 12, suspect: false });
   time += 15 * minute;
   down = ["alpha.example", "beta.example"];
   const started = time;

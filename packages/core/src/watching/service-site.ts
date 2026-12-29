@@ -3,7 +3,7 @@ import { workspacePlan } from "../billing";
 import { now } from "../providers";
 import { inWorkspaceTransaction } from "../workspaces";
 import { leaseDuration, minute } from "./config";
-import { claimMonitors } from "./repo";
+import { claimMonitors, monitorForSite } from "./repo";
 import { issueFor } from "./repo-history";
 import { saveManualCheck, setSiteChecks, setSitePause, updateSelector } from "./repo-settings";
 import { issueOnSite, watchSite } from "./repo-view";
@@ -65,4 +65,23 @@ export function pauseSite(workspaceId: string, domain: string, paused: boolean) 
 
 export async function siteIdForDomain(workspaceId: string, domain: string) {
   return (await watchSite(workspaceId, domain))?.id;
+}
+
+export async function checkSiteSecurity(workspaceId: string, domain: string) {
+  const reservation = await inWorkspaceTransaction(workspaceId, async () => {
+    const site = await watchSite(workspaceId, domain);
+    if (!site) return { state: "missing" as const };
+    if (site.pausedAt || await workspacePlan(workspaceId) === "check") return { state: "paused" as const };
+    const at = now();
+    if (site.manualCheckAt && at.getTime() - site.manualCheckAt.getTime() < minute) return { state: "limited" as const };
+    const monitorId = await monitorForSite(workspaceId, site.id, "security");
+    if (!monitorId) return { state: "busy" as const };
+    const [work] = await claimMonitors(at, new Date(at.getTime() + leaseDuration), 1, { workspaceId, monitorId });
+    if (!work) return { state: "busy" as const };
+    await saveManualCheck(workspaceId, site.id, at);
+    return { state: "claimed" as const, work };
+  });
+  if (reservation.state !== "claimed") return reservation.state;
+  const result = await runMonitor(reservation.work);
+  return result?.readings.security ? "checked" : "unknown";
 }

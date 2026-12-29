@@ -1,6 +1,6 @@
 import { escapeEmail } from "../outbox";
 import { env, type Email } from "../providers";
-import { mxChange, type Reading } from "../watching";
+import { mxChange, securityLosses, type Reading } from "../watching";
 import type { AlertDelivery } from "./repo-events";
 
 const escape = escapeEmail;
@@ -13,6 +13,7 @@ function readableDate(date: Date, zone: string) {
 
 function valueText(value: Reading | null, zone: string): string {
   switch (value?.type) {
+    case "security": return value.headers.map(header => `${header.name}: ${header.value ?? "Not set"}`).join("\n");
     case "links": return `${value.problems.length} of ${value.checked} links need fixing`;
     case "records": return value.values.length ? value.values.join("\n") : "No record";
     case "redirect": return `${value.protocol ? value.protocol + "//" : ""}${value.host}${value.path} · ${value.hops} redirects`;
@@ -54,6 +55,12 @@ function copy(item: AlertDelivery, zone: string, provider: string | null) {
       ],
     };
   }
+  if (signal === "security") return {
+    title: "The site’s security headers changed",
+    intro: `We confirmed the change on ${when}.`,
+    why: "Browsers may no longer apply a protection the site had before.",
+    steps: ["Open the site's HTTPS response settings.", "Restore the previous headers if the change wasn’t planned."],
+  };
   if (signal === "links" && issue.after.type === "links") {
     const { problems, checked } = issue.after;
     return {
@@ -153,7 +160,10 @@ export function alertEmail(rows: AlertDelivery[], to: string, timeZone: string, 
     const expectedHref = fixed ? undefined : expected.get(item.issue.id);
     const words = copy(item, timeZone, providers.get(item.domain) ?? null);
     const title = summary ? `${item.domain} · ${words.title}` : words.title;
-    const values = links ? [] : [...(fixed ? [] : [`Before: ${valueText(item.change.before, timeZone)}`]), `Now: ${valueText(item.change.after, timeZone)}`];
+    const headerChanges = !fixed && item.issue.signal === "security" ? securityLosses(item.issue.before, item.issue.after) : [];
+    const values = links ? [] : headerChanges.length ? headerChanges.flatMap(({ before, after }) => [
+      `Before: ${before.name}: ${before.value ?? "Not set"}`, `Now: ${after.name}: ${after.value ?? "Not set"}`,
+    ]) : [...(fixed ? [] : [`Before: ${valueText(item.change.before, timeZone)}`]), `Now: ${valueText(item.change.after, timeZone)}`];
     text.push(title, words.intro, ...values);
     const tag = summary ? "h2" : "h1";
     body.push(`<${tag} style="margin:0 0 10px;font-size:${summary ? "25px" : "29px"};line-height:1.15">${escape(title)}</${tag}>`, paragraph(words.intro),

@@ -17,6 +17,14 @@ const htmlHeaders: Record<string, string> = {
       "permissions-policy": "camera=()",
 };
 const sites = ["alpha.example", "beta.example", "northpine.example", "www.northpine.example"];
+const alternateHeaders: Record<string, string> = {
+  "content-type": "text/html",
+  "content-security-policy": htmlHeaders["content-security-policy"]!,
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "strict-transport-security": "max-age=31536000",
+};
+let securityHeaders = htmlHeaders;
 for (const name of sites) {
   fixture.dns(name, "TXT", { answers: [{ name, type: "TXT", data: [Buffer.from("v=spf1 -all")] }] });
   fixture.dns(name, "MX", { answers: [{ name, type: "MX", data: { preference: 0, exchange: "." } }] });
@@ -27,7 +35,8 @@ for (const name of sites) {
   }] });
   fixture.web(name, "/", request => request.servername ? {
     delayMs: 80,
-    headers: name === "beta.example" ? { ...htmlHeaders, "strict-transport-security": "max-age=31536000" } : htmlHeaders,
+    headers: name === "alpha.example" ? securityHeaders
+      : name === "beta.example" ? { ...htmlHeaders, "strict-transport-security": "max-age=31536000" } : htmlHeaders,
     body: name === "beta.example" ? '<a href="/contact">Contact</a>'
       : '<a href="/hours-2025">Holiday hours</a><a href="/contact">Contact</a><a href="https://beta.example/maps">Find us on the map</a>',
   } : { delayMs: 80, status: 301, headers: { location: `https://${name}/` } });
@@ -52,13 +61,30 @@ fixture.web(hostile, "/", {
 });
 fixture.web(hostile, "/missing", { status: 404 });
 
-const controlPaths = ["/dmarc/present", "/dmarc/missing", "/mx/normal", "/mx/changed", "/mx/default", "/links-watch/normal", "/links-watch/broken", "/links-watch/unavailable"];
+const controlPaths = [
+  "/dmarc/present", "/dmarc/missing", "/mx/normal", "/mx/changed", "/mx/default",
+  "/links-watch/normal", "/links-watch/broken", "/links-watch/unavailable",
+  "/security/normal", "/security/weakened", "/security/default",
+];
 
 const control = enableControl ? createServer((request, response) => {
   const token = request.headers["x-checker-token"]?.toString();
   if (!sameSecret(token, process.env.CHECKER_TOKEN ?? "")) return void response.writeHead(401).end();
   if (request.method !== "POST" || !controlPaths.includes(request.url ?? "")) {
     return void response.writeHead(404).end();
+  }
+  if (request.url?.startsWith("/security/")) {
+    if (request.url === "/security/weakened") {
+      securityHeaders = {
+        "content-type": "text/html",
+        "content-security-policy": "default-src 'self'; frame-ancestors *",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=7776000",
+      };
+    } else {
+      securityHeaders = request.url === "/security/normal" ? alternateHeaders : htmlHeaders;
+    }
+    return void response.writeHead(204).end();
   }
   if (request.url?.startsWith("/links-watch/")) {
     const domain = "alpha.example";

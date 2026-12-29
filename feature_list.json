@@ -499,7 +499,7 @@
    "area": "security",
    "title": "Security header watching",
    "user_visible_behavior": "A customer can see each site's security headers and hear when one disappears, if they want to.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F14"
    ],
@@ -513,8 +513,12 @@
     "No email goes out while the kind is off (it starts off); the issue still shows on the site. Turned on, one email goes out.",
     "'Check now' updates the page."
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "pnpm verify: 373 tests passed, builds and startup checks",
+    "pnpm e2e: 82 passed, including the security flow at phone and desktop widths",
+    "Six screenshots and verification notes in docs/evidence/F16/README.md"
+   ],
+   "notes": "HSTS and frame weakening are confirmed after at least four minutes. An opt-in after the pending event ages out of plan history is recorded in the tech debt tracker. Review: 12/12."
   },
   {
    "id": "F17",

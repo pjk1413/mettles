@@ -1,9 +1,11 @@
+import { isDeepStrictEqual } from "node:util";
 import { confirmationDelay } from "./config";
 import type { ClaimedMonitor } from "./repo";
 import {
   addChange, baselineFor, newIssue, openIssueFor, recordObservation, saveBaseline, updateIssue, type WatchIssue,
 } from "./repo-history";
 import { decide, equivalent } from "./service-rules";
+import { securityBaseline, securityLosses } from "./service-security";
 import type { ChangeKind, Milestone, Reading, Signal, Urgency } from "./types";
 
 type ScheduledMonitor = ClaimedMonitor & { runId?: string };
@@ -24,10 +26,14 @@ async function reportDifference(
   if (!issue) {
     issue = await newIssue({ workspaceId, monitorId, signal, before: baseline, after: value, urgency, openedAt: at, reminders: [] });
     if (!milestone) await recordChange(issue, "opened", at, value, undefined, work.runId);
-  } else if (!equivalent(issue.after, value) || issue.urgency !== urgency) {
+  } else if (!equivalent(issue.after, value) || issue.urgency !== urgency ||
+    (value.type === "security" && !equivalent(issue.before, baseline))) {
     const sameCertificate = issue.after.type === "certificate" && value.type === "certificate" &&
       issue.after.validFrom === value.validFrom && issue.after.validTo === value.validTo;
-    const patch = { after: value, urgency, reminders: sameCertificate ? issue.reminders : [] };
+    const patch = {
+      after: value, urgency, reminders: sameCertificate ? issue.reminders : [],
+      ...(value.type === "security" ? { before: baseline } : {}),
+    };
     await updateIssue(workspaceId, issue.id, patch);
     issue = { ...issue, ...patch };
   }
@@ -47,6 +53,17 @@ export async function recordReading(work: ScheduledMonitor, signal: Signal, valu
   }
 
   const state = existing ?? { workspaceId, monitorId, signal, value: null, firstSeen: at, candidate: null, candidateAt: null, expectedIssueId: null };
+  if (state.value?.type === "security" && value.type === "security") {
+    const updated = securityBaseline(state.value, value);
+    if (!equivalent(state.value, updated)) {
+      state.value = updated;
+      state.expectedIssueId = null;
+      await saveBaseline(state);
+    }
+  }
+  const sameChange = (other: Reading | null, before = state.value) => value.type === "security"
+    ? isDeepStrictEqual(securityLosses(before, other), securityLosses(state.value, value))
+    : equivalent(other, value);
   const accepted = Boolean(state.expectedIssueId) && equivalent(state.value, value);
   const decision = accepted ? { keep: value } : decide(signal, value, state.value, at);
   if ("keep" in decision) {
@@ -76,11 +93,11 @@ export async function recordReading(work: ScheduledMonitor, signal: Signal, valu
   }
 
   const open = await openIssueFor(workspaceId, monitorId, signal);
-  if (open && equivalent(open.after, value) && open.urgency === decision.urgency) {
+  if (open && sameChange(open.after, open.before) && open.urgency === decision.urgency) {
     if (state.candidate) await saveBaseline({ ...state, candidate: null, candidateAt: null });
     return null;
   }
-  if (!state.candidateAt || !equivalent(state.candidate, value)) {
+  if (!state.candidateAt || !sameChange(state.candidate)) {
     await saveBaseline({ ...state, candidate: value, candidateAt: at });
     return new Date(at.getTime() + confirmationDelay);
   }

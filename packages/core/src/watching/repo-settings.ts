@@ -21,7 +21,7 @@ export async function setSitePause(workspaceId: string, siteId: string, paused: 
 
 export async function setSiteChecks(workspaceId: string, siteId: string, enabled: ReadonlySet<MonitorKind>, at: Date) {
   const rows = await db().select({ id: monitors.id, kind: monitors.kind, enabled: monitors.enabled })
-    .from(monitors).where(and(monitorsForSite(workspaceId, siteId), inArray(monitors.kind, ["records", "certificate", "web", "links"])));
+    .from(monitors).where(and(monitorsForSite(workspaceId, siteId), inArray(monitors.kind, ["records", "certificate", "web", "links", "security"])));
   for (const row of rows) {
     const on = enabled.has(row.kind);
     if (row.enabled === on) continue;

@@ -14,7 +14,7 @@ import { quietNow } from "./service-time";
 import type { AlertKind } from "./types";
 
 function kindFor(signal: Signal): AlertKind {
-  if (signal === "certificate" || signal === "redirects" || signal === "availability" || signal === "links") return signal;
+  if (signal === "certificate" || signal === "redirects" || signal === "availability" || signal === "links" || signal === "security") return signal;
   return "mail_dns";
 }
 
@@ -41,6 +41,7 @@ async function readyDeliveries(workspaceId: string, disabled: AlertKind[], quiet
   const dismissed: string[] = [];
   for (const item of await deliveriesWaiting(workspaceId)) {
     const { delivery, issue, change, pausedAt } = item;
+    if (!pausedAt && issue.signal === "security" && !issue.closedAt && disabled.includes("security")) continue;
     if (pausedAt || disabled.includes(kindFor(issue.signal)) || (change.kind !== "fixed" && issue.closedAt)) {
       dismissed.push(delivery.id);
       continue;

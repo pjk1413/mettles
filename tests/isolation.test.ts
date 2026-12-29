@@ -31,6 +31,7 @@ const cases: Record<string, RouteCase> = {
   "/app/sites/[domain]": { statuses: [404] },
   "/app/sites/[domain]/links": { statuses: [404] },
   "/app/sites/[domain]/links/add": { statuses: [404] },
+  "/app/sites/[domain]/security": { statuses: [404] },
   "/plan/fake/[id]": { statuses: [404] },
   "/plan/fake/receipt/[id]": { statuses: [404] },
   "/alert/[key]": { statuses: [404] },
@@ -84,6 +85,7 @@ test("customer B cannot read or remove customer A's sites, checkout or receipt",
         expect(body, path).not.toContain("Everything we check");
         expect(body, path).not.toContain("Links on the home page");
         expect(body, path).not.toContain("Check the links on a page");
+        expect(body, path).not.toContain("What it does");
       } else if (path.startsWith("/app")) {
         expect(await response.text(), path).not.toContain(domain);
       }

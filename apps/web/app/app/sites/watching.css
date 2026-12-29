@@ -77,3 +77,9 @@
 
 .watch-reads li > a { margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; }
 .watch-fix .watch-reads li { justify-content: space-between; flex-wrap: wrap; }
+
+.security-status { display: inline-flex; align-items: center; gap: 8px; }
+.security-heading { margin-bottom: 12px; }
+.security-summary { max-width: 660px; }
+.security-note { margin-top: 24px; }
+.security-note p { max-width: 660px; margin: 0; }

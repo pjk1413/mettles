@@ -5,7 +5,7 @@ import { sites } from "../sites/schema";
 import { workspaces } from "../workspaces/schema";
 import { monitorKinds } from "./config";
 import { monitors } from "./schema";
-import type { MonitorState } from "./types";
+import type { MonitorKind, MonitorState } from "./types";
 
 export async function addSiteMonitors(workspaceId: string, siteIds: string[], at: Date) {
   if (siteIds.length) await db().insert(monitors).values(siteIds.flatMap(siteId =>
@@ -78,5 +78,11 @@ export async function linkSummaryMonitor(workspaceId: string, siteId: string) {
   const [row] = await db().select({ id: monitors.id }).from(monitors).where(and(
     eq(monitors.workspaceId, workspaceId), eq(monitors.siteId, siteId), eq(monitors.kind, "link-summary"),
   ));
+  return row?.id;
+}
+
+export async function monitorForSite(workspaceId: string, siteId: string, kind: MonitorKind) {
+  const [row] = await db().select({ id: monitors.id }).from(monitors)
+    .where(and(eq(monitors.workspaceId, workspaceId), eq(monitors.siteId, siteId), eq(monitors.kind, kind)));
   return row?.id;
 }

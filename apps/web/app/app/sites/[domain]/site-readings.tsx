@@ -45,6 +45,13 @@ export function SiteReadings({ detail, timeZone, at, links }: {
     ? `${links.problems} of ${links.total} need fixing` : links.pending ? "Waiting for a second check"
       : links.unknown ? `${links.working} working, ${links.unknown} couldn’t be checked`
         : links.total ? `All ${links.working} links working` : "No links found yet";
+  const securityMonitor = detail.settings.find(check => check.kind === "security");
+  const headers = detail.readings.find(reading => reading.signal === "security")?.value;
+  const headerCount = headers?.type === "security" ? headers.headers.filter(header => header.value).length : null;
+  const headerStatus = !securityMonitor?.enabled ? "Not checked" : headerCount !== null
+    ? `${headerCount} of 6 in place` : securityMonitor.lastState === "unknown" ? "Couldn’t check" : "Waiting for the first check";
+  const securityIssue = detail.problems.some(issue => issue.signal === "security");
+  const headerIcon = securityIssue ? "problem" : headerCount === 6 ? "good" : "quiet";
   const mark = !active ? "quiet" : links.problems ? "problem" : links.pending || links.unknown || !links.total ? "quiet" : "good";
   return <section>
     <h2>Everything we check</h2>
@@ -57,6 +64,10 @@ export function SiteReadings({ detail, timeZone, at, links }: {
       <li><span className={`watch-mark ${mark}`} aria-hidden="true">{mark === "good" ? "✓" : mark === "problem" ? "!" : "–"}</span>
         <span><strong>Links</strong><br /><span>{label}</span></span>
         <a href={links.pages ? path : path + "/add"}>{links.pages ? "See all links" : "Add a page"}</a>
+      </li>
+      <li><span className={`watch-mark ${headerIcon}`} aria-hidden="true">{headerIcon === "problem" ? "!" : headerIcon === "good" ? "✓" : "–"}</span>
+        <span><strong>Security headers</strong><br /><span>{headerStatus}</span></span>
+        <a href={`/app/sites/${encodeURIComponent(detail.site.domain)}/security`} aria-label="See details for security headers">See details</a>
       </li>
     </ul>
   </section>;
@@ -76,9 +87,11 @@ export function SiteHistory({ detail, timeZone }: { detail: SiteDetail; timeZone
         const name = recordName(signal ?? "certificate");
         return <li key={change.id}>
           <div>
-            <strong>{name}{signal && signal !== "certificate" && !["availability", "redirects", "links"].includes(signal) ? " record" : ""} {historyLabels[change.kind]}</strong>
-            {change.kind === "opened" && <p><code>{showReading(change.before, timeZone)}</code> to <code>{showReading(change.after, timeZone)}</code></p>}
-            {change.kind === "fixed" && <p>Back to <code>{showReading(change.after, timeZone)}</code></p>}
+            <strong>{name}{signal && signal !== "certificate" && !["availability", "redirects", "links", "security"].includes(signal) ? " record" : ""} {historyLabels[change.kind]}</strong>
+            {change.kind === "opened" && (signal === "security" ? <p>One or more protections were removed or weakened.</p>
+              : <p><code>{showReading(change.before, timeZone)}</code> to <code>{showReading(change.after, timeZone)}</code></p>)}
+            {change.kind === "fixed" && (signal === "security" ? <p>The checked headers recovered.</p>
+              : <p>Back to <code>{showReading(change.after, timeZone)}</code></p>)}
             {change.kind === "expected" && <p>You marked it expected.</p>}
             {change.milestone && <p>{change.milestone} {change.milestone === 1 ? "day" : "days"} left</p>}
             {change.kind === "renewed" && <p>{showReading(change.after, timeZone)}</p>}

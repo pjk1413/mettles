@@ -54,7 +54,7 @@ export async function newIssue(row: typeof issues.$inferInsert) {
   return issue!;
 }
 
-export async function updateIssue(workspaceId: string, id: string, patch: Partial<Pick<WatchIssue, "after" | "closedAt" | "closedAs" | "urgency" | "reminders">>) {
+export async function updateIssue(workspaceId: string, id: string, patch: Partial<Pick<WatchIssue, "before" | "after" | "closedAt" | "closedAs" | "urgency" | "reminders">>) {
   await db().update(issues).set(patch).where(and(eq(issues.workspaceId, workspaceId), eq(issues.id, id)));
 }
 

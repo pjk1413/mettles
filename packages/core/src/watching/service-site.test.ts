@@ -109,6 +109,7 @@ it("applies saved monitor choices and passes the validated selector only for the
     { kind: "records", enabled: true, lastState: "unknown" },
     { kind: "certificate", enabled: false, lastState: null },
     { kind: "web", enabled: false, lastState: null },
+    { kind: "security", enabled: false, lastState: null },
   ]));
   expect(await pauseSite(space.id, domain, true)).toBe(true);
   at += day;
@@ -120,11 +121,11 @@ it("applies saved monitor choices and passes the validated selector only for the
 it("shows a healthy certificate renewal in history without opening an issue", async () => {
   certificate = { validFrom: new Date(at - day).toISOString(), validTo: new Date(at + 80 * day).toISOString() };
   available = true;
-  expect(await runWatching()).toBe(6);
+  expect(await runWatching()).toBe(8);
   const before = certificate.validTo;
   at += day;
   certificate = { validFrom: now().toISOString(), validTo: new Date(at + 90 * day).toISOString() };
-  expect(await runWatching()).toBe(6);
+  expect(await runWatching()).toBe(8);
   const detail = await watchSiteDetail(space.id, domain);
   expect(detail?.problems).toEqual([]);
   expect(detail?.changes).toMatchObject([{ change: {
@@ -134,7 +135,7 @@ it("shows a healthy certificate renewal in history without opening an issue", as
 
 it("records an attempted check without treating unknown readings as fine", async () => {
   checker.mockRejectedValue(new Error("Fixture checker unavailable"));
-  expect(await runWatching()).toBe(6);
+  expect(await runWatching()).toBe(8);
   expect((await watchOverview(space.id)).sites).toMatchObject([
     { domain, lastChecked: now(), state: "unknown" }, { domain: other, lastChecked: now(), state: "unknown" },
   ]);

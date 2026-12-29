@@ -4,7 +4,7 @@ import { messages } from "../outbox/schema";
 import { db } from "../providers";
 import { sites } from "../sites/schema";
 import { changes, issues, monitors, watchRuns } from "../watching/schema";
-import { alertDeliveries, alertRecipients } from "./schema";
+import { alertDeliveries, alertRecipients, alertSettings } from "./schema";
 
 const alertKinds = inArray(changes.kind, ["opened", "reminder", "fixed"]);
 const monitorJoin = and(eq(monitors.id, changes.monitorId), eq(monitors.workspaceId, changes.workspaceId));
@@ -17,12 +17,20 @@ const verifiedRun = (at: Date) => or(
     or(ne(issues.signal, "availability"), gt(monitors.availabilityVerifiedAt, watchRuns.finishedAt))),
 );
 
+// A still-open security issue stays eligible for the day its owner enables the channel.
+const canProcessSecurity = or(
+  ne(issues.signal, "security"),
+  isNotNull(issues.closedAt),
+  sql`not coalesce(${alertSettings.disabled} @> '["security"]'::jsonb, true)`,
+);
+
 export async function workspacesWithAlertWork(at: Date) {
   const newEvents = await db().selectDistinct({ workspaceId: changes.workspaceId })
     .from(changes).innerJoin(issues, issueJoin).innerJoin(monitors, monitorJoin)
     .leftJoin(watchRuns, eq(changes.runId, watchRuns.id))
+    .leftJoin(alertSettings, eq(alertSettings.workspaceId, changes.workspaceId))
     .innerJoin(subscriptions, eq(subscriptions.workspaceId, changes.workspaceId))
-    .where(and(isNull(changes.alertsProcessedAt), alertKinds, verifiedRun(at), workingThrough(at)));
+    .where(and(isNull(changes.alertsProcessedAt), alertKinds, canProcessSecurity, verifiedRun(at), workingThrough(at)));
   const pending = await db().selectDistinct({ workspaceId: alertDeliveries.workspaceId }).from(alertDeliveries)
     .innerJoin(subscriptions, eq(subscriptions.workspaceId, alertDeliveries.workspaceId))
     .where(and(isNull(alertDeliveries.messageKey), isNull(alertDeliveries.dismissedAt), workingThrough(at)));
@@ -33,7 +41,8 @@ export function newAlertEvents(workspaceId: string, at: Date) {
   return db().select({ change: changes, issue: issues, domain: sites.domain, pausedAt: sites.pausedAt, siteId: sites.id })
     .from(changes).innerJoin(issues, issueJoin).innerJoin(monitors, monitorJoin).innerJoin(sites, siteJoin)
     .leftJoin(watchRuns, eq(changes.runId, watchRuns.id))
-    .where(and(eq(changes.workspaceId, workspaceId), isNull(changes.alertsProcessedAt), alertKinds, verifiedRun(at)))
+    .leftJoin(alertSettings, eq(alertSettings.workspaceId, changes.workspaceId))
+    .where(and(eq(changes.workspaceId, workspaceId), isNull(changes.alertsProcessedAt), alertKinds, canProcessSecurity, verifiedRun(at)))
     .orderBy(asc(changes.occurredAt), asc(changes.id));
 }
 

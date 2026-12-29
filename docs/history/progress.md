@@ -80,3 +80,10 @@
 - The local worker reached the fixture checker through the authenticated tick. Removing SKIP LOCKED made the lock regression fail, and the clause was restored.
 - Reviewed 12/12. See [F12 evidence](docs/evidence/F12/README.md) for the fixture cases and lease checks.
 - Next: F13 To fix and site pages.
+
+### 2026-12-28: F13 To fix and site pages
+- To fix groups confirmed issues by urgency, and site pages show repairs, history, and monitoring settings.
+- `pnpm verify` passed 347 tests, builds and startup checks. `pnpm e2e` passed 76 browser tests.
+- The browser changed and restored an MX record through the local checker and worker, followed the issue from To fix, and saw its recovery. Removing the one-minute limit made the concurrent recheck test fail. The limit was restored.
+- Reviewed 12/12. Verification and twelve screen captures are in [F13 evidence](docs/evidence/F13/README.md).
+- Next: F14 Email alerts.

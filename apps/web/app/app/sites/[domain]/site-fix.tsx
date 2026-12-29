@@ -1,4 +1,4 @@
-import type { SiteIssue } from "@mettles/core/watching";
+import { securityLosses, type SiteIssue } from "@mettles/core/watching";
 import { ShareSteps, Steps, Values } from "../../../r/[key]/fix-components";
 import { CopyText } from "../../../r/[key]/result-actions";
 import { fixCopy, foundWhen, issueTitle, showReading } from "../watch-copy";
@@ -10,8 +10,9 @@ export function SiteFix({ issue, domain, provider, timeZone, at }: {
 }) {
   const title = issueTitle(issue, at);
   const { why, steps } = fixCopy(issue, domain, provider, timeZone);
-  const before = showReading(issue.before, timeZone);
-  const after = showReading(issue.after, timeZone);
+  const losses = securityLosses(issue.before, issue.after);
+  const before = losses.length ? losses.map(pair => `${pair.before.name}: ${pair.before.value}`).join("\n") : showReading(issue.before, timeZone);
+  const after = losses.length ? losses.map(pair => `${pair.after.name}: ${pair.after.value ?? "Not set"}`).join("\n") : showReading(issue.after, timeZone);
   const oldRecord = issue.before?.type === "records" ? issue.before.values.join("\n") : "";
   const formerHost = issue.before?.type === "records" ? issue.before.values[0]?.split(" ")[1] : undefined;
   const current = issue.signal === "mx" && issue.after.type === "records" && issue.after.values.length === 1

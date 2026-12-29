@@ -66,11 +66,11 @@ it("claims a monitor once across two workers, resumes expired leases and fences 
     expect(await runWatching()).toBe(0);
   } finally {
     release();
-    expect(await first).toBe(3);
+    expect(await first).toBe(4);
   }
-  expect(checker.mock.calls.map(([tool]) => tool).sort()).toEqual(["mail", "watch-certificate", "watch-records", "watch-web"]);
+  expect(checker.mock.calls.map(([tool]) => tool).sort()).toEqual(["mail", "security", "watch-certificate", "watch-records", "watch-web"]);
   const rows = await due(workspaceId);
-  expect(rows.map(row => row.revision)).toEqual([1, 1, 1]);
+  expect(rows.map(row => row.revision)).toEqual([1, 1, 1, 1]);
   const monitorId = rows.find(row => row.kind === "web")!.id;
   await db().update(monitors).set({ nextAt: new Date(time + day) }).where(and(eq(monitors.workspaceId, workspaceId), ne(monitors.id, monitorId)));
   await db().update(monitors).set({ nextAt: now() }).where(eq(monitors.id, monitorId));
@@ -140,15 +140,15 @@ it("spreads 50 simultaneous sites into separate slots and stops taking work at f
     return checked(tool);
   });
   expect(await runWatching()).toBe(8);
-  expect((await due(workspaceId)).filter(row => row.revision === 0)).toHaveLength(142);
+  expect((await due(workspaceId)).filter(row => row.revision === 0)).toHaveLength(192);
   checker.mockImplementation(checked);
-  expect(await runWatching()).toBe(142);
+  expect(await runWatching()).toBe(192);
 
   const web = () => due(workspaceId).then(rows => rows.filter(row => row.kind === "web"));
   const catchUp = await web();
   expect(catchUp).toHaveLength(50);
   time += day;
-  expect(await runWatching()).toBe(150);
+  expect(await runWatching()).toBe(200);
   const next = await web();
   const tickSlots = next.map(row => Math.ceil(row.nextAt.getTime() / (5 * minute)));
   expect(new Set(tickSlots).size).toBeGreaterThan(1);
@@ -173,7 +173,7 @@ it("skips paused sites and unpaid plans while keeping paid cancellation and grac
   await db().update(subscriptions).set({ status: "past_due", graceUntil: now() }).where(eq(subscriptions.workspaceId, finishedGrace));
   await db().update(subscriptions).set({ status: "canceled" }).where(eq(subscriptions.workspaceId, canceled));
   await db().delete(subscriptions).where(eq(subscriptions.workspaceId, unpaid));
-  expect(await runWatching()).toBe(9);
+  expect(await runWatching()).toBe(12);
   for (const workspaceId of [active, pastDue, canceled]) expect((await due(workspaceId)).every(row => row.revision === 1)).toBe(true);
   for (const workspaceId of [paused, finishedGrace, unpaid]) expect((await due(workspaceId)).every(row => row.revision === 0)).toBe(true);
 });
@@ -222,10 +222,10 @@ it("starts a 100-day certificate's reminders at 14 days, without waiting for con
   checker.mockImplementation((tool: string) => tool === "watch-certificate"
     ? { certificate: { validFrom: new Date(expiration - 100 * day).toISOString(), validTo: new Date(expiration).toISOString() }, finding: { code: "cert_valid" } }
     : checked(tool));
-  expect(await runWatching()).toBe(3);
+  expect(await runWatching()).toBe(4);
   expect(await db().select().from(issues).where(eq(issues.workspaceId, workspaceId))).toEqual([]);
   time += 16 * day;
-  expect(await runWatching()).toBe(3);
+  expect(await runWatching()).toBe(4);
   const open = await db().select().from(issues).where(and(eq(issues.workspaceId, workspaceId), isNull(issues.closedAt)));
   expect(open).toMatchObject([{ signal: "certificate", urgency: "this_week", reminders: [14] }]);
   time += confirmationDelay;

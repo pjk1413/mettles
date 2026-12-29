@@ -4,7 +4,7 @@ import { WatchButton } from "./watch-button";
 import { Button } from "@mettles/ui";
 
 const choices: ReadonlyArray<[MonitorKind, string]> = [
-  ["records", "Mail and DNS"], ["certificate", "Certificate"], ["web", "Redirects and availability"], ["links", "Links"],
+  ["records", "Mail and DNS"], ["certificate", "Certificate"], ["web", "Redirects and availability"], ["links", "Links"], ["security", "Security headers"],
 ];
 
 export function SiteSettings({ detail, expanded }: { detail: SiteDetail; expanded: boolean }) {

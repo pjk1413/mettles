@@ -761,7 +761,7 @@
    "area": "ops",
    "title": "Ready to deploy",
    "user_visible_behavior": "Patrick can put Mettles online by following one page, and undo it.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F23"
    ],

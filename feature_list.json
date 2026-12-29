@@ -788,7 +788,7 @@
    "area": "quality",
    "title": "Final acceptance",
    "user_visible_behavior": "The whole product is checked against its promises by a fresh pair of eyes.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F24"
    ],

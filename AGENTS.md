@@ -64,4 +64,4 @@ Settings live in `.env.local` (copied from `.env.example`). Read them in code on
 ## Current work
 Six lines at most: what is done, what is next, what is blocked.
 
-23 of 25 features are passing. Audited all implemented pages at three widths and verified the main keyboard journeys and approved states. Next: **F24 Ready to deploy**.
+24 of 25 features are passing. Deployment images, production startup guards and local recovery rehearsals are verified. Next: **F25 Final acceptance**.

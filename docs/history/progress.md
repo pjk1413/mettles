@@ -137,3 +137,10 @@
 - 424 verification tests and 90 browser tests passed. Compared 14 captures with the approved designs.
 - Mutation verified the arrival deadline. Fresh review scored 12/12. [Evidence](../../evidence/F20/README.md).
 - Next: F21 Client reports.
+
+### 2026-12-29: F21 Client reports
+- Agency workspaces can share and revoke a private-by-link client report for one site.
+- Created, copied, opened, cancelled revocation and revoked from the Reports page. Verified same public 404 for revocation, a wrong key, site removal and downgrade.
+- 428 verification tests and 92 browser tests passed. Compared six screen captures and inspected the 24 printed table rows on both paper sizes.
+- Mutation verified the public Agency gate. Fresh review scored 12/12. [Evidence](../../evidence/F21/README.md).
+- Next: F22 Account settings and leaving.

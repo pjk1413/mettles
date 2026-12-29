@@ -761,7 +761,7 @@
    "area": "ops",
    "title": "Ready to deploy",
    "user_visible_behavior": "Patrick can put Mettles online by following one page, and undo it.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F23"
    ],
@@ -774,8 +774,12 @@
     "Production start is refused for each missing or development setting, with a message naming it. With PAID_SIGNUP=1 it is also refused while pending-text.json has any bracketed text.",
     "A secret scan of the repo and its history is clean. `pnpm audit --prod` has no high or critical finding, or each is explained."
    ],
-   "evidence": [],
-   "notes": "Agents do not deploy, sign in to any cloud account or create real keys. If Docker isn't available, rely on CI's image build and say so."
+   "evidence": [
+    "docs/evidence/F24/README.md",
+    "docs/DEPLOY.md",
+    "docs/OPERATIONS.md"
+   ],
+   "notes": "Agents do not deploy, sign in to any cloud account or create real keys. If Docker isn't available, rely on CI's image build and say so. The Mac had no running Docker engine. The containers job on main exercised the three production images with a local test database and stub identity. Review: 12/12."
   },
   {
    "id": "F25",

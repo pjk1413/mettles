@@ -1,15 +1,24 @@
+import { mkdirSync, mkdtempSync } from "node:fs";
+import { resolve } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 import { loadEnv } from "./tools/env.mjs";
 
 // Browser tests against production builds with fake services. Run `pnpm build` first (pnpm verify does).
 loadEnv();
+mkdirSync(".cache", { recursive: true });
+const mailDirectory = process.env.METTLES_E2E_MAIL ?? mkdtempSync(resolve(".cache/e2e-fake-mail-"));
+process.env.METTLES_E2E_MAIL = mailDirectory;
 const env = {
   DATABASE_URL: process.env.TEST_DATABASE_URL ?? "", FAKE_SERVICES: "1", NODE_ENV: "test",
   WEB_URL: "http://localhost:4410", CHECKER_URL: "http://localhost:4412",
+  PAID_SIGNUP: "0", SUPPORT_EMAIL: "support-fixture@example.test", FAKE_MAIL_DIR: mailDirectory,
   CHECKER_TOKEN: "test-checker-token-at-least-32-characters", TASKS_TOKEN: "test-tasks-token-at-least-32-characters-ok",
 };
 const launchOptions = { executablePath: process.env.PW_CHROMIUM_PATH || undefined };
-const server = (command: string, port: number, path: string) => ({ command, env: { ...env, PORT: String(port) }, url: `http://localhost:${port}${path}`, timeout: 60_000, reuseExistingServer: false });
+const server = (command: string, port: number, path: string, overrides?: Record<string, string>) => ({
+  command, env: { ...env, PORT: String(port), ...overrides }, url: `http://localhost:${port}${path}`,
+  timeout: 60_000, reuseExistingServer: false,
+});
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -28,5 +37,8 @@ export default defineConfig({
     server("node apps/worker/dist/main.js", 4411, "/health"),
     // next start keeps NODE_ENV=test, so the fakes are allowed. verify-startup covers the standalone build.
     server("pnpm --filter @mettles/web start", 4410, "/api/health"),
+    server("pnpm --filter @mettles/web start", 4418, "/api/health", {
+      PAID_SIGNUP: "1", WEB_URL: "http://localhost:4418",
+    }),
   ],
 });

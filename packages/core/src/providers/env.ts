@@ -12,6 +12,14 @@ const schema = z.object({
   TASKS_TOKEN: z.string().min(32),
   FAKE_SERVICES: z.enum(["0", "1"]).default("0"),
   PAID_SIGNUP: z.enum(["0", "1"]).default("0"),
+  REVIEWED_BY: z.string().trim().min(1).optional(),
+  SECRETS_KEY: z.string().regex(/^[0-9a-fA-F]{64}$/u).optional(),
+  SUPABASE_URL: z.url().optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
+  RESEND_API_KEY: z.string().min(1).optional(),
+  MAIL_FROM: z.string().min(1).optional(),
+  SUPPORT_EMAIL: z.email().optional(),
+  FAKE_MAIL_DIR: z.string().min(1).default(".cache/mettles-mail"),
   TEST_NOW: z.iso.datetime().optional(),
 });
 
@@ -28,6 +36,7 @@ export function env(): Env {
   }
   if (parsed.data.NODE_ENV === "production") {
     if (parsed.data.FAKE_SERVICES === "1") throw new Error("FAKE_SERVICES=1 is not allowed in production.");
+    if (parsed.data.PAID_SIGNUP === "1" && !parsed.data.REVIEWED_BY) throw new Error("REVIEWED_BY is required to open paid signup.");
     if (parsed.data.TEST_NOW) throw new Error("TEST_NOW is not allowed in production.");
     if (parsed.data.CHECK_STATE_KEY.startsWith("local-")) throw new Error("CHECK_STATE_KEY still has its local value.");
     if ([parsed.data.CHECKER_TOKEN, parsed.data.TASKS_TOKEN].some((token) => token.startsWith("local-"))) throw new Error("CHECKER_TOKEN and TASKS_TOKEN still have their local values.");

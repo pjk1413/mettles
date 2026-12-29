@@ -24,12 +24,25 @@ export function visitorAddress(forwarded: string | null): string {
   return isIP(candidate) ? candidate : "local";
 }
 
+type Bucket = { name: string; target: string; duration: number; cap: number };
+
 export function reserveCheck(domain: string, visitor: string, at: Date): Promise<void> {
-  const buckets = [
+  return reserve([
     { name: "visitor-quarter", target: visitor, duration: 15 * minute, cap: 10 },
     { name: "visitor-day", target: visitor, duration: 1440 * minute, cap: 60 },
     { name: "domain-hour", target: domain, duration: 60 * minute, cap: 30 },
-  ].map(bucket => {
+  ], at);
+}
+
+export function reserveAccountAttempt(kind: "signup" | "signin" | "reset" | "verify", visitor: string, email?: string): Promise<void> {
+  const duration = 15 * minute;
+  const buckets: Bucket[] = [{ name: `account-${kind}-visitor`, target: visitor, duration, cap: 12 }];
+  if (email) buckets.push({ name: `account-${kind}-email`, target: email, duration, cap: 5 });
+  return reserve(buckets, now());
+}
+
+function reserve(rules: Bucket[], at: Date): Promise<void> {
+  const buckets = rules.map(bucket => {
     const start = Math.floor(at.getTime() / bucket.duration) * bucket.duration;
     return {
       key: checkDigest("limit", `${bucket.name}\0${start}\0${bucket.target}`),

@@ -7,9 +7,11 @@ A guide, not a contract: names may change as features land. Update this file in 
 | launch-list | launch_list | Exists | init |
 | results | results, result_parts | Free checks. Key stored hashed. Signed issue time gives 410 after cleanup. One leased part per tool, with a revision that fences rechecks and a saved DKIM selector for Mail. Deleted after 30 days | F06 |
 | limits | rate_limits, switches | Fixed windows by keyed hash, with expired counters purged by the worker. `free_checks` is the stop switch | F06 |
-| accounts | users, sessions, email_links | `users.auth_id` is the Supabase user | F09 |
-| outbox | messages | Every email, Slack and webhook message: kind, destination, payload, tries, next try, sent. A unique key stops duplicates | F09 |
-| workspaces | workspaces | Name, time zone, owner. One per user | F10 |
+| accounts | users, sessions, email_links | `users.auth_id` is the Supabase user. Sessions and email links have hashed keys. The provider token is encrypted until the link is used or expires | F09 |
+| outbox | messages | Every email, Slack and webhook message: kind, destination, encrypted payload, tries, next try, sent. A unique key and a lease stop duplicates. Payloads are cleared after sending or the retry window | F09 |
+| fake Auth | fake_auth_users | Local Auth stand-in. Only the fake provider writes salted password digests and hashed one-use token keys here | F09 |
+| workspaces | fake Auth | fake_auth_users | Local Auth stand-in. Only the fake provider writes salted password digests and hashed one-use token keys here | F09 |
+| workspaces | Name, time zone, owner. One per user | F10 |
 | billing | subscriptions, billing_events | | F10 |
 | sites | sites | Unique (workspace, domain). Paused, chosen checks, DKIM selector, DNS provider | F11 |
 | watching | monitors, observations, baselines, issues, changes | A monitor is one thing checked on one site, with `next_at` and a lease. One open issue per monitor and kind | F12 |

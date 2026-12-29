@@ -1,1 +1,1 @@
-export { FreeCheckLimit, freeChecksEnabled, purgeCheckLimits, reserveCheck, setFreeChecksEnabled, visitorAddress } from "./service";
+export { FreeCheckLimit, freeChecksEnabled, purgeCheckLimits, reserveAccountAttempt, reserveCheck, setFreeChecksEnabled, visitorAddress } from "./service";

@@ -33,3 +33,9 @@
 - `pnpm verify` passed (271 tests, builds and startup checks). `pnpm e2e` passed (14 tests).
 - The shared redirect fixture detected a third concurrent request when the limit was raised. See [F05 evidence](docs/evidence/F05/README.md).
 - Next: F06 Run a free check.
+
+### 2026-12-28: F06 Run a free check
+- Visitors can run and share the four free checks, and the worker finishes abandoned results.
+- `pnpm verify` passed (283 tests, builds and startup checks). `pnpm e2e` passed (28 tests).
+- The stale-lease test detected a missing attempt fence. See [F06 evidence](docs/evidence/F06/README.md) for both viewport sizes and browser journeys.
+- Next: F07 Results and fixes.

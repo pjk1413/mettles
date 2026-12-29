@@ -1,0 +1,41 @@
+import { randomBytes } from "node:crypto";
+import { reserveAccountAttempt } from "../limits";
+import { authProvider, checkDigest, now, transaction } from "../providers";
+import { addSession, confirmUser, createUser, lockAccount, removeSession, userByEmail, userBySession } from "./repo";
+import { privateKey, type signInInput } from "./types";
+import { privateResponse } from "./service-timing";
+import type { z } from "zod";
+
+export const sessionSeconds = 30 * 86_400;
+
+export async function newSession(userId: string): Promise<string> {
+  const token = randomBytes(32).toString("base64url");
+  await addSession(checkDigest("account-session", token), userId, new Date(now().getTime() + sessionSeconds * 1000));
+  return token;
+}
+
+export function sessionUser(raw: unknown) {
+  const token = privateKey.safeParse(raw);
+  return token.success ? userBySession(checkDigest("account-session", token.data), now()) : Promise.resolve(undefined);
+}
+
+export async function endSession(raw: unknown): Promise<void> {
+  const token = privateKey.safeParse(raw);
+  if (token.success) await removeSession(checkDigest("account-session", token.data));
+}
+
+export function signIn(input: z.infer<typeof signInInput>, visitor: string): Promise<string | null> {
+  return privateResponse(async () => {
+    await reserveAccountAttempt("signin", visitor, input.email);
+    return transaction(async () => {
+      await lockAccount(input.email);
+      const signed = await authProvider().signIn(input.email, input.password);
+      if (!signed || signed.email !== input.email) return null;
+      const stored = await userByEmail(input.email);
+      if (stored && stored.authId !== signed.id) return null;
+      const user = stored ?? await createUser(signed.id, signed.email, now());
+      if (!user.confirmedAt) await confirmUser(user.id, now());
+      return newSession(user.id);
+    });
+  });
+}

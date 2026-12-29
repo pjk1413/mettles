@@ -264,7 +264,7 @@
    "area": "accounts",
    "title": "Accounts",
    "user_visible_behavior": "Someone can create an account, confirm their email, sign in, reset a password and sign out.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F01"
    ],
@@ -288,8 +288,13 @@
     "Signup, sign-in and reset give the same answer and similar timing whether or not the email has an account, and are rate limited.",
     "Support messages from F01 are now also emailed to the support address when one is set."
    ],
-   "evidence": [],
-   "notes": "Passwords: at least 12 characters, no other composition rules."
+   "evidence": [
+    "pnpm verify: pass (299 tests, builds, startup checks)",
+    "pnpm e2e: 58 passed; account journeys in both signup modes, session revocation, Origin enforcement, enumeration timing and support email",
+    "HTTP adapter stubs, one-hour link expiry, one-use claims and durable outbox retry; fake services only",
+    "Nine approved-screen comparisons at 390 and 1280 px and the session-revocation mutation: docs/evidence/F09/README.md"
+   ],
+   "notes": "Passwords: at least 12 characters, no other composition rules. Supabase Auth and Resend were verified against loopback stubs. Both local signup modes share the same fake Auth store. Review: 12/12."
   },
   {
    "id": "F10",

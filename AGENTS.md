@@ -64,4 +64,4 @@ Settings live in `.env.local` (copied from `.env.example`). Read them in code on
 ## Current work
 Six lines at most: what is done, what is next, what is blocked.
 
-24 of 25 features are passing. Deployment images, production startup guards and local recovery rehearsals are verified. Next: **F25 Final acceptance**.
+25 of 25 features are passing. Final acceptance covers all 21 product promises and the complete customer journey. Patrick’s deployment and paid-launch steps are in progress.md.

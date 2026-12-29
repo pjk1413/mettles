@@ -693,7 +693,7 @@
    "area": "accounts",
    "title": "Account settings and leaving",
    "user_visible_behavior": "A customer can change their details, download their data and delete everything.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F17",
     "F18",

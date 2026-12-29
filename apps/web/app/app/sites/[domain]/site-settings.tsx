@@ -4,7 +4,7 @@ import { WatchButton } from "./watch-button";
 import { Button } from "@mettles/ui";
 
 const choices: ReadonlyArray<[MonitorKind, string]> = [
-  ["records", "Mail and DNS"], ["certificate", "Certificate"], ["web", "Redirects and availability"],
+  ["records", "Mail and DNS"], ["certificate", "Certificate"], ["web", "Redirects and availability"], ["links", "Links"],
 ];
 
 export function SiteSettings({ detail, expanded }: { detail: SiteDetail; expanded: boolean }) {
@@ -17,7 +17,7 @@ export function SiteSettings({ detail, expanded }: { detail: SiteDetail; expande
         <form action={saveSettings.bind(null, domain)}>
           <fieldset>
             <legend>What we check</legend>
-            {choices.map(([kind, label]) => <label className="watch-option" key={kind}>
+            {choices.filter(([kind]) => kind !== "links" || settings.some(row => row.kind === kind)).map(([kind, label]) => <label className="watch-option" key={kind}>
               <input type="checkbox" name="monitor" value={kind} defaultChecked={settings.some(row => row.kind === kind && row.enabled)} />
               {label}
             </label>)}

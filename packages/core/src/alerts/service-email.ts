@@ -13,6 +13,7 @@ function readableDate(date: Date, zone: string) {
 
 function valueText(value: Reading | null, zone: string): string {
   switch (value?.type) {
+    case "links": return `${value.problems.length} of ${value.checked} links need fixing`;
     case "records": return value.values.length ? value.values.join("\n") : "No record";
     case "redirect": return `${value.protocol ? value.protocol + "//" : ""}${value.host}${value.path} · ${value.hops} redirects`;
     case "certificate": return `${value.problem ? "Certificate needs attention" : "Valid until"} ${readableDate(new Date(value.validTo), zone)}`;
@@ -27,6 +28,10 @@ function copy(item: AlertDelivery, zone: string, provider: string | null) {
   const when = readableDate(change.occurredAt, zone);
   const dns = provider ?? "your DNS provider";
   if (change.kind === "fixed") {
+    if (signal === "links") return {
+      title: "The checked links are working again",
+      intro: `The links recovered on ${readableDate(issue.closedAt ?? change.occurredAt, zone)}.`, why: "", steps: [],
+    };
     const mx = signal === "mx";
     return {
       title: mx ? "Mail is going to the right server again" : signal === "availability" ? "The site is responding again" : "The earlier result returned",
@@ -47,6 +52,15 @@ function copy(item: AlertDelivery, zone: string, provider: string | null) {
         "If renewal is automatic, ask the host why it hasn't happened yet.",
         "If you renew by hand, install the new certificate.",
       ],
+    };
+  }
+  if (signal === "links" && issue.after.type === "links") {
+    const { problems, checked } = issue.after;
+    return {
+      title: `${problems.length} ${problems.length === 1 ? "link needs" : "links need"} fixing`,
+      intro: `We checked ${checked} ${checked === 1 ? "link" : "links"}.`,
+      why: "",
+      steps: ["Update links whose destinations have changed. If nobody planned the change, take the link down for now."],
     };
   }
   if (signal === "mx") {
@@ -94,12 +108,35 @@ function valueStrip(value: string, tint: string) {
   return `<pre style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px;padding:12px 14px;background:${tint};border-radius:6px;font:15px/1.5 monospace">${escape(value)}</pre>`;
 }
 
+function linkLabel(value: string) {
+  const url = new URL(value);
+  return url.hostname + (url.pathname === "/" ? "" : url.pathname) + url.search;
+}
+
+function linkEntries(item: AlertDelivery) {
+  const value = item.issue.after;
+  if (item.change.kind === "fixed" || value.type !== "links") return [];
+  return value.problems.map(link => {
+    const name = link.text || linkLabel(link.url);
+    if (link.kind === "new_destination") return {
+      title: `“${name}” goes somewhere new`,
+      values: [`Before: ${link.before ? linkLabel(link.before) : "Unknown"}`, `Now: ${link.after ? linkLabel(link.after) : "Unknown"}`],
+    };
+    return {
+      title: `“${name}” leads to a missing ${link.kind === "link_missing_file" ? "file" : "page"}`,
+      values: [`${new URL(link.url).pathname}: ${link.statusCode ? `HTTP ${link.statusCode}` : "not found"}`],
+    };
+  });
+}
+
 export function alertEmail(rows: AlertDelivery[], to: string, timeZone: string, stop: string, expected: Map<string, string>, providers: Map<string, string | null>): Email {
   const onlyFixed = rows.every(row => row.change.kind === "fixed");
   const urgent = !onlyFixed && rows.some(row => row.change.kind !== "fixed" && row.change.urgency === "now");
   const prefix = onlyFixed ? "Fixed" : urgent ? "Urgent" : "Fix this week";
   const sites = [...new Set(rows.map(row => row.domain))];
   const subject = `${prefix}: ${sites[0]}${sites.length > 1 ? ` and ${sites.length - 1} more` : ""}`;
+  const linksOnly = !onlyFixed && rows.every(item => item.issue.signal === "links");
+  const displaySubject = linksOnly ? subject.replace(/^Fix this week:/u, "Links:") : subject;
   const text: string[] = ["Mettles", subject];
   const body: string[] = [];
   const summary = rows.length > 1;
@@ -110,16 +147,21 @@ export function alertEmail(rows: AlertDelivery[], to: string, timeZone: string, 
   }
   for (const item of rows) {
     const fixed = item.change.kind === "fixed";
-    const action = fixed ? "See what happened" : item.issue.signal === "certificate" ? "See the fix" : "Open in Mettles";
-    const open = new URL(`/app/sites/${encodeURIComponent(item.domain)}${fixed ? "" : `#issue-${item.issue.id}`}`, env().WEB_URL).href;
+    const links = item.issue.signal === "links";
+    const action = links ? "See all links" : fixed ? "See what happened" : item.issue.signal === "certificate" ? "See the fix" : "Open in Mettles";
+    const open = new URL(`/app/sites/${encodeURIComponent(item.domain)}${links ? "/links" : fixed ? "" : `#issue-${item.issue.id}`}`, env().WEB_URL).href;
     const expectedHref = fixed ? undefined : expected.get(item.issue.id);
     const words = copy(item, timeZone, providers.get(item.domain) ?? null);
     const title = summary ? `${item.domain} · ${words.title}` : words.title;
-    const values = [...(fixed ? [] : [`Before: ${valueText(item.change.before, timeZone)}`]), `Now: ${valueText(item.change.after, timeZone)}`];
+    const values = links ? [] : [...(fixed ? [] : [`Before: ${valueText(item.change.before, timeZone)}`]), `Now: ${valueText(item.change.after, timeZone)}`];
     text.push(title, words.intro, ...values);
     const tag = summary ? "h2" : "h1";
     body.push(`<${tag} style="margin:0 0 10px;font-size:${summary ? "25px" : "29px"};line-height:1.15">${escape(title)}</${tag}>`, paragraph(words.intro),
       ...values.map((value, index) => valueStrip(value, fixed ? "#e9edfb" : index === 0 ? "#f2f3f6" : "#ffe1d9")));
+    for (const entry of linkEntries(item)) {
+      text.push(entry.title, ...entry.values);
+      body.push(heading(entry.title), ...entry.values.map((value, index) => valueStrip(value, index === 0 ? "#f2f3f6" : "#ffe1d9")));
+    }
     if (words.why) {
       if (!fixed) { body.push(heading("Does it matter?")); text.push("Does it matter?"); }
       body.push(paragraph(words.why));
@@ -135,6 +177,7 @@ export function alertEmail(rows: AlertDelivery[], to: string, timeZone: string, 
       body.push(button("This was expected", expectedHref, "outline"));
       text.push(`This was expected: ${expectedHref}`);
     }
+    if (links && !fixed) { const note = "We send broken links together, once a day."; text.push(note); body.push(paragraph(note)); }
     if (item.change.milestone && item.change.milestone > 1) {
       const next = item.change.milestone === 30 ? 14 : item.change.milestone === 14 ? 7 : 1;
       const note = `We’ll remind you again ${next} ${next === 1 ? "day" : "days"} before it expires.`;
@@ -151,7 +194,7 @@ export function alertEmail(rows: AlertDelivery[], to: string, timeZone: string, 
 <body style="margin:0;background:#e9edfb;color:#16181d;padding:18px 12px;font:17px/1.5 'Schibsted Grotesk',Arial,sans-serif">
 <div style="max-width:680px;margin:auto;background:#fff;border-radius:12px;overflow:hidden">
 <div style="background:#2347c5;color:#fff;padding:18px 26px;font-size:22px;font-weight:800">mettles</div>
-<div style="padding:26px;overflow-wrap:anywhere"><p style="margin:0 0 10px;color:${onlyFixed ? "#1d5c8a" : urgent ? "#a8270c" : "#2347c5"};font-size:16px;font-weight:bold">${escape(subject)}</p>
+<div style="padding:26px;overflow-wrap:anywhere"><p style="margin:0 0 10px;color:${onlyFixed ? "#1d5c8a" : urgent ? "#a8270c" : "#2347c5"};font-size:16px;font-weight:bold">${escape(displaySubject)}</p>
 ${body.join("")}
 <p style="margin:20px 0 0;font-size:15px"><a style="color:#2347c5" href="${escape(settings)}">Change alert settings</a>
  · <a style="color:#2347c5" href="${escape(stop)}">Stop these alerts</a></p>

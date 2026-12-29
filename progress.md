@@ -3,7 +3,7 @@
 ## Current verified state
 - Start: `./init.sh`, then `pnpm dev` (site), `pnpm dev:worker`, `pnpm dev:checker`.
 - Verify: `pnpm verify && pnpm e2e`.
-- 14 of 25 features are passing. Next: F15 Links watching.
+- 15 of 25 features are passing. Next: F16 Security header watching.
 - Blocked: nothing.
 
 ## Waiting for Patrick
@@ -11,6 +11,13 @@ Nothing blocks the build. Before paid launch: the bracketed text, and a person t
 
 ## Session log
 Newest first. Keep the last three here; move older ones to `docs/history/progress.md`.
+
+### 2026-12-28: F15 Links watching
+- Customers can choose pages and receive one daily digest for a site’s confirmed broken links and new destinations.
+- `pnpm verify` passed 366 tests, builds and startup checks. `pnpm e2e` passed 80 browser tests.
+- The local checker found a broken file and changed destination. The worker grouped them into one digest and kept the previous results after the source page failed.
+- Removing the ten-minute delay made the boundary test fail. The delay was restored. Reviewed 12/12. See [F15 evidence](docs/evidence/F15/README.md) for the ten screen captures.
+- Next: F16 Security header watching.
 
 ### 2026-12-28: F14 Email alerts
 - Confirmed recipients get grouped alerts and recoveries. Quiet hours, email actions, retries, and outage safeguards are in place.
@@ -25,10 +32,3 @@ Newest first. Keep the last three here; move older ones to `docs/history/progres
 - The browser changed and restored an MX record through the local checker and worker, followed the issue from To fix, and saw its recovery. Removing the one-minute limit made the concurrent recheck test fail. The limit was restored.
 - Reviewed 12/12. Verification and twelve screen captures are in [F13 evidence](docs/evidence/F13/README.md).
 - Next: F14 Email alerts.
-
-### 2026-12-28: F12 Watching
-- Scheduled checks confirm changes, track recovery and certificate reminders, and retain history to the plan’s limit.
-- `pnpm verify` passed 338 tests, builds and startup checks. `pnpm e2e` passed 72 browser tests.
-- The local worker reached the fixture checker through the authenticated tick. Removing SKIP LOCKED made the lock regression fail, and the clause was restored.
-- Reviewed 12/12. See [F12 evidence](docs/evidence/F12/README.md) for the fixture cases and lease checks.
-- Next: F13 To fix and site pages.

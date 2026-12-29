@@ -6,3 +6,4 @@ Things noticed but deliberately not built. One line each. Patrick decides what b
 |---|---|---|
 | 2026-12-28 | F06 | Verify the trusted client-address header on Patrick’s production ingress before opening the public endpoint. |
 | 2026-12-28 | F09 | Confirm deployment access logs omit the query string on emailed account-link routes. |
+| 2026-12-28 | F15 | Revisit a dismissed recovery email when the same link issue reopens and recovers again that day. |

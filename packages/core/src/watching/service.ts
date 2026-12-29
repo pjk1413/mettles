@@ -1,9 +1,11 @@
 import { plans } from "../billing";
+import { readLinks, saveLinks } from "../link-pages";
 import { log, now, transaction } from "../providers";
 import { day, intervals, leaseDuration, minute, signals, tickLimit } from "./config";
 import { claimMonitors, lockClaim, schedule, type ClaimedMonitor } from "./repo";
 import { historyDue, lockedHistoryPlan, trimHistory } from "./repo-history";
 import { beginWatchRun, finishWatchRun, recoverWatchRuns, type WebSample } from "./repo-runs";
+import { updateLinkSummary } from "./service-summary";
 import { readMonitor } from "./service-readings";
 import { recordReading } from "./service-state";
 import type { MonitorState, Readings } from "./types";
@@ -29,7 +31,23 @@ function monitorState(work: ClaimedMonitor, readings: Readings, confirmAt: Date 
   return "known";
 }
 
+async function runLinksMonitor(work: ClaimedMonitor & { runId?: string }) {
+  if (!work.linkPageId) return null;
+  const read = await readLinks(work.workspaceId, work.siteId, work.linkPageId, work.domain);
+  if (!read) return null;
+  return transaction(async () => {
+    const at = await lockClaim(work);
+    if (!at) return null;
+    const { retryAt, state } = await saveLinks(read, at);
+    await updateLinkSummary(work.workspaceId, work.siteId, at, { runId: work.runId });
+    await schedule(work.workspaceId, work.id, retryAt ?? nextRegularRun(work, at), at, state);
+    return { readings: {} as Readings, at };
+  });
+}
+
 export async function runMonitor(work: ClaimedMonitor & { runId?: string }) {
+  if (work.kind === "links") return runLinksMonitor(work);
+  if (work.kind === "link-summary") return null;
   let readings: Readings = {};
   try {
     readings = await readMonitor[work.kind](work.domain, work.dkimSelector ?? undefined);

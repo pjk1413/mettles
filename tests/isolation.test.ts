@@ -29,6 +29,8 @@ const cases: Record<string, RouteCase> = {
   "/api/launch-list": { method: "POST", data: { email: "invalid" }, statuses: [400] },
   "/api/stripe/webhook": { method: "POST", statuses: [400] },
   "/app/sites/[domain]": { statuses: [404] },
+  "/app/sites/[domain]/links": { statuses: [404] },
+  "/app/sites/[domain]/links/add": { statuses: [404] },
   "/plan/fake/[id]": { statuses: [404] },
   "/plan/fake/receipt/[id]": { statuses: [404] },
   "/alert/[key]": { statuses: [404] },
@@ -76,9 +78,12 @@ test("customer B cannot read or remove customer A's sites, checkout or receipt",
         method: expected.method ?? "GET", data: expected.data, maxRedirects: 0,
       });
       expect(expected.statuses, path).toContain(response.status());
-      if (route === "/app/sites/[domain]") {
+      if (route.startsWith("/app/sites/[domain]")) {
         // Next's 404 payload contains the URL supplied in the request, but no site data.
-        expect(await response.text(), path).not.toContain("Everything we check");
+        const body = await response.text();
+        expect(body, path).not.toContain("Everything we check");
+        expect(body, path).not.toContain("Links on the home page");
+        expect(body, path).not.toContain("Check the links on a page");
       } else if (path.startsWith("/app")) {
         expect(await response.text(), path).not.toContain(domain);
       }
@@ -114,6 +119,22 @@ test("customer B cannot read or remove customer A's sites, checkout or receipt",
     await expect(page.getByRole("table", { name: "Sites" }).getByText(domain, { exact: true })).toBeVisible();
     await visitor.goto(sitesOrigin + "/app/sites");
     await expect(visitor.getByText("No sites yet.")).toBeVisible();
+
+    const links = sitesOrigin + `/app/sites/${domain}/links`;
+    await page.goto(links + "/add");
+    await page.getByRole("button", { name: "Start checking" }).click();
+    await expect(page).toHaveURL(/\/links\/add\?page=[0-9a-f-]+$/u);
+    const foreignPage = new URL(page.url()).searchParams.get("page");
+    expect(foreignPage).toBeTruthy();
+    await visitor.goto(sitesOrigin + "/app/sites/add");
+    await reviewSites(visitor, domain);
+    await visitor.getByRole("button", { name: "Watch 1 site" }).click();
+    await expect(visitor).toHaveURL(sitesOrigin + "/app/sites");
+    const privatePage = await other.request.get(links + `?page=${foreignPage}`);
+    expect(privatePage.status()).toBe(404);
+    await privatePage.dispose();
+    await visitor.goto(links);
+    await expect(visitor.getByRole("heading", { name: "No pages yet" })).toBeVisible();
   } finally {
     await other.close();
   }

@@ -1,4 +1,4 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../providers";
 import { sites } from "../sites/schema";
 import { baselines, issues, monitors } from "./schema";
@@ -21,7 +21,7 @@ export async function setSitePause(workspaceId: string, siteId: string, paused: 
 
 export async function setSiteChecks(workspaceId: string, siteId: string, enabled: ReadonlySet<MonitorKind>, at: Date) {
   const rows = await db().select({ id: monitors.id, kind: monitors.kind, enabled: monitors.enabled })
-    .from(monitors).where(monitorsForSite(workspaceId, siteId));
+    .from(monitors).where(and(monitorsForSite(workspaceId, siteId), inArray(monitors.kind, ["records", "certificate", "web", "links"])));
   for (const row of rows) {
     const on = enabled.has(row.kind);
     if (row.enabled === on) continue;

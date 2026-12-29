@@ -14,7 +14,7 @@ import { quietNow } from "./service-time";
 import type { AlertKind } from "./types";
 
 function kindFor(signal: Signal): AlertKind {
-  if (signal === "certificate" || signal === "redirects" || signal === "availability") return signal;
+  if (signal === "certificate" || signal === "redirects" || signal === "availability" || signal === "links") return signal;
   return "mail_dns";
 }
 
@@ -46,6 +46,13 @@ async function readyDeliveries(workspaceId: string, disabled: AlertKind[], quiet
       continue;
     }
     if (change.kind === "fixed") {
+      if (issue.signal === "links") {
+        if (!issue.closedAt) continue;
+        if (issue.closedAs !== "fixed") {
+          dismissed.push(delivery.id);
+          continue;
+        }
+      }
       const prior = await priorDelivery(workspaceId, delivery.recipientId, issue.id);
       if (!prior.sent) {
         if (!prior.waiting) dismissed.push(delivery.id);
@@ -94,7 +101,7 @@ async function queueGroup(workspaceId: string, group: AlertDelivery[], timeZone:
   const stop = await makeAlertLink(workspaceId, recipientId, "stop");
   const expected = new Map<string, string>();
   for (const item of group) {
-    if (item.change.kind !== "fixed" && !expected.has(item.issue.id)) {
+    if (item.change.kind !== "fixed" && item.issue.signal !== "links" && !expected.has(item.issue.id)) {
       expected.set(item.issue.id, await makeAlertLink(workspaceId, recipientId, "expected", item.issue.id));
     }
   }

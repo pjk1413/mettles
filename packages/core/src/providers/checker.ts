@@ -18,17 +18,25 @@ async function checkerIdentity(audience: string): Promise<string> {
   return identity.text();
 }
 
-export async function callChecker<T extends keyof Payloads>(tool: T, domain: string, selector?: string): Promise<Payloads[T]> {
+async function sendCheck<T extends keyof Payloads>(tool: T, body: { domain: string; selector?: string } | { url: string; skip?: string[] }) {
   const settings = env();
   const headers = new Headers({ "content-type": "application/json", "x-checker-token": settings.CHECKER_TOKEN });
   if (settings.NODE_ENV === "production" && settings.CHECKER_AUDIENCE) {
     headers.set("authorization", `Bearer ${await checkerIdentity(settings.CHECKER_AUDIENCE)}`);
   }
-  const body = tool === "mail" ? { domain, selector } : (tool === "domain" || tool.startsWith("watch-")) ? { domain }
-    : { url: `${tool === "security" ? "https" : "http"}://${domain}/` };
   const response = await fetch(new URL(`/run/${tool}`, settings.CHECKER_URL), {
     method: "POST", cache: "no-store", headers, body: JSON.stringify(body), redirect: "error", signal: AbortSignal.timeout(65_000),
   });
   if (!response.ok) throw new Error("The checker did not finish.");
   return await response.json() as Payloads[T];
+}
+
+export function callChecker<T extends keyof Payloads>(tool: T, domain: string, selector?: string): Promise<Payloads[T]> {
+  const body = tool === "mail" ? { domain, selector } : (tool === "domain" || tool.startsWith("watch-")) ? { domain }
+    : { url: `${tool === "security" ? "https" : "http"}://${domain}/` };
+  return sendCheck(tool, body);
+}
+
+export function checkLinkPage(url: string, skip: string[]) {
+  return sendCheck("links", { url, skip });
 }

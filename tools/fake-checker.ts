@@ -52,13 +52,28 @@ fixture.web(hostile, "/", {
 });
 fixture.web(hostile, "/missing", { status: 404 });
 
-const controlPaths = ["/dmarc/present", "/dmarc/missing", "/mx/normal", "/mx/changed", "/mx/default"];
+const controlPaths = ["/dmarc/present", "/dmarc/missing", "/mx/normal", "/mx/changed", "/mx/default", "/links-watch/normal", "/links-watch/broken", "/links-watch/unavailable"];
 
 const control = enableControl ? createServer((request, response) => {
   const token = request.headers["x-checker-token"]?.toString();
   if (!sameSecret(token, process.env.CHECKER_TOKEN ?? "")) return void response.writeHead(401).end();
   if (request.method !== "POST" || !controlPaths.includes(request.url ?? "")) {
     return void response.writeHead(404).end();
+  }
+  if (request.url?.startsWith("/links-watch/")) {
+    const domain = "alpha.example";
+    const broken = request.url === "/links-watch/broken";
+    const unavailable = request.url === "/links-watch/unavailable";
+    fixture.web(domain, "/hub", unavailable ? { status: 503 } : {
+      headers: htmlHeaders,
+      body: '<title>Visitor links</title><a href="/files/menu-fall.pdf">Download the menu</a><a href="/watch-book">Book a table</a><a href="/about">Our story</a><a href="/private-guide">Private guide</a><a href="/skipped">Skipped</a><a href="/logout">Log out</a>',
+    });
+    if (!unavailable) {
+      fixture.web(domain, "/files/menu-fall.pdf", { status: broken ? 404 : 200 });
+      fixture.web(domain, "/watch-book", { status: 302, headers: { location: broken ? "http://gamma.example/parked" : "http://beta.example/tables" } });
+      fixture.web(domain, "/private-guide", { status: 403 });
+    }
+    return void response.writeHead(204).end();
   }
   if (request.url?.startsWith("/mx/")) {
     const name = "alpha.example";

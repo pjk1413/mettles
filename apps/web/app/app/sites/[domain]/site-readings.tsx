@@ -1,3 +1,4 @@
+import type { LinkSiteStats } from "@mettles/core/link-pages";
 import type { MonitorKind, Signal, SiteDetail } from "@mettles/core/watching";
 import { calendarDate, dateTime, issueTitle, recordName, showReading } from "../watch-copy";
 import { setExpected } from "./actions";
@@ -35,7 +36,16 @@ function readStatus(detail: SiteDetail, group: typeof groups[number], zone: stri
   return { text, mark: "good", icon: "✓" };
 }
 
-export function SiteReadings({ detail, timeZone, at }: { detail: SiteDetail; timeZone: string; at: Date }) {
+export function SiteReadings({ detail, timeZone, at, links }: {
+  detail: SiteDetail; timeZone: string; at: Date; links: LinkSiteStats;
+}) {
+  const path = `/app/sites/${encodeURIComponent(detail.site.domain)}/links`;
+  const active = detail.settings.some(check => check.kind === "links" && check.enabled);
+  const label = !links.pages ? "No pages yet" : !active ? "Checks are switched off" : links.problems
+    ? `${links.problems} of ${links.total} need fixing` : links.pending ? "Waiting for a second check"
+      : links.unknown ? `${links.working} working, ${links.unknown} couldn’t be checked`
+        : links.total ? `All ${links.working} links working` : "No links found yet";
+  const mark = !active ? "quiet" : links.problems ? "problem" : links.pending || links.unknown || !links.total ? "quiet" : "good";
   return <section>
     <h2>Everything we check</h2>
     <ul className="watch-reads">
@@ -44,6 +54,10 @@ export function SiteReadings({ detail, timeZone, at }: { detail: SiteDetail; tim
         return <li key={group.title}><span className={`watch-mark ${status.mark}`} aria-hidden="true">{status.icon}</span>
           <span><strong>{group.title}</strong><br />{status.text}</span></li>;
       })}
+      <li><span className={`watch-mark ${mark}`} aria-hidden="true">{mark === "good" ? "✓" : mark === "problem" ? "!" : "–"}</span>
+        <span><strong>Links</strong><br /><span>{label}</span></span>
+        <a href={links.pages ? path : path + "/add"}>{links.pages ? "See all links" : "Add a page"}</a>
+      </li>
     </ul>
   </section>;
 }
@@ -62,7 +76,7 @@ export function SiteHistory({ detail, timeZone }: { detail: SiteDetail; timeZone
         const name = recordName(signal ?? "certificate");
         return <li key={change.id}>
           <div>
-            <strong>{name}{signal && signal !== "certificate" && !["availability", "redirects"].includes(signal) ? " record" : ""} {historyLabels[change.kind]}</strong>
+            <strong>{name}{signal && signal !== "certificate" && !["availability", "redirects", "links"].includes(signal) ? " record" : ""} {historyLabels[change.kind]}</strong>
             {change.kind === "opened" && <p><code>{showReading(change.before, timeZone)}</code> to <code>{showReading(change.after, timeZone)}</code></p>}
             {change.kind === "fixed" && <p>Back to <code>{showReading(change.after, timeZone)}</code></p>}
             {change.kind === "expected" && <p>You marked it expected.</p>}

@@ -1,0 +1,20 @@
+@import "../../watching.css";
+
+.link-intro { max-width: 670px; margin: 12px 0 24px; }
+.link-add { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 26px 44px; }
+.link-add label { display: block; font-weight: 700; margin: 0 0 6px; }
+.link-add input, .link-add textarea { display: block; box-sizing: border-box; width: 100%; border: 1px solid var(--field); border-radius: 8px; background: var(--paper); color: var(--ink); font: 15px/1.55 var(--mono); padding: 12px 14px; }
+.link-add input { min-height: 48px; }
+.link-add textarea { resize: vertical; }
+.link-add form > p { margin: 6px 0 18px; }
+.link-pages-found { margin: 0 0 18px; }
+.link-pages-found h2 { display: flex; align-items: center; gap: 8px; }
+.link-result { display: inline-flex; align-items: center; gap: 8px; }
+.link-pages-found a { margin-top: 12px; }
+.link-choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.link-choices a { display: inline-flex; min-height: 44px; align-items: center; padding: 0 12px; background: var(--panel); border-radius: 8px; }
+.link-choices [aria-current="page"] { background: var(--blue); color: var(--paper); text-decoration: none; }
+.link-problem-label { color: var(--alert-text); }
+.link-stop { padding: 8px 12px; border: 1px solid var(--alert-text); border-radius: 8px; }
+.link-stop summary { padding: 4px; cursor: pointer; font-weight: 700; color: var(--alert-text); }
+@media (max-width: 720px) { .link-add { grid-template-columns: 1fr; } }

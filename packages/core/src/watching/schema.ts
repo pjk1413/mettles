@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { boolean, index, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { linkPages } from "../link-pages/schema";
 import { sites } from "../sites/schema";
 import { workspaces } from "../workspaces/schema";
 import type { ChangeKind, Milestone, MonitorKind, MonitorState, Reading, Signal, Urgency } from "./types";
@@ -20,6 +21,7 @@ export const monitors = pgTable("monitors", {
   workspaceId: workspaceId(),
   siteId: uuid("site_id").notNull().references(() => sites.id, { onDelete: "cascade" }),
   kind: text().$type<MonitorKind>().notNull(),
+  linkPageId: uuid("link_page_id").references(() => linkPages.id, { onDelete: "cascade" }),
   enabled: boolean().notNull().default(true),
   nextAt: time("next_at").notNull(),
   lastCheckedAt: time("last_checked_at"),
@@ -28,7 +30,8 @@ export const monitors = pgTable("monitors", {
   leaseUntil: time("lease_until"),
   revision: integer().notNull().default(0),
 }, table => [
-  unique("monitor_site_kind").on(table.siteId, table.kind),
+  uniqueIndex("monitor_site_kind").on(table.siteId, table.kind).where(sql`${table.linkPageId} is null`),
+  unique("monitor_link_page").on(table.linkPageId),
   index("monitor_due").on(table.nextAt, table.id),
 ]).enableRLS();
 

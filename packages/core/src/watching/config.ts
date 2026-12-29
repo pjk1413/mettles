@@ -6,10 +6,12 @@ export const undoDuration = 30 * day;
 export const confirmationDelay = 4 * minute;
 export const tickLimit = 4 * minute;
 export const leaseDuration = 6 * minute;
-export const intervals: Record<MonitorKind, number> = { records: 60 * minute, web: 15 * minute, certificate: day };
-export const monitorKinds = Object.keys(intervals) as MonitorKind[];
+export const intervals: Record<MonitorKind, number> = { records: 60 * minute, web: 15 * minute, certificate: day, links: day, "link-summary": day };
+export const monitorKinds = ["records", "web", "certificate"] as const;
 export const signals: Record<MonitorKind, readonly Signal[]> = {
   records: ["mx", "ns", "spf", "dmarc", "dkim", "a", "aaaa", "cname", "txt"],
   web: ["redirects", "availability"],
   certificate: ["certificate"],
+  links: [],
+  "link-summary": [],
 };

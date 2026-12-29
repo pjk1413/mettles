@@ -7,7 +7,7 @@ import { recordChange } from "./service-state";
 export function confirmExpected(workspaceId: string, issueId: string, undo = false): Promise<boolean> {
   return transaction(async () => {
     const found = await issueFor(workspaceId, issueId);
-    if (!found || !await lockMonitor(workspaceId, found.monitorId)) return false;
+    if (!found || found.signal === "links" || !await lockMonitor(workspaceId, found.monitorId)) return false;
     const issue = await issueFor(workspaceId, issueId);
     if (!issue) return false;
     const { monitorId, signal } = issue;

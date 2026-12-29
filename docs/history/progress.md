@@ -73,3 +73,10 @@
 - The overflow and missing-route tests failed with their respective checks temporarily removed. Both checks were restored.
 - Reviewed 12/12. Verification and ten screen captures are in [F11 evidence](docs/evidence/F11/README.md).
 - Next: F12 Watching.
+
+### 2026-12-28: F12 Watching
+- Scheduled checks confirm changes, track recovery and certificate reminders, and retain history to the plan’s limit.
+- `pnpm verify` passed 338 tests, builds and startup checks. `pnpm e2e` passed 72 browser tests.
+- The local worker reached the fixture checker through the authenticated tick. Removing SKIP LOCKED made the lock regression fail, and the clause was restored.
+- Reviewed 12/12. See [F12 evidence](docs/evidence/F12/README.md) for the fixture cases and lease checks.
+- Next: F13 To fix and site pages.

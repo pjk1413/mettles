@@ -466,7 +466,7 @@
    "area": "links",
    "title": "Links watching",
    "user_visible_behavior": "A customer picks a page, and hears once a day about links that broke or lead somewhere new.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F14"
    ],
@@ -485,8 +485,12 @@
     "Refused and timed-out links never open an issue. A page that won't load keeps its last good result and shows the States2 message.",
     "A link must fail on two checks, the second at least 10 minutes later, before it counts."
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "pnpm verify: 366 tests passed, builds and startup checks",
+    "pnpm e2e: 80 browser tests passed",
+    "docs/evidence/F15/README.md"
+   ],
+   "notes": "Unknown source pages keep their last good results. Link confirmation waits at least ten minutes. A repeated same-day recovery edge is recorded in the tech-debt tracker. Review: 12/12."
   },
   {
    "id": "F16",

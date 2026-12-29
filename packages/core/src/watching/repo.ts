@@ -73,3 +73,10 @@ export async function lockMonitor(workspaceId: string, monitorId: string) {
     .where(monitorKey(workspaceId, monitorId)).for("update");
   return Boolean(row);
 }
+
+export async function linkSummaryMonitor(workspaceId: string, siteId: string) {
+  const [row] = await db().select({ id: monitors.id }).from(monitors).where(and(
+    eq(monitors.workspaceId, workspaceId), eq(monitors.siteId, siteId), eq(monitors.kind, "link-summary"),
+  ));
+  return row?.id;
+}

@@ -3,7 +3,7 @@ import { mxChange, type Reading, type Signal, type SiteIssue } from "@mettles/co
 const records: Record<Signal, string> = {
   mx: "MX", ns: "Name server", spf: "SPF", dmarc: "DMARC", dkim: "DKIM",
   a: "A", aaaa: "AAAA", cname: "CNAME", txt: "TXT",
-  certificate: "Certificate", redirects: "Redirect", availability: "Availability",
+  certificate: "Certificate", redirects: "Redirect", availability: "Availability", links: "Links",
 };
 
 export function recordName(signal: Signal) {
@@ -30,6 +30,8 @@ export function showReading(reading: Reading | null, timeZone: string): string {
   switch (reading.type) {
     case "records":
       return reading.values.length ? reading.values.join("\n") : "No record";
+    case "links":
+      return `${reading.problems.length} of ${reading.checked} links need fixing`;
     case "certificate": {
       const note = reading.problem === "cert_expired" ? "Expired" : reading.problem === "cert_wrong_name" ? "Wrong name, expires"
         : reading.problem ? "Untrusted, expires" : "Valid until";
@@ -46,6 +48,7 @@ export function showReading(reading: Reading | null, timeZone: string): string {
 
 export function issueTitle(issue: SiteIssue, at: Date): string {
   const { signal, after } = issue;
+  if (after.type === "links") return `${after.problems.length} ${after.problems.length === 1 ? "link needs" : "links need"} fixing`;
   if (signal === "mx") return {
     removed: "The MX records were removed", stopped: "The site no longer accepts incoming mail",
     started: "The site now accepts incoming mail", new_host: "Incoming mail goes to a different server",

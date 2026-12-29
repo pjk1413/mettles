@@ -74,3 +74,6 @@
   .watch-calm { padding: 18px; }
   .watch-fix { padding: 18px; }
 }
+
+.watch-reads li > a { margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; }
+.watch-fix .watch-reads li { justify-content: space-between; flex-wrap: wrap; }

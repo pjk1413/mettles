@@ -85,3 +85,23 @@ export async function trimHistory(workspaceId: string, dayStart: Date, cutoff: D
   const closed = await db().delete(issues).where(and(eq(issues.workspaceId, workspaceId), lt(issues.closedAt, cutoff)));
   return readings.count + history.count + closed.count;
 }
+
+export async function latestLinkNotice(workspaceId: string, issueId: string, kind: "opened" | "fixed" = "opened") {
+  const [row] = await db().select({ at: changes.occurredAt }).from(changes)
+    .where(and(eq(changes.workspaceId, workspaceId), eq(changes.issueId, issueId), eq(changes.kind, kind)))
+    .orderBy(desc(changes.occurredAt)).limit(1);
+  return row?.at.getTime() ?? 0;
+}
+
+export async function latestLinkIncident(workspaceId: string, monitorId: string) {
+  const [row] = await db().select({ issue: issues, noticedAt: changes.occurredAt }).from(changes)
+    .innerJoin(issues, and(eq(issues.id, changes.issueId), eq(issues.workspaceId, workspaceId)))
+    .where(and(eq(changes.workspaceId, workspaceId), eq(changes.monitorId, monitorId), eq(changes.kind, "opened")))
+    .orderBy(desc(changes.occurredAt)).limit(1);
+  return row;
+}
+
+export async function workspaceTimeZone(workspaceId: string) {
+  const [row] = await db().select({ timeZone: workspaces.timeZone }).from(workspaces).where(eq(workspaces.id, workspaceId));
+  return row?.timeZone ?? "UTC";
+}

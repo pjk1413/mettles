@@ -33,7 +33,7 @@ export function WatchOverview({ workspaceId, overview, timeZone }: { workspaceId
           <ul>{group.map(({ issue, domain }) => (
             <li key={issue.id}>
               <a href={`/app/sites/${encodeURIComponent(domain)}#issue-${issue.id}`} className={`watch-row ${urgency === "now" ? "urgent" : ""}`}>
-                <ToolDrawing tool={issue.signal === "certificate" ? "security" : "mail"} />
+                <ToolDrawing tool={issue.signal === "links" ? "links" : issue.signal === "certificate" ? "security" : "mail"} />
                 <span className="watch-row-content">
                   <strong>{issueTitle(issue, at)}</strong>
                   <span>{domain}</span>

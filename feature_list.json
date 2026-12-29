@@ -623,7 +623,7 @@
    "area": "forms",
    "title": "Form tests",
    "user_visible_behavior": "A customer finds out the same day when a contact form stops delivering leads.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F19"
    ],

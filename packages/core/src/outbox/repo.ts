@@ -1,7 +1,7 @@
-import { and, asc, eq, gt, isNotNull, isNull, like, lte, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, like, lte, ne, notInArray, or, sql } from "drizzle-orm";
 import { db, transaction } from "../providers";
 import { messages } from "./schema";
-import type { MessageKind } from "./types";
+import { integrationKinds, type IntegrationMessageKind, type MessageKind } from "./types";
 
 const day = 86_400_000;
 
@@ -9,10 +9,11 @@ export async function insertMessage(key: string, kind: MessageKind, destination:
   await db().insert(messages).values({ key, kind, destination, payload, nextAt, createdAt: at }).onConflictDoNothing();
 }
 
-export function claimMessage(at: Date, key?: string, holdAlerts = false) {
+export function claimMessage(at: Date, key?: string, holdAlerts = false, integrations = false) {
   return transaction(async () => {
     const [candidate] = await db().select({ key: messages.key }).from(messages).where(and(
       key === undefined ? undefined : eq(messages.key, key),
+      integrations ? inArray(messages.kind, integrationKinds) : notInArray(messages.kind, [...integrationKinds]),
       holdAlerts ? ne(messages.kind, "alert") : undefined,
       isNotNull(messages.payload), isNull(messages.sentAt), lte(messages.nextAt, at),
       gt(messages.createdAt, new Date(at.getTime() - day)),
@@ -26,14 +27,27 @@ export function claimMessage(at: Date, key?: string, holdAlerts = false) {
   });
 }
 
-export async function finishMessage(key: string, attempt: number, result: { sentAt: Date } | { nextAt: Date }): Promise<void> {
+export async function finishMessage(key: string, attempt: number, result: { sentAt: Date } | { nextAt: Date } | { payload: null }): Promise<void> {
   const state = "sentAt" in result ? { ...result, payload: null } : result;
   await db().update(messages).set({ ...state, leaseUntil: null })
     .where(and(eq(messages.key, key), eq(messages.tries, attempt), isNull(messages.sentAt)));
 }
 
+export async function latestIntegrationDelivery(kind: IntegrationMessageKind, destination: string) {
+  const scope = and(eq(messages.kind, kind), eq(messages.destination, destination));
+  const [[row], [failure]] = await Promise.all([
+    db().select({
+      tried: messages.tries, pending: sql<boolean>`${messages.payload} IS NOT NULL`, sentAt: messages.sentAt,
+      nextAt: messages.nextAt, expiredAt: messages.expiredAt,
+    }).from(messages).where(scope).orderBy(desc(messages.createdAt), desc(messages.key)).limit(1),
+    db().select({ expired: messages.expiredAt }).from(messages).where(and(scope, isNotNull(messages.expiredAt)))
+      .orderBy(desc(messages.expiredAt)).limit(1),
+  ]);
+  return row ? { ...row, expiredFailure: Boolean(failure) } : undefined;
+}
+
 export async function stopOldMessages(at: Date): Promise<void> {
-  await db().update(messages).set({ payload: null, leaseUntil: null }).where(and(
+  await db().update(messages).set({ payload: null, leaseUntil: null, expiredAt: at }).where(and(
     isNotNull(messages.payload), isNull(messages.sentAt),
     lte(messages.createdAt, new Date(at.getTime() - day)),
     or(isNull(messages.leaseUntil), lte(messages.leaseUntil, at)),
@@ -53,4 +67,9 @@ export async function cancelPendingJobAlerts(jobId: string, due?: Date) {
 export async function emailWasSent(key: string) {
   const rows = await db().select({ key: messages.key }).from(messages).where(and(eq(messages.key, key), isNotNull(messages.sentAt)));
   return rows.length > 0;
+}
+
+export async function cancelPendingIntegration(key: string) {
+  await db().update(messages).set({ payload: null })
+    .where(and(eq(messages.key, key), inArray(messages.kind, integrationKinds), isNull(messages.sentAt)));
 }

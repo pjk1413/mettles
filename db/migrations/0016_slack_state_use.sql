@@ -1,0 +1,1 @@
+ALTER TABLE "slack_states" ADD COLUMN "used_at" timestamp with time zone;

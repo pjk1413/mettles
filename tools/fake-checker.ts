@@ -3,6 +3,7 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import { sameSecret } from "../packages/base/src";
 import { ed25519FixtureKey } from "../tests/fixtures/mail-cases";
+import { fakeSlack } from "./fake-slack";
 import { fixtureInternet } from "../tests/fixtures/internet";
 
 if (process.env.FAKE_SERVICES !== "1") throw new Error("The loopback checker requires FAKE_SERVICES=1.");
@@ -67,9 +68,32 @@ const controlPaths = [
   "/security/normal", "/security/weakened", "/security/default",
 ];
 
+const slack = fakeSlack();
+const webhookCalls = () => fixture.webCalls.filter(call => call.path === "/receive-mettles" && call.post).map(call => call.post);
+if (enableControl) fixture.web("beta.example", "/receive-mettles", { status: 204 });
+
 const control = enableControl ? createServer((request, response) => {
+  if (slack.handle(request, response)) return;
   const token = request.headers["x-checker-token"]?.toString();
   if (!sameSecret(token, process.env.CHECKER_TOKEN ?? "")) return void response.writeHead(401).end();
+  if (request.method === "GET" && request.url === "/slack-fixture/messages") {
+    return void response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(slack.posts));
+  }
+  if (request.method === "GET" && request.url === "/webhook-fixture/messages") {
+    return void response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(webhookCalls()));
+  }
+  if (request.method === "POST" && request.url === "/slack-fixture/revoke") {
+    slack.revoke();
+    return void response.writeHead(204).end();
+  }
+  if (request.method === "POST" && request.url === "/slack-fixture/reset") {
+    slack.reset();
+    return void response.writeHead(204).end();
+  }
+  if (request.method === "POST" && (request.url === "/webhook-fixture/fail" || request.url === "/webhook-fixture/default")) {
+    fixture.web("beta.example", "/receive-mettles", { status: request.url.endsWith("/fail") ? 503 : 204 });
+    return void response.writeHead(204).end();
+  }
   if (request.method !== "POST" || !controlPaths.includes(request.url ?? "")) {
     return void response.writeHead(404).end();
   }

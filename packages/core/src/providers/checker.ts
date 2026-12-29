@@ -6,7 +6,10 @@ type Payloads = CheckPayloads & {
   "watch-records": Awaited<ReturnType<typeof readDns>>;
   "watch-web": Awaited<ReturnType<typeof checkWeb>>;
   "watch-certificate": Awaited<ReturnType<typeof checkCertificate>>;
+  webhook: { httpStatus: number } | { reason: string };
 };
+
+type WebhookPost = { url: string; body: string; timestamp: string; signature: string };
 
 async function checkerIdentity(audience: string): Promise<string> {
   const url = new URL("http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity");
@@ -18,14 +21,16 @@ async function checkerIdentity(audience: string): Promise<string> {
   return identity.text();
 }
 
-async function sendCheck<T extends keyof Payloads>(tool: T, body: { domain: string; selector?: string } | { url: string; skip?: string[] }) {
+async function sendCheck<T extends keyof Payloads>(
+  tool: T, body: { domain: string; selector?: string } | { url: string; skip?: string[] } | WebhookPost, timeout = 65_000,
+) {
   const settings = env();
   const headers = new Headers({ "content-type": "application/json", "x-checker-token": settings.CHECKER_TOKEN });
   if (settings.NODE_ENV === "production" && settings.CHECKER_AUDIENCE) {
     headers.set("authorization", `Bearer ${await checkerIdentity(settings.CHECKER_AUDIENCE)}`);
   }
   const response = await fetch(new URL(`/run/${tool}`, settings.CHECKER_URL), {
-    method: "POST", cache: "no-store", headers, body: JSON.stringify(body), redirect: "error", signal: AbortSignal.timeout(65_000),
+    method: "POST", cache: "no-store", headers, body: JSON.stringify(body), redirect: "error", signal: AbortSignal.timeout(timeout),
   });
   if (!response.ok) throw new Error("The checker did not finish.");
   return await response.json() as Payloads[T];
@@ -39,4 +44,8 @@ export function callChecker<T extends keyof Payloads>(tool: T, domain: string, s
 
 export function checkLinkPage(url: string, skip: string[]) {
   return sendCheck("links", { url, skip });
+}
+
+export function postWebhook(payload: WebhookPost) {
+  return sendCheck("webhook", payload, 25_000);
 }

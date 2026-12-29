@@ -16,7 +16,10 @@ const cert = readFileSync(new URL("./fixture-cert.pem", import.meta.url));
 
 type DnsCall = Question & { resolver: number; transport: "udp" | "tcp"; recursive: boolean };
 type DnsRule = (query: DnsCall, callCount: number) => DnsReply;
-type WebCall = { host: string; path: string; method: string; servername?: string | false };
+type WebCall = {
+  host: string; path: string; method: string; servername?: string | false;
+  post?: { body: string; timestamp?: string; signature?: string };
+};
 type WebReply = {
   status?: number;
   headers?: Record<string, string>;
@@ -79,17 +82,28 @@ export async function fixtureInternet() {
     const path = request.url ?? "/";
     const method = request.method ?? "GET";
     const servername = request.socket instanceof TLSSocket ? request.socket.servername ?? undefined : undefined;
-    const call = { host, path, method, servername };
-    webCalls.push(call);
-    const rule = webRules.get(`${host}${path}`)?.(call) ?? { body: `Fixture for ${host}` };
-    if (rule.drop) return response.destroy();
-    const send = () => {
-      response.writeHead(rule.status ?? 200, rule.headers);
-      if (rule.stream) rule.stream(response);
-      else response.end(rule.body);
+    const reply = (call: WebCall) => {
+      webCalls.push(call);
+      const rule = webRules.get(`${host}${path}`)?.(call) ?? { body: `Fixture for ${host}` };
+      if (rule.drop) return response.destroy();
+      const send = () => {
+        response.writeHead(rule.status ?? 200, rule.headers);
+        if (rule.stream) rule.stream(response);
+        else response.end(rule.body);
+      };
+      if (rule.delayMs) response.once("close", later(rule.delayMs, send));
+      else send();
     };
-    if (rule.delayMs) response.once("close", later(rule.delayMs, send));
-    else send();
+    if (method !== "POST") return void reply({ host, path, method, servername });
+    let body = "";
+    request.setEncoding("utf8");
+    request.on("data", (chunk: string) => {
+      body += chunk;
+      if (body.length > 100_000) request.destroy();
+    });
+    request.on("end", () => reply({ host, path, method, servername, post: {
+      body, timestamp: request.headers["x-mettles-timestamp"]?.toString(), signature: request.headers["x-mettles-signature"]?.toString(),
+    } }));
   }
 
   const dns = dnsPorts.map((port, resolver) => {

@@ -94,3 +94,10 @@
 - Fake delivery verified one digest for 40 sites per recipient, quiet-hours release through a clock change, and no duplicate after a mid-send crash. Removing the quiet hold made the controlled test fail. The hold was restored.
 - Reviewed 12/12. Verification and eight screen captures are in [F14 evidence](docs/evidence/F14/README.md).
 - Next: F15 Links watching.
+
+### 2026-12-28: F15 Links watching
+- Customers can choose pages and receive one daily digest for a site’s confirmed broken links and new destinations.
+- `pnpm verify` passed 366 tests, builds and startup checks. `pnpm e2e` passed 80 browser tests.
+- The local checker found a broken file and changed destination. The worker grouped them into one digest and kept the previous results after the source page failed.
+- Removing the ten-minute delay made the boundary test fail. The delay was restored. Reviewed 12/12. See [F15 evidence](docs/evidence/F15/README.md) for the ten screen captures.
+- Next: F16 Security header watching.

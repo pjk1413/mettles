@@ -562,7 +562,7 @@
    "area": "alerts",
    "title": "Slack and webhook alerts",
    "user_visible_behavior": "Alerts also arrive in a Slack channel or at a customer's own address.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F14"
    ],
@@ -579,8 +579,12 @@
     "Failures retry with growing waits for a day, then stop and show in settings. A receiver that answers slowly or fails never delays emails. Repeats keep the same id.",
     "Slack tokens and webhook secrets are encrypted in the database. A test reads the raw rows to prove it."
    ],
-   "evidence": [],
-   "notes": "The channel list and connection text follow the screen. Slack app setup steps go in docs/DEPLOY.md."
+   "evidence": [
+    "pnpm verify: 393 tests passed, builds and startup checks",
+    "pnpm e2e: 86 passed, including fake Slack OAuth and signed webhooks at both widths",
+    "Six screenshots and verification notes in docs/evidence/F18/README.md"
+   ],
+   "notes": "The channel list and connection text follow the screen. Slack app setup steps go in docs/DEPLOY.md. Webhook retries keep the event ID and exact body. Quiet-hours batching and recovery during an in-flight opening are recorded in the tech debt tracker. Review: 12/12."
   },
   {
    "id": "F19",

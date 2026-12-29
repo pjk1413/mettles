@@ -49,9 +49,12 @@ export type RequestOptions = {
   schedule?: <T>(host: string, open: () => Promise<T>) => Promise<T>;
 };
 
+export type WebhookPayload = { body: string; timestamp: string; signature: string };
+
 export type Network = {
   dns(name: string, type: DnsType, signal?: AbortSignal): Promise<NetResult<DnsResponse>>;
   dnsAt(server: string, name: string, type: DnsType, signal?: AbortSignal): Promise<NetResult<DnsResponse>>;
   request(url: string, options?: RequestOptions): Promise<NetResult<WebResponse>>;
+  postWebhook(url: string, payload: WebhookPayload, signal?: AbortSignal): Promise<NetResult<number>>;
   certificate(url: string, signal?: AbortSignal): Promise<NetResult<Certificate>>;
 };

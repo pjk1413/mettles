@@ -12,4 +12,8 @@ export const messages = pgTable("messages", {
   nextAt: time("next_at").notNull(),
   leaseUntil: time("lease_until"),
   sentAt: time("sent_at"),
-}, table => [index("messages_next_at").on(table.nextAt)]).enableRLS();
+  expiredAt: time("expired_at"),
+}, table => [
+  index("messages_next_at").on(table.nextAt),
+  index("messages_kind_destination").on(table.kind, table.destination, table.createdAt),
+]).enableRLS();

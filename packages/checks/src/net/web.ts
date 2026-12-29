@@ -5,7 +5,7 @@ import { pipeline } from "node:stream/promises";
 import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
 import { checkServerIdentity, connect as tlsConnect } from "node:tls";
 import { NetworkError } from "./limits";
-import type { Certificate, ResolverAddress } from "./types";
+import type { Certificate, ResolverAddress, WebhookPayload } from "./types";
 
 function capped(limit: number): Transform {
   let size = 0;
@@ -44,23 +44,33 @@ export async function readBody(response: IncomingMessage, limit: number, signal:
 }
 
 export function requestPinned(
-  url: URL, destination: ResolverAddress, method: "GET" | "HEAD", signal: AbortSignal, ca?: Buffer,
+  url: URL, destination: ResolverAddress, outbound: { method: "GET" | "HEAD" } | ({ method: "POST" } & WebhookPayload),
+  signal: AbortSignal, ca?: Buffer,
 ): Promise<IncomingMessage> {
   return new Promise((resolve, reject) => {
     const request = url.protocol === "https:" ? httpsRequest : httpRequest;
+    const post = outbound.method === "POST" ? outbound : null;
     const outgoing = request({
       hostname: destination.address,
       port: destination.port,
       path: url.pathname + url.search,
-      method,
+      method: outbound.method,
       agent: false,
       signal,
       servername: url.hostname.replace(/\.$/, ""),
       ca,
-      headers: { host: url.host, "accept-encoding": "gzip, deflate, br" },
+      headers: {
+        host: url.host,
+        ...(post ? {
+          "content-type": "application/json",
+          "content-length": Buffer.byteLength(post.body),
+          "x-mettles-timestamp": post.timestamp,
+          "x-mettles-signature": post.signature,
+        } : { "accept-encoding": "gzip, deflate, br" }),
+      },
     }, resolve);
     outgoing.once("error", reject);
-    outgoing.end();
+    outgoing.end(post?.body);
   });
 }
 

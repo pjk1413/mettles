@@ -1,7 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { alertSettingsFor, quietNow } from "../alerts";
+import { queueIntegrations } from "../integrations";
 import { emailWasSent, escapeEmail, noticeEmail, queueEmail } from "../outbox";
 import { env } from "../providers";
-import { jobSitePaused, type Job } from "./repo";
+import { jobSiteDomain, jobSitePaused, type Job } from "./repo";
 import { minute, nextJobDue } from "./service-schedule";
 
 const advice = [
@@ -12,6 +14,20 @@ const advice = [
 
 const jobEmailKey = (job: Job, due: Date, recipientId: string) => `alert/${recipientId}/job/${job.id}/${due.getTime()}`;
 const jobHref = (job: Job) => new URL(`/app/jobs/${job.id}`, env().WEB_URL).href;
+
+export async function queueJobIntegration(job: Job, due: Date, recovered = false, sendAfter?: Date) {
+  const domain = job.siteId ? await jobSiteDomain(job.workspaceId, job.siteId) : null;
+  await queueIntegrations(job.workspaceId, [{
+    sourceId: `${job.id}/${due.getTime()}`, urgent: !recovered, href: jobHref(job), sendAfter,
+    context: { category: "jobs", siteId: job.siteId, jobId: job.id, due: due.getTime() },
+    event: {
+      id: randomUUID(), event: recovered ? "issue.fixed" : "issue.opened", domain, tool: "jobs",
+      title: recovered ? `${job.name} checked in again` : `${job.name} didn’t check in`,
+      before: job.lastCheckInAt ? [job.lastCheckInAt.toISOString()] : [], after: recovered ? [] : [`Missed ${due.toISOString()}`],
+    },
+    advice: recovered ? undefined : advice[0],
+  }]);
+}
 
 export async function queueJobAlert(job: Job, due: Date, zone: string, recipient: { id: string; address: string }) {
   const dateTime = new Intl.DateTimeFormat("en-US", {
@@ -55,6 +71,7 @@ export async function queueJobRecovery(job: Job, due: Date, at: Date) {
   const sendAfter = end != null && quietNow(settings, at) ? nextJobDue({
     frequency: "daily", time: `${String(Math.floor(end / 60)).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}`, monthDay: 1, weekday: 0,
   }, settings.timeZone, at) : undefined;
+  await queueJobIntegration(job, due, true, sendAfter);
   for (const recipient of recipients) {
     const opening = jobEmailKey(job, due, recipient.id);
     if (!recipient.confirmedAt || !await emailWasSent(opening)) continue;

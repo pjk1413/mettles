@@ -14,7 +14,7 @@ const publicPages = [
   "/privacy", "/pricing", "/robots.txt", "/signin", "/signup", "/signup/resend", "/sitemap.xml",
   "/support", "/terms", "/unavailable", "/watch",
 ];
-const accountPages = ["/app", "/app/settings/billing", "/app/settings/alerts", "/app/sites", "/app/sites/add", "/app/sites/remove",
+const accountPages = ["/app", "/app/settings/billing", "/app/settings/alerts", "/app/settings/connect", "/app/sites", "/app/sites/add", "/app/sites/remove",
   "/app/jobs", "/app/jobs/add", "/plan", "/plan/done"];
 
 const cases: Record<string, RouteCase> = {
@@ -36,6 +36,7 @@ const cases: Record<string, RouteCase> = {
   "/app/jobs/[id]": { statuses: [404] },
   "/app/jobs/[id]/edit": { statuses: [404] },
   "/ping/[key]": { statuses: [404] },
+  "/app/settings/connect/slack/callback": { statuses: [303] },
   "/plan/fake/[id]": { statuses: [404] },
   "/plan/fake/receipt/[id]": { statuses: [404] },
   "/alert/[key]": { statuses: [404] },

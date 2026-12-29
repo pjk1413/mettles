@@ -1,4 +1,5 @@
 import { workspacePlan } from "../billing";
+import { queueIntegrations } from "../integrations";
 import { queueEmail } from "../outbox";
 import { now } from "../providers";
 import { inWorkspaceTransaction } from "../workspaces";
@@ -9,8 +10,9 @@ import {
 } from "./repo-events";
 import { preferences, recipientsFor } from "./repo";
 import { alertEmail } from "./service-email";
+import { integrationNotice } from "./service-integrations";
 import { makeAlertLink } from "./service-links";
-import { quietNow } from "./service-time";
+import { quietNow, quietRelease } from "./service-time";
 import type { AlertKind } from "./types";
 
 function kindFor(signal: Signal): AlertKind {
@@ -22,16 +24,18 @@ function urgent(item: Pick<AlertDelivery, "change">) {
   return item.change.kind !== "fixed" && item.change.urgency === "now";
 }
 
-async function gather(workspaceId: string, disabled: AlertKind[], quiet: boolean, at: Date) {
+async function gather(workspaceId: string, disabled: AlertKind[], quiet: boolean, at: Date, release?: Date) {
   const recipients = await recipientsFor(workspaceId);
   const events = await newAlertEvents(workspaceId, at);
-  const rows = events.flatMap(item => item.pausedAt || disabled.includes(kindFor(item.issue.signal)) ||
-    (item.change.kind !== "fixed" && item.issue.closedAt) ? [] : recipients.flatMap(recipient =>
+  const eligible = events.filter(item => !item.pausedAt && !disabled.includes(kindFor(item.issue.signal)) &&
+    (item.change.kind === "fixed" || !item.issue.closedAt));
+  const rows = eligible.flatMap(item => recipients.flatMap(recipient =>
       recipient.confirmedAt && recipient.confirmedAt <= item.change.occurredAt
         ? [{ recipientId: recipient.id, changeId: item.change.id, heldAt: quiet && !urgent(item) ? at : null }]
         : [],
     ));
   await addAlertDeliveries(workspaceId, rows);
+  await queueIntegrations(workspaceId, eligible.map(item => integrationNotice(item, kindFor(item.issue.signal), release)));
   await markAlertEvents(workspaceId, events.map(({ change }) => change.id), at);
 }
 
@@ -122,7 +126,7 @@ export async function queueWatchAlerts() {
       const settings = await preferences(workspaceId);
       const at = now();
       const quiet = quietNow(settings, at);
-      await gather(workspaceId, settings.disabled, quiet, at);
+      await gather(workspaceId, settings.disabled, quiet, at, quiet ? quietRelease(settings, at) : undefined);
       const rows = await readyDeliveries(workspaceId, settings.disabled, quiet, at);
       const groups = groupDeliveries(rows);
       for (const group of groups) await queueGroup(workspaceId, group, settings.timeZone);

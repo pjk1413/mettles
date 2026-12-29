@@ -25,6 +25,9 @@ const schema = z.object({
   STRIPE_SOLO_PRICE: z.string().min(1).optional(),
   STRIPE_AGENCY_PRICE: z.string().min(1).optional(),
   STRIPE_PORTAL_CONFIGURATION: z.string().min(1).optional(),
+  SLACK_CLIENT_ID: z.string().min(1).optional(),
+  SLACK_CLIENT_SECRET: z.string().min(1).optional(),
+  SLACK_TEST_URL: z.url().optional(),
   TEST_NOW: z.iso.datetime().optional(),
 });
 
@@ -41,6 +44,13 @@ export function env(): Env {
   }
   if (parsed.data.PAID_SIGNUP !== "1" && /^(?:sk|rk)_live_/u.test(parsed.data.STRIPE_SECRET_KEY ?? "")) {
     throw new Error("Live Stripe keys require PAID_SIGNUP=1.");
+  }
+  if (parsed.data.SLACK_TEST_URL) {
+    const fixture = new URL(parsed.data.SLACK_TEST_URL);
+    if (parsed.data.FAKE_SERVICES !== "1" || fixture.protocol !== "http:" ||
+      !["localhost", "127.0.0.1"].includes(fixture.hostname) || fixture.username || fixture.password) {
+      throw new Error("SLACK_TEST_URL requires the local Slack fixture.");
+    }
   }
   if (parsed.data.NODE_ENV === "production") {
     if (parsed.data.FAKE_SERVICES === "1") throw new Error("FAKE_SERVICES=1 is not allowed in production.");

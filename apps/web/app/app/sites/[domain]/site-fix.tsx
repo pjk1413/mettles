@@ -40,7 +40,7 @@ export function SiteFix({ issue, domain, provider, timeZone, at }: {
           <WatchButton variant="dark" busy="Checking…">I fixed it, check now</WatchButton>
         </form>
         {oldRecord && <CopyText text={oldRecord} label={issue.signal === "dmarc" ? "Copy value" : "Copy old record"} variant="outline" />}
-        <form action={setExpected.bind(null, domain, false)}>
+        <form id={`expected-${issue.id}`} action={setExpected.bind(null, domain, false)}>
           <input type="hidden" name="issue" value={issue.id} />
           <WatchButton>This was expected</WatchButton>
         </form>

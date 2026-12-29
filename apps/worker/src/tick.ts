@@ -1,5 +1,6 @@
 import { purgeAlertLinks, queueWatchAlerts } from "@mettles/core/alerts";
 import { purgeAccounts } from "@mettles/core/accounts";
+import { purgeSlackStates, sendIntegrations } from "@mettles/core/integrations";
 import { watchJobs } from "@mettles/core/jobs";
 import { purgeCheckLimits } from "@mettles/core/limits";
 import { retryMessages } from "@mettles/core/outbox";
@@ -9,6 +10,7 @@ import { purgeWatchHistory, runWatchCycle } from "@mettles/core/watching";
 // The list of things a tick does. Each feature that needs scheduled work adds one entry.
 const steps: Record<string, () => Promise<number>> = {
   expiredAlertLinks: purgeAlertLinks,
+  expiredSlackStates: purgeSlackStates,
   expiredWatchHistory: purgeWatchHistory,
   expiredResults: purgeResults,
   expiredLimits: purgeCheckLimits,
@@ -23,5 +25,6 @@ export async function tick(): Promise<Record<string, number>> {
   };
   for (const [name, step] of Object.entries(steps)) done[name] = await step();
   done.messages = await retryMessages(cycle.suspect);
+  done.integrations = cycle.suspect ? 0 : await sendIntegrations();
   return done;
 }

@@ -1,0 +1,30 @@
+.connect-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; max-width: 980px; }
+.connect-panel { padding: 22px 24px; border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.connect-slack { background: var(--tint); border-color: transparent; }
+.connect-webhook { background: var(--panel); border-color: transparent; }
+.connect-state { display: flex; align-items: flex-start; gap: 8px; }
+.connect-check { display: inline-grid; place-items: center; flex: 0 0 23px; height: 23px; border-radius: 50%; color: var(--paper); background: var(--good); font-weight: 700; }
+.connect-panel h2, .connect-panel h3 { margin: 0 0 8px; line-height: 1.2; }
+.connect-panel h2 { font-size: 23px; }
+.connect-panel h3 { font-size: 19px; }
+.connect-panel p { margin: 0 0 14px; }
+.connect-panel > :last-child { margin-bottom: 0; }
+.connect-form label { display: block; font-weight: 700; margin: 0 0 6px; }
+.connect-form input, .connect-form select { display: block; min-height: 48px; width: 100%; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--muted); color: var(--ink); background: var(--paper); border-radius: 8px; font: inherit; }
+.connect-form button { margin-top: 12px; }
+.connect-help { color: var(--muted); font-size: 15px; }
+.connect-form input + .connect-help { margin-top: 4px; }
+.connect-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; }
+.connect-secret { margin: 14px 0 0; padding: 14px; background: var(--panel); border-radius: 8px; overflow-wrap: anywhere; }
+.connect-secret p { margin: 4px 0 0; font-size: 15px; }
+.connect-secret code { display: block; margin-top: 8px; }
+.connect-panel .connect-disconnected { margin-bottom: 16px; }
+.connect-error { color: var(--alert-text); }
+.connect-notice { background: var(--tint); border-radius: 8px; padding: 10px 14px; }
+.connect-payload { grid-column: 1 / -1; border: 0; padding-inline: 0; }
+.connect-payload pre { max-width: 100%; overflow: auto; padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--ink); color: var(--paper); border-radius: 8px; font-size: 15px; }
+.connect-payload summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 700; }
+@media (max-width: 690px) {
+  .connect-columns { grid-template-columns: minmax(0, 1fr); }
+  .connect-panel { padding: 18px; }
+}

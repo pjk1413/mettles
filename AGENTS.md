@@ -64,4 +64,4 @@ Settings live in `.env.local` (copied from `.env.example`). Read them in code on
 ## Current work
 Six lines at most: what is done, what is next, what is blocked.
 
-17 of 25 features are passing. Customers can connect scheduled jobs, review their check-ins, and get an alert when a run is missed. Next: **F18 Slack and webhook alerts**.
+18 of 25 features are passing. Watch customers can send alerts to Slack or a signed webhook, with independent delivery retries and visible failures. Next: **F19 Prove you control a site**.

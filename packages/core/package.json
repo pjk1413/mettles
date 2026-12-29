@@ -6,6 +6,7 @@
     ".": "./src/index.ts",
     "./link-pages": "./src/link-pages/index.ts",
     "./alerts": "./src/alerts/index.ts",
+    "./integrations": "./src/integrations/index.ts",
     "./jobs": "./src/jobs/index.ts",
     "./watching": "./src/watching/index.ts",
     "./sites": "./src/sites/index.ts",

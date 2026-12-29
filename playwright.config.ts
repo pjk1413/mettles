@@ -12,6 +12,7 @@ const env = {
   DATABASE_URL: process.env.TEST_DATABASE_URL ?? "", FAKE_SERVICES: "1", NODE_ENV: "test",
   WEB_URL: "http://localhost:4410", CHECKER_URL: "http://localhost:4412",
   PAID_SIGNUP: "0", SUPPORT_EMAIL: "support-fixture@example.test", FAKE_MAIL_DIR: mailDirectory,
+  SLACK_TEST_URL: "http://127.0.0.1:4413",
   CHECKER_TOKEN: "test-checker-token-at-least-32-characters", TASKS_TOKEN: "test-tasks-token-at-least-32-characters-ok",
 };
 const launchOptions = { executablePath: process.env.PW_CHROMIUM_PATH || undefined };

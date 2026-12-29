@@ -26,6 +26,12 @@ export async function jobSitePaused(workspaceId: string, siteId: string) {
   return Boolean(site?.pausedAt);
 }
 
+export async function jobSiteDomain(workspaceId: string, siteId: string) {
+  const [site] = await db().select({ domain: sites.domain }).from(sites)
+    .where(and(eq(sites.workspaceId, workspaceId), eq(sites.id, siteId)));
+  return site?.domain ?? null;
+}
+
 export async function jobTimeZone(workspaceId: string) {
   const [row] = await db().select({ zone: workspaces.timeZone }).from(workspaces).where(eq(workspaces.id, workspaceId));
   return row!.zone;

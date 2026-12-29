@@ -54,7 +54,7 @@ export function createNetwork({ fakeServices, fixture }: { fakeServices: "0" | "
       const open = async () => {
         const destination = await pin(current, signal);
         return within(signal, limits.requestMs, async requestSignal => {
-          const response = await requestPinned(current, destination, method, requestSignal, fixture?.ca);
+          const response = await requestPinned(current, destination, { method }, requestSignal, fixture?.ca);
           const status = response.statusCode!;
           const headers = response.headers;
           if ([301, 302, 303, 307, 308].includes(status) && headers.location) {
@@ -90,6 +90,16 @@ export function createNetwork({ fakeServices, fixture }: { fakeServices: "0" | "
     })),
     request: (url, options = {}) =>
       result(() => within(options.signal, limits.checkMs, scope => fetchPage(url, options, scope))),
+    postWebhook: (input, payload, signal) => result(() => within(signal, limits.checkMs, async scope => {
+      const url = webUrl(input, fake);
+      if (url.protocol !== "https:") throw new NetworkError("refused");
+      const destination = await pin(url, scope);
+      return within(scope, limits.requestMs, async requestSignal => {
+        const response = await requestPinned(url, destination, { method: "POST", ...payload }, requestSignal, fixture?.ca);
+        response.destroy();
+        return response.statusCode!;
+      });
+    })),
     certificate: (input, signal) => result(() => within(signal, limits.checkMs, async scope => {
       const url = webUrl(input, fake);
       if (url.protocol !== "https:") throw new NetworkError("refused");

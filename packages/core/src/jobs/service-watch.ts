@@ -3,7 +3,7 @@ import { workspacePlan } from "../billing";
 import { now } from "../providers";
 import { inWorkspaceTransaction } from "../workspaces";
 import { dueJobs, jobSitePaused, ownJob, recordRun, updateJob } from "./repo";
-import { queueJobAlert } from "./service-email";
+import { queueJobAlert, queueJobIntegration } from "./service-email";
 import { minute, nextJobDue, rebaseJobDue } from "./service-schedule";
 
 export async function watchJobs() {
@@ -33,6 +33,7 @@ export async function watchJobs() {
       if (!job.alertsPausedAt) {
         const { settings, recipients } = await alertSettingsFor(workspaceId);
         if (!settings.disabled.includes("jobs")) {
+          await queueJobIntegration(job, job.nextDueAt);
           for (const recipient of recipients) {
             if (recipient.confirmedAt && recipient.confirmedAt <= at) await queueJobAlert(job, job.nextDueAt, timeZone, recipient);
           }

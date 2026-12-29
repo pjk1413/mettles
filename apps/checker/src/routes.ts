@@ -17,6 +17,15 @@ function checked<T>(schema: z.ZodType<T>, run: (input: T, signal: AbortSignal) =
 
 export function checkRoutes(network: Network): ReadonlyMap<string, Route> {
   return new Map([
+    ["/run/webhook", checked(z.strictObject({
+      url: z.string().min(1).max(2048),
+      body: z.string().min(1).max(40_000).refine(body => Buffer.byteLength(body) <= 40_000),
+      timestamp: z.string().regex(/^\d{1,12}$/u),
+      signature: z.string().regex(/^sha256=[0-9a-f]{64}$/u),
+    }), async ({ url, ...payload }, signal) => {
+      const sent = await network.postWebhook(url, payload, signal);
+      return sent.ok ? { httpStatus: sent.value } : { reason: sent.reason };
+    })],
     ["/run/network", checked(z.strictObject({ url: z.string().min(1).max(2048) }), async ({ url }, signal) => {
       const check = await network.request(url, { method: "HEAD", signal });
       return check.ok ? { status: "reachable", httpStatus: check.value.status } : { status: "unknown", reason: check.reason };

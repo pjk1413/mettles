@@ -1,6 +1,10 @@
 import { mailProvider, now, seal, unseal, type Email } from "../providers";
 import { claimMessage, finishMessage, insertMessage, stopOldMessages } from "./repo";
-import type { MessageKind } from "./types";
+import type { IntegrationMessageKind, MessageKind } from "./types";
+
+function retryWait(tries: number) {
+  return Math.min(4 * 3_600_000, 60_000 * 2 ** (tries - 1));
+}
 
 export async function queueEmail(key: string, kind: MessageKind, email: Email, sendAfter?: Date): Promise<void> {
   await insertMessage(key, kind, email.to, seal(`email:${key}`, JSON.stringify(email)), now(), sendAfter);
@@ -13,8 +17,7 @@ export async function deliverEmail(key?: string, holdAlerts = false): Promise<bo
     const email = JSON.parse(unseal(`email:${message.key}`, message.payload)) as Email;
     await mailProvider().send(message.key, email);
   } catch {
-    const wait = Math.min(4 * 3_600_000, 60_000 * 2 ** (message.tries - 1));
-    await finishMessage(message.key, message.tries, { nextAt: new Date(now().getTime() + wait) });
+    await finishMessage(message.key, message.tries, { nextAt: new Date(now().getTime() + retryWait(message.tries)) });
     return true;
   }
   await finishMessage(message.key, message.tries, { sentAt: now() });
@@ -29,3 +32,21 @@ export async function retryMessages(holdAlerts = false): Promise<number> {
 }
 
 export { cancelPendingAlerts as cancelAlertEmails } from "./repo";
+
+export async function queueOutgoingIntegration(key: string, kind: IntegrationMessageKind, version: string, event: unknown, sendAfter?: Date) {
+  await insertMessage(key, kind, version, seal(`integration:${key}`, JSON.stringify(event)), sendAfter ?? now());
+}
+
+export async function deliverOutgoingIntegration(
+  send: (kind: IntegrationMessageKind, version: string, event: unknown) => Promise<"sent" | "discard">, key?: string,
+) {
+  const message = await claimMessage(now(), key, false, true);
+  if (!message?.payload) return false;
+  try {
+    const outcome = await send(message.kind as IntegrationMessageKind, message.destination, JSON.parse(unseal(`integration:${message.key}`, message.payload)));
+    await finishMessage(message.key, message.tries, outcome === "sent" ? { sentAt: now() } : { payload: null });
+  } catch {
+    await finishMessage(message.key, message.tries, { nextAt: new Date(now().getTime() + retryWait(message.tries)) });
+  }
+  return true;
+}

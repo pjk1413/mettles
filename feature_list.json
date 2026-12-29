@@ -593,7 +593,7 @@
    "area": "proofs",
    "title": "Prove you control a site",
    "user_visible_behavior": "A customer shows that a site is theirs to test by adding a DNS record or a file.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F14"
    ],

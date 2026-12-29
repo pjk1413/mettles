@@ -562,7 +562,7 @@
    "area": "alerts",
    "title": "Slack and webhook alerts",
    "user_visible_behavior": "Alerts also arrive in a Slack channel or at a customer's own address.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F14"
    ],

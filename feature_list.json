@@ -303,7 +303,7 @@
    "area": "billing",
    "title": "Plans and payment",
    "user_visible_behavior": "A signed-in person picks Solo or Agency, pays, and manages the plan from Settings.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F09"
    ],

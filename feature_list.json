@@ -370,7 +370,7 @@
    "area": "watching",
    "title": "Watching",
    "user_visible_behavior": "Mettles checks each site on schedule, notices a change, makes sure it's real, and notices when it's fixed.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F11"
    ],

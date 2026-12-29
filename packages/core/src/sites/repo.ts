@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
-import { db } from "../providers";
+import { db, now } from "../providers";
 import { sites } from "./schema";
 
 export function workspaceSites(workspaceId: string) {
@@ -8,7 +8,8 @@ export function workspaceSites(workspaceId: string) {
 }
 
 export async function insertSites(workspaceId: string, domains: string[]) {
-  return db().insert(sites).values(domains.map(domain => ({ workspaceId, domain }))).returning({ id: sites.id });
+  const addedAt = now();
+  return db().insert(sites).values(domains.map(domain => ({ workspaceId, domain, addedAt }))).returning({ id: sites.id });
 }
 
 export async function deleteSites(workspaceId: string, ids: string[]) {

@@ -5,7 +5,7 @@ import { checkAuthorities, readDns } from "./dns";
 import { dnsProvider } from "./providers";
 import type { DomainFinding, DomainInput, DomainResult } from "./types";
 
-export { readDns, checkCertificate };
+export { readDns, checkCertificate, dnsProvider };
 export { domainInput, type DomainFinding, type DomainInput, type DomainResult } from "./types";
 
 export async function checkWeb(domain: string, network: Network, signal: AbortSignal) {

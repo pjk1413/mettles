@@ -1,0 +1,83 @@
+import type { MonitorKind, Signal, SiteDetail } from "@mettles/core/watching";
+import { calendarDate, dateTime, issueTitle, recordName, showReading } from "../watch-copy";
+import { setExpected } from "./actions";
+import { WatchButton } from "./watch-button";
+
+const groups: ReadonlyArray<{ title: string; kind: MonitorKind; signals: Signal[] }> = [
+  { title: "Mail records", kind: "records", signals: ["spf", "dmarc", "mx", "dkim"] },
+  { title: "DNS", kind: "records", signals: ["ns", "a", "aaaa", "cname", "txt"] },
+  { title: "Certificate", kind: "certificate", signals: ["certificate"] },
+  { title: "Redirects", kind: "web", signals: ["redirects"] },
+  { title: "Availability", kind: "web", signals: ["availability"] },
+];
+
+function readStatus(detail: SiteDetail, group: typeof groups[number], zone: string, at: Date) {
+  const { settings, problems, readings, site } = detail;
+  const monitor = settings.find(check => check.kind === group.kind);
+  if (!monitor?.enabled) return { text: "Not checked", mark: "quiet", icon: "–" };
+  const issue = problems.find(problem => group.signals.includes(problem.signal));
+  if (issue) return { text: issueTitle(issue, at), mark: "problem", icon: "!" };
+  if (monitor.lastState === "pending") return { text: "Waiting for a second check", mark: "quiet", icon: "–" };
+  const groupReadings = readings.filter(item => group.signals.includes(item.signal) && (item.signal !== "dkim" || site.dkimSelector));
+  if (!groupReadings.length) return { text: "Waiting for the first check", mark: "quiet", icon: "–" };
+  const expected = group.signals.filter(signal => signal !== "dkim" || site.dkimSelector).length;
+  if (groupReadings.length < expected || groupReadings.some(item => !item.value)) return { text: "Some results couldn’t be checked", mark: "quiet", icon: "–" };
+  const primary = groupReadings[0]?.value;
+  const problem = groupReadings.find(item => item.value && "problem" in item.value && item.value.problem);
+  if (problem) return { text: `${recordName(problem.signal)} needs a look`, mark: "quiet", icon: "–" };
+  let text = group.title === "DNS" ? "No unexpected changes" : site.dkimSelector ? "SPF, DMARC, MX and DKIM unchanged" : "SPF, DMARC and MX unchanged";
+  if (primary?.type === "certificate") text = `Valid until ${calendarDate(new Date(primary.validTo), zone)}`;
+  if (primary?.type === "redirect") text = `Visitors reach ${primary.protocol ? primary.protocol + "//" : ""}${primary.host}${primary.path === "/" ? "" : primary.path}`;
+  if (primary?.type === "availability") {
+    if (!primary.available) return { text: "The site isn’t responding normally", mark: "quiet", icon: "–" };
+    text = "Responding normally";
+  }
+  return { text, mark: "good", icon: "✓" };
+}
+
+export function SiteReadings({ detail, timeZone, at }: { detail: SiteDetail; timeZone: string; at: Date }) {
+  return <section>
+    <h2>Everything we check</h2>
+    <ul className="watch-reads">
+      {groups.map(group => {
+        const status = readStatus(detail, group, timeZone, at);
+        return <li key={group.title}><span className={`watch-mark ${status.mark}`} aria-hidden="true">{status.icon}</span>
+          <span><strong>{group.title}</strong><br />{status.text}</span></li>;
+      })}
+    </ul>
+  </section>;
+}
+
+const historyLabels = {
+  opened: "changed", fixed: "fixed", expected: "marked expected", undone: "reopened",
+  reminder: "expires soon", renewed: "renewed",
+};
+
+export function SiteHistory({ detail, timeZone }: { detail: SiteDetail; timeZone: string }) {
+  const { site, readings, changes } = detail;
+  return <section className="watch-history">
+    <h2>Recent changes</h2>
+    <ul>
+      {changes.map(({ change, signal, undoable }) => {
+        const name = recordName(signal ?? "certificate");
+        return <li key={change.id}>
+          <div>
+            <strong>{name}{signal && signal !== "certificate" && !["availability", "redirects"].includes(signal) ? " record" : ""} {historyLabels[change.kind]}</strong>
+            {change.kind === "opened" && <p><code>{showReading(change.before, timeZone)}</code> to <code>{showReading(change.after, timeZone)}</code></p>}
+            {change.kind === "fixed" && <p>Back to <code>{showReading(change.after, timeZone)}</code></p>}
+            {change.kind === "expected" && <p>You marked it expected.</p>}
+            {change.milestone && <p>{change.milestone} {change.milestone === 1 ? "day" : "days"} left</p>}
+            {change.kind === "renewed" && <p>{showReading(change.after, timeZone)}</p>}
+            {undoable && <form action={setExpected.bind(null, site.domain, true)}><input type="hidden" name="issue" value={change.issueId!} />
+              <WatchButton>Undo</WatchButton></form>}
+          </div>
+          <time dateTime={change.occurredAt.toISOString()}>{dateTime(change.occurredAt, timeZone)}</time>
+        </li>;
+      })}
+      {site.addedAt && <li><div><strong>Added to Mettles</strong>
+        <p>{readings.length ? "The first results are the starting point." : "Waiting for the first check."}</p></div>
+        <time dateTime={site.addedAt.toISOString()}>{dateTime(site.addedAt, timeZone)}</time></li>}
+    </ul>
+    {!changes.length && !site.addedAt && <p>No recent changes.</p>}
+  </section>;
+}

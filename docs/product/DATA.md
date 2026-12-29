@@ -13,8 +13,8 @@ A guide, not a contract: names may change as features land. Update this file in 
 | workspaces | workspaces | Name, time zone, owner, payment customer and current checkout. One per user | F10 |
 | billing | subscriptions, billing_events | Provider-confirmed access, paid term and grace period. Webhook event IDs are unique | F10 |
 | fake payments | fake_checkouts | Local checkout, payment and receipt state. Only the fake provider accesses it | F10 |
-| sites | sites | Unique (workspace, domain). Site pause and saved DKIM selector. A site starts out waiting for its first check | F11 |
-| watching | monitors, observations, baselines, issues, changes | A monitor schedules a group of readings on one site with `next_at` and a fenced lease. One open issue per monitor and signal. Changes keep issue transitions and certificate milestones | F12 |
+| sites | sites | Unique (workspace, domain). Site pause, saved DKIM selector and manual recheck time. A site starts out waiting for its first check | F11 |
+| watching | monitors, observations, baselines, issues, changes | A monitor schedules a group of readings on one site with `next_at`, last check time, an enable switch and a fenced lease. One open issue per monitor and signal. Changes keep issue transitions and certificate milestones | F12 |
 | alerts | alert_settings, recipients, channels | | F14, F18 |
 | links | link_pages, link_results | | F15 |
 | jobs | jobs, check_ins | | F17 |

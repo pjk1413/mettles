@@ -59,3 +59,10 @@
 - A verified fake account signed in across both signup modes. The browser checked the Origin and rejected the old cookie after reset.
 - Removing session revocation made the reset test fail. See [F09 evidence](docs/evidence/F09/README.md) for screenshots and adapter and outbox checks.
 - Next: F10 Plans and payment.
+
+### 2026-12-28: F10 Plans and payment
+- One workspace per user, with provider-confirmed Watch plans, Billing, and payment recovery.
+- `./init.sh` ran `pnpm verify` (312 tests, builds, startup checks). `pnpm e2e` passed (64 tests).
+- Stripe webhook tests reconciled all 24 delivery orders. Billing observed the paid term and the three-day grace period.
+- A limit mutation admitted all 20 requests and failed the concurrency test. See [F10 evidence](docs/evidence/F10/README.md) for the browser journey and screenshots.
+- Next: F11 Sites.

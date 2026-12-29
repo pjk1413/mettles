@@ -36,7 +36,7 @@ async function web(domain: string): Promise<Readings> {
   const available = result.availability.status === "pass";
   const down = code === "no_address" || code === "connection_refused" || code === "site_timeout" || (result.statusCode ?? 0) >= 500;
   return {
-    redirects: url && { type: "redirect", host: url.hostname, path: url.pathname, hops: result.hops.length },
+    redirects: url && { type: "redirect", host: url.hostname, path: url.pathname, hops: result.hops.length, protocol: url.protocol },
     availability: available || down ? { type: "availability", available, code, status: result.statusCode } : null,
   };
 }

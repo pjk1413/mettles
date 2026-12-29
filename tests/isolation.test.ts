@@ -28,6 +28,7 @@ const cases: Record<string, RouteCase> = {
   "/api/checks/[key]/[tool]": { method: "POST", statuses: [404] },
   "/api/launch-list": { method: "POST", data: { email: "invalid" }, statuses: [400] },
   "/api/stripe/webhook": { method: "POST", statuses: [400] },
+  "/app/sites/[domain]": { statuses: [404] },
   "/plan/fake/[id]": { statuses: [404] },
   "/plan/fake/receipt/[id]": { statuses: [404] },
   "/r/[key]": { statuses: [404] },
@@ -69,12 +70,17 @@ test("customer B cannot read or remove customer A's sites, checkout or receipt",
     // Public and capability routes must not acquire workspace access from a signed-in cookie.
     for (const [route, expected] of Object.entries(cases)) {
       const path = route === "/plan/fake/[id]" ? checkout : route === "/plan/fake/receipt/[id]" ? receipt
-        : route.replace("[key]", "missing-share-key").replace("[tool]", "mail");
+        : route.replace("[key]", "missing-share-key").replace("[tool]", "mail").replace("[domain]", domain);
       const response = await other.request.fetch(sitesOrigin + path, {
         method: expected.method ?? "GET", data: expected.data, maxRedirects: 0,
       });
       expect(expected.statuses, path).toContain(response.status());
-      if (path.startsWith("/app")) expect(await response.text(), path).not.toContain(domain);
+      if (route === "/app/sites/[domain]") {
+        // Next's 404 payload contains the URL supplied in the request, but no site data.
+        expect(await response.text(), path).not.toContain("Everything we check");
+      } else if (path.startsWith("/app")) {
+        expect(await response.text(), path).not.toContain(domain);
+      }
       await response.dispose();
     }
 

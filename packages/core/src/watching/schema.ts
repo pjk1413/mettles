@@ -1,8 +1,8 @@
 import { sql } from "drizzle-orm";
-import { index, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { sites } from "../sites/schema";
 import { workspaces } from "../workspaces/schema";
-import type { ChangeKind, Milestone, MonitorKind, Reading, Signal, Urgency } from "./types";
+import type { ChangeKind, Milestone, MonitorKind, MonitorState, Reading, Signal, Urgency } from "./types";
 
 const time = (name: string) => timestamp(name, { withTimezone: true });
 const workspaceId = () => uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" });
@@ -13,7 +13,10 @@ export const monitors = pgTable("monitors", {
   workspaceId: workspaceId(),
   siteId: uuid("site_id").notNull().references(() => sites.id, { onDelete: "cascade" }),
   kind: text().$type<MonitorKind>().notNull(),
+  enabled: boolean().notNull().default(true),
   nextAt: time("next_at").notNull(),
+  lastCheckedAt: time("last_checked_at"),
+  lastState: text("last_state").$type<MonitorState>(),
   leaseUntil: time("lease_until"),
   revision: integer().notNull().default(0),
 }, table => [
@@ -65,7 +68,8 @@ export const issues = pgTable("issues", {
 export const changes = pgTable("changes", {
   id: uuid().primaryKey().defaultRandom(),
   workspaceId: workspaceId(),
-  issueId: uuid("issue_id").notNull().references(() => issues.id, { onDelete: "cascade" }),
+  monitorId: monitorId(),
+  issueId: uuid("issue_id").references(() => issues.id, { onDelete: "cascade" }),
   kind: text().$type<ChangeKind>().notNull(),
   before: jsonb().$type<Reading>(),
   after: jsonb().$type<Reading>(),

@@ -1,0 +1,76 @@
+.watch-group { margin: 0 0 32px; }
+.watch-group h2, .watch-detail-columns h2 { margin: 0 0 12px; line-height: 1.2; }
+.watch-group ul, .watch-reads, .watch-history ul { list-style: none; padding: 0; margin: 0; }
+.watch-group ul { display: grid; gap: 10px; }
+.watch-row { display: flex; gap: 12px 18px; align-items: center; background: var(--panel); color: var(--ink); text-decoration: none; border-radius: 12px; padding: 16px 20px; }
+.watch-row.urgent, .watch-fix, .watch-remove { background: var(--alert-bg); }
+.watch-row .tool-drawing { flex: 0 0 52px; width: 52px; height: 66px; border-radius: 8px; background-color: var(--blue); background-size: auto 56px; }
+.watch-row-content { flex: 1 1 195px; min-width: 0; overflow-wrap: anywhere; }
+.watch-row-content strong, .watch-row-content span, .watch-row-content time { display: block; }
+.watch-row-content strong { font-size: 19px; line-height: 1.25; }
+.watch-row-content span, .watch-row-content time { font-size: 15px; color: var(--muted); }
+.watch-row-link { color: var(--ink); font-weight: 700; text-decoration: underline; }
+.watch-row:hover .watch-row-link { color: var(--blue); }
+.watch-calm { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 12px; background: var(--tint); border-radius: 12px; padding: 22px 26px; }
+.watch-calm > div { flex: 1 1 240px; }
+.watch-calm h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.2; }
+.watch-calm p { margin: 0; }
+.watch-calm a { font-weight: 700; display: inline-flex; min-height: 44px; align-items: center; }
+.watch-mark { display: inline-grid; place-items: center; flex: 0 0 25px; width: 25px; height: 25px; border-radius: 50%; color: var(--paper); font-weight: 800; background: var(--good); }
+.watch-mark.problem { background: var(--alert-text); }
+.watch-mark.quiet { background: var(--quiet); }
+.watch-site-calm { margin-bottom: 24px; align-items: center; }
+.watch-notice { padding: 10px 14px; background: var(--tint); border-radius: 8px; margin: 0 0 16px; max-width: fit-content; }
+.watch-fix { border-radius: 12px; padding: 26px 28px; margin: 0 0 36px; overflow-wrap: anywhere; scroll-margin-top: 16px; }
+.watch-fix h2 { font-size: 27px; line-height: 1.15; }
+.watch-fix-urgency { font-weight: 700; color: var(--alert-text); display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+.watch-fix-why { margin: 0 0 18px; max-width: 700px; }
+.watch-fix .fix-values { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 14px 0; }
+.watch-fix .fix-values > div { flex: 1 1 170px; padding: 10px 14px; border-radius: 8px; background: var(--paper); min-width: 0; }
+.watch-fix .fix-values dt { font-size: 15px; color: var(--muted); }
+.watch-fix .fix-values dd { margin: 0; white-space: pre-wrap; }
+.watch-fix .fix-steps h3 { margin: 20px 0 8px; font-size: 19px; }
+.watch-fix .fix-steps ol { margin: 0; padding-left: 24px; display: grid; gap: 6px; }
+.watch-record-parts { display: flex; flex-wrap: wrap; gap: 12px 8px; }
+.watch-record-parts > div { flex: 1 1 170px; min-width: 0; }
+.watch-record-parts code { display: block; background: var(--ink); color: var(--paper); border-radius: 6px; padding: 12px 14px; font-size: 18px; font-weight: 600; position: relative; margin-bottom: 16px; }
+.watch-record-parts code::after { content: ""; display: block; width: 3px; height: 16px; background: var(--ink); position: absolute; top: 100%; left: 18px; }
+.watch-record-parts > div:nth-child(2) code { background: var(--orange); color: var(--ink); }
+.watch-record-parts p { margin: 0; font-size: 16px; }
+.watch-actions { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+.watch-actions .copy-control { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.watch-actions .share-steps summary, .watch-remove summary { list-style: none; cursor: pointer; }
+.watch-actions .share-steps > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.watch-detail-columns { display: flex; flex-wrap: wrap; gap: 32px 44px; }
+.watch-detail-columns > section { flex: 3 1 380px; min-width: 0; }
+.watch-detail-columns > .watch-history { flex: 2 1 300px; }
+.watch-settings { margin-top: 32px; border-top: 1px solid var(--line); }
+.watch-settings form, .watch-settings .watch-remove { max-width: 480px; }
+.watch-reads li, .watch-history li { display: flex; gap: 10px 12px; border-top: 1px solid var(--line); padding: 14px 0; overflow-wrap: anywhere; }
+.watch-reads li { align-items: center; }
+.watch-history li { flex-wrap: wrap; justify-content: space-between; }
+.watch-history li > div { flex: 1 1 180px; min-width: 0; }
+.watch-history p { margin: 4px 0 0; }
+.watch-history time { font-size: 15px; color: var(--muted); }
+.watch-history form { margin-top: 8px; }
+.watch-settings > details > summary { cursor: pointer; min-height: 44px; padding: 14px 0; box-sizing: border-box; }
+.watch-settings summary h2 { display: inline; margin: 0; }
+.watch-settings > details > form:first-of-type { margin-top: 8px; }
+.watch-settings fieldset { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
+.watch-settings legend { padding: 0 0 4px; }
+.watch-settings .watch-option { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); min-height: 44px; box-sizing: border-box; }
+.watch-option input { margin: 0; width: 24px; height: 24px; accent-color: var(--blue); }
+.watch-settings label[for="watch-dkim"] { display: block; font-weight: 700; margin: 0 0 6px; }
+.watch-settings input[type="text"] { display: block; width: 100%; max-width: 300px; box-sizing: border-box; min-height: 48px; border: 1px solid var(--muted); border-radius: 8px; padding: 0 12px; font: inherit; margin: 0 0 12px; }
+.watch-pause { margin-top: 14px; }
+.watch-remove { border-radius: 10px; padding: 18px; margin-top: 20px; }
+.watch-remove h3 { margin: 0 0 6px; }
+.watch-remove p { margin: 0 0 12px; overflow-wrap: anywhere; }
+.watch-remove form { margin-top: 10px; }
+@media (max-width: 600px) {
+  .watch-row { flex-wrap: wrap; padding: 14px; }
+  .watch-row-content { flex: 1 1 140px; }
+  .watch-row-link { min-height: 30px; display: flex; align-items: center; margin-left: 0; }
+  .watch-calm { padding: 18px; }
+  .watch-fix { padding: 18px; }
+}

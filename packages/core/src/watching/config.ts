@@ -2,6 +2,7 @@ import type { MonitorKind, Signal } from "./types";
 
 export const minute = 60_000;
 export const day = 24 * 60 * minute;
+export const undoDuration = 30 * day;
 export const confirmationDelay = 4 * minute;
 export const tickLimit = 4 * minute;
 export const leaseDuration = 6 * minute;

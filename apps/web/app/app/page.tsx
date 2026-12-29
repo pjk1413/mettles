@@ -1,9 +1,9 @@
 import { env } from "@mettles/core/providers";
-import { listSites } from "@mettles/core/sites";
+import { watchOverview } from "@mettles/core/watching";
 import { Button, ButtonLink, ToolDrawing } from "@mettles/ui";
-import { redirect } from "next/navigation";
 import { billingViewer } from "../billing-viewer";
 import { signOut } from "./actions";
+import { WatchOverview } from "./watch-overview";
 import { SiteFrame } from "./sites/site-frame";
 
 const tools = [
@@ -16,7 +16,8 @@ const tools = [
 
 export default async function App() {
   const { workspaceId, workspace } = await billingViewer("/app");
-  if ((await listSites(workspaceId)).length) redirect("/app/sites");
+  const overview = await watchOverview(workspaceId);
+  if (overview.sites.length) return <WatchOverview workspaceId={workspaceId} overview={overview} timeZone={workspace.timeZone} />;
   const paid = env().PAID_SIGNUP === "1";
   return (
     <SiteFrame workspaceId={workspaceId} used={0} active="To fix">

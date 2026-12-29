@@ -6,6 +6,9 @@ const addressSignals: Signal[] = ["a", "aaaa", "cname"];
 
 export function equivalent(left: Reading | null, right: Reading | null): boolean {
   if (left?.type === "availability" && right?.type === "availability") return left.available === right.available;
+  if (left?.type === "redirect" && right?.type === "redirect") {
+    return left.host === right.host && left.path === right.path && left.hops === right.hops;
+  }
   if (left?.type === "records" && right?.type === "records") {
     return Boolean(left.problem) === Boolean(right.problem) && isDeepStrictEqual(left.values, right.values);
   }

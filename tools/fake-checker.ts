@@ -52,11 +52,19 @@ fixture.web(hostile, "/", {
 });
 fixture.web(hostile, "/missing", { status: 404 });
 
+const controlPaths = ["/dmarc/present", "/dmarc/missing", "/mx/normal", "/mx/changed", "/mx/default"];
+
 const control = enableControl ? createServer((request, response) => {
   const token = request.headers["x-checker-token"]?.toString();
   if (!sameSecret(token, process.env.CHECKER_TOKEN ?? "")) return void response.writeHead(401).end();
-  if (request.method !== "POST" || !["/dmarc/present", "/dmarc/missing"].includes(request.url ?? "")) {
+  if (request.method !== "POST" || !controlPaths.includes(request.url ?? "")) {
     return void response.writeHead(404).end();
+  }
+  if (request.url?.startsWith("/mx/")) {
+    const name = "alpha.example";
+    const exchange = request.url === "/mx/changed" ? "gamma.example" : request.url === "/mx/normal" ? "beta.example" : ".";
+    fixture.dns(name, "MX", { answers: [{ name, type: "MX", data: { preference: exchange === "." ? 0 : 10, exchange } }] });
+    return void response.writeHead(204).end();
   }
   const name = "_dmarc.alpha.example";
   fixture.dns(name, "TXT", { answers: request.url === "/dmarc/present" ? [{

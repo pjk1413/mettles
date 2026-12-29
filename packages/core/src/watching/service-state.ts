@@ -8,7 +8,8 @@ import type { ChangeKind, Milestone, Reading, Signal, Urgency } from "./types";
 
 export function recordChange(issue: WatchIssue, kind: ChangeKind, at: Date, after: Reading | null = issue.after, milestone?: Milestone) {
   return addChange({
-    workspaceId: issue.workspaceId, issueId: issue.id, kind, before: issue.before, after,
+    workspaceId: issue.workspaceId, monitorId: issue.monitorId, issueId: issue.id, kind,
+    before: kind === "fixed" || kind === "undone" ? issue.after : issue.before, after,
     urgency: issue.urgency, occurredAt: at, milestone,
   });
 }
@@ -55,6 +56,10 @@ export async function recordReading(work: ClaimedMonitor, signal: Signal, value:
       });
     }
     const open = await openIssueFor(workspaceId, monitorId, signal);
+    if (changed && state.value?.type === "certificate" && value.type === "certificate" &&
+      Date.parse(value.validTo) > Date.parse(state.value.validTo)) {
+      await addChange({ workspaceId, monitorId, kind: "renewed", before: state.value, after: value, urgency: "this_week", occurredAt: at });
+    }
     if (open) {
       await updateIssue(workspaceId, open.id, { closedAt: at, closedAs: "fixed" });
       await recordChange(open, "fixed", at, value);

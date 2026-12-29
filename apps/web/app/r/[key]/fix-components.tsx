@@ -48,9 +48,9 @@ export function Steps({ title = "How to fix it", steps }: { title?: string; step
   return steps.length ? <div className="fix-steps"><h3>{title}</h3><ol>{steps.map(step => <li key={step}>{step}</li>)}</ol></div> : null;
 }
 
-export function ShareSteps({ title, steps, link, record }: { title: string; steps: readonly string[]; link: string; record?: string }) {
+export function ShareSteps({ title, steps, link, record }: { title: string; steps: readonly string[]; link?: string; record?: string }) {
   if (!steps.length) return null;
-  const text = Buffer.from([title, "", ...steps.map((step, index) => `${index + 1}. ${step}`), ...(record ? ["", record] : []), "", link].join("\n")).toString("utf8");
+  const text = Buffer.from([title, "", ...steps.map((step, index) => `${index + 1}. ${step}`), ...(record ? ["", record] : []), ...(link ? ["", link] : [])].join("\n")).toString("utf8");
   const subject = Buffer.from(title).toString("utf8");
   const href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
   return (

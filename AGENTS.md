@@ -64,4 +64,4 @@ Settings live in `.env.local` (copied from `.env.example`). Read them in code on
 ## Current work
 Six lines at most: what is done, what is next, what is blocked.
 
-12 of 25 features are passing. Scheduled checks confirm changes, track recovery and certificate reminders, and retain history to the plan’s limit. Next: **F13 To fix and site pages**.
+13 of 25 features are passing. To fix groups confirmed issues by urgency, and site pages show repairs, history, and monitoring settings. Next: **F14 Email alerts**.

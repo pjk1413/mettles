@@ -194,7 +194,7 @@ it("trims matches and closed history daily to each plan, preserving open issues 
     }
     const longAgo = new Date(time - 367 * day);
     const issue = await newIssue({ workspaceId, monitorId, signal: "mx", before: null, after: { type: "records", values: [] }, openedAt: longAgo, closedAt: longAgo, urgency: "now" });
-    await addChange({ workspaceId, issueId: issue.id, kind: "opened", urgency: "now", occurredAt: longAgo });
+    await addChange({ workspaceId, monitorId, issueId: issue.id, kind: "opened", urgency: "now", occurredAt: longAgo });
     await newIssue({ workspaceId, monitorId, signal: "txt", before: null, after: { type: "records", values: [] }, openedAt: longAgo, urgency: "this_week" });
     await db().insert(baselines).values({ workspaceId, monitorId, signal: "a", value: { type: "records", values: ["1"] }, firstSeen: longAgo });
   }

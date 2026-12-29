@@ -5,7 +5,7 @@ import { claimMonitors, lockClaim, schedule, type ClaimedMonitor } from "./repo"
 import { historyDue, lockedHistoryPlan, trimHistory } from "./repo-history";
 import { readMonitor } from "./service-readings";
 import { recordReading } from "./service-state";
-import type { Readings } from "./types";
+import type { MonitorState, Readings } from "./types";
 
 const batchSize = 8;
 
@@ -18,7 +18,17 @@ function nextRegularRun(work: ClaimedMonitor, at: Date): Date {
   return new Date(slot > ms ? slot : slot + spacing);
 }
 
-async function runMonitor(work: ClaimedMonitor): Promise<boolean> {
+function monitorState(work: ClaimedMonitor, readings: Readings, confirmAt: Date | null): MonitorState {
+  if (confirmAt) return "pending";
+  const required = signals[work.kind].filter(signal => signal !== "dkim" || work.dkimSelector);
+  const values = required.map(signal => readings[signal]);
+  if (values.some(value => !value)) return "unknown";
+  if (values.some(value => value && (("problem" in value && value.problem) ||
+    (value.type === "availability" && !value.available)))) return "problem";
+  return "known";
+}
+
+export async function runMonitor(work: ClaimedMonitor) {
   let readings: Readings = {};
   try {
     readings = await readMonitor[work.kind](work.domain, work.dkimSelector ?? undefined);
@@ -27,14 +37,14 @@ async function runMonitor(work: ClaimedMonitor): Promise<boolean> {
   }
   return transaction(async () => {
     const at = await lockClaim(work);
-    if (!at) return false;
+    if (!at) return null;
     let confirmAt: Date | null = null;
     for (const signal of signals[work.kind]) {
       const retryAt = await recordReading(work, signal, readings[signal] ?? null, at);
       if (retryAt && (!confirmAt || retryAt < confirmAt)) confirmAt = retryAt;
     }
-    await schedule(work.workspaceId, work.id, confirmAt ?? nextRegularRun(work, at));
-    return true;
+    await schedule(work.workspaceId, work.id, confirmAt ?? nextRegularRun(work, at), at, monitorState(work, readings, confirmAt));
+    return readings;
   });
 }
 

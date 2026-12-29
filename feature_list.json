@@ -399,7 +399,7 @@
    "area": "watching",
    "title": "To fix and site pages",
    "user_visible_behavior": "A customer sees every open problem in one list, opens the fix in one click, and finds everything about a site on one page.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F12"
    ],
@@ -420,8 +420,12 @@
     "Settings on the page: choose what is checked, add a DKIM selector, pause alerts, and remove the site with its warning.",
     "A Playwright journey changes a fixture MX record, runs ticks, opens the problem from To fix, restores the record, checks now, and sees it move to recent changes."
    ],
-   "evidence": [],
-   "notes": "Rows for links, headers, forms and jobs show once their features land."
+   "evidence": [
+    "pnpm verify: 347 tests passed, builds and startup checks",
+    "pnpm e2e: 76 browser tests passed",
+    "docs/evidence/F13/README.md"
+   ],
+   "notes": "Rows for links, headers, forms and jobs show once their features land. Site-wide manual rechecks are limited to once a minute. Expected changes can be undone for 30 days while the accepted baseline stays current. Review: 12/12."
   },
   {
    "id": "F14",

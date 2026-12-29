@@ -5,6 +5,7 @@ import { sites } from "../sites/schema";
 import { workspaces } from "../workspaces/schema";
 import { monitorKinds } from "./config";
 import { monitors } from "./schema";
+import type { MonitorState } from "./types";
 
 export async function addSiteMonitors(workspaceId: string, siteIds: string[], at: Date) {
   if (siteIds.length) await db().insert(monitors).values(siteIds.flatMap(siteId =>
@@ -17,14 +18,16 @@ const subscriptionJoin = eq(subscriptions.workspaceId, monitors.workspaceId);
 const monitorKey = (workspaceId: string, monitorId: string) =>
   and(eq(monitors.workspaceId, workspaceId), eq(monitors.id, monitorId));
 
-export async function claimMonitors(at: Date, leaseUntil: Date, limit: number) {
+export async function claimMonitors(
+  at: Date, leaseUntil: Date, limit: number, requested?: { workspaceId: string; monitorId: string },
+) {
   return transaction(async () => {
     const candidates = await db().select({ monitor: monitors, domain: sites.domain, dkimSelector: sites.dkimSelector })
       .from(monitors).innerJoin(sites, siteJoin).innerJoin(subscriptions, subscriptionJoin)
       .where(and(
-        lte(monitors.nextAt, at),
+        requested ? monitorKey(requested.workspaceId, requested.monitorId) : lte(monitors.nextAt, at),
         or(isNull(monitors.leaseUntil), lte(monitors.leaseUntil, at)),
-        isNull(sites.pausedAt),
+        isNull(sites.pausedAt), eq(monitors.enabled, true),
         workingThrough(at),
       )).orderBy(asc(monitors.nextAt), asc(monitors.id)).limit(limit)
       .for("update", { of: monitors, skipLocked: true });
@@ -55,13 +58,13 @@ export async function lockClaim(work: ClaimedMonitor) {
     .innerJoin(sites, siteJoin).innerJoin(subscriptions, subscriptionJoin)
     .where(and(
       monitorKey(work.workspaceId, work.id), eq(monitors.revision, work.revision),
-      isNull(sites.pausedAt), workingThrough(at),
+      isNull(sites.pausedAt), eq(monitors.enabled, true), workingThrough(at),
     )).for("update", { of: monitors });
   return current ? at : null;
 }
 
-export async function schedule(workspaceId: string, monitorId: string, nextAt: Date) {
-  await db().update(monitors).set({ nextAt, leaseUntil: null }).where(monitorKey(workspaceId, monitorId));
+export async function schedule(workspaceId: string, monitorId: string, nextAt: Date, lastCheckedAt: Date, lastState: MonitorState) {
+  await db().update(monitors).set({ nextAt, lastCheckedAt, lastState, leaseUntil: null }).where(monitorKey(workspaceId, monitorId));
 }
 
 export async function lockMonitor(workspaceId: string, monitorId: string) {

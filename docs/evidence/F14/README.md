@@ -7,6 +7,7 @@
 - Overlapping workers queued each change once. A failed provider attempt was retried. A simulated stop after the fake provider accepted the email reused the same key and left one delivered copy.
 - Quiet hours deferred weekly alerts across midnight and both occurrences of a repeated clock hour. Urgent mail went out at once. Held recoveries and new issues went out together. A problem that recovered before any email was sent produced no recovery notice. Disabling the quiet hold queued two emails where the test expected only the urgent one. The hold was restored.
 - When two of three monitored sites went down together, the worker logged the failure count, held alert retries, and rescheduled by the next five-minute tick. An older sample did not release the hold. The next known recovery produced no email. One confirmed outage among the three queued normally.
+- The GitHub run starts with no `.cache` directory. The fake-mail suite now creates its fixture directory before running. All eight alert delivery tests passed locally with an absent `.cache`.
 - Compared the Alerts settings and three email layouts with their approved references. The email captures are 390 px on phone and 680 px on desktop.
 
 | Screen | Phone | Desktop |

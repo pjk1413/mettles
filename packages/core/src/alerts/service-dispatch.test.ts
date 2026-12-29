@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { eq, inArray } from "drizzle-orm";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -33,6 +33,7 @@ beforeEach(async () => {
   setClock(() => new Date(time));
   workspace = await watchWorkspace("agency");
   addresses = [];
+  await mkdir(".cache", { recursive: true });
   directory = await mkdtemp(resolve(".cache/F14-mail-"));
   sink = mail.fakeMail(directory);
   send = vi.fn<mail.MailProvider["send"]>(sink.send);
@@ -41,7 +42,7 @@ beforeEach(async () => {
 afterEach(async () => {
   await workspace.remove();
   if (addresses.length) await db().delete(messages).where(inArray(messages.destination, addresses));
-  await rm(directory, { recursive: true, force: true });
+  if (directory) await rm(directory, { recursive: true, force: true });
   resetClock();
   vi.restoreAllMocks();
 });

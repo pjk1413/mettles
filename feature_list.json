@@ -434,7 +434,7 @@
    "area": "alerts",
    "title": "Email alerts",
    "user_visible_behavior": "When something breaks, the right people get one clear email, and another when it's fixed.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F13"
    ],

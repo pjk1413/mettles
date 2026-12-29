@@ -65,7 +65,7 @@ fixture.web(hostile, "/", {
 fixture.web(hostile, "/missing", { status: 404 });
 
 const controlPaths = [
-  "/dmarc/present", "/dmarc/missing", "/mx/normal", "/mx/changed", "/mx/default",
+  "/dmarc/present", "/dmarc/missing", "/dmarc/unavailable", "/mx/normal", "/mx/changed", "/mx/default",
   "/links-watch/normal", "/links-watch/broken", "/links-watch/unavailable",
   "/security/normal", "/security/weakened", "/security/default",
 ];
@@ -170,7 +170,7 @@ const control = enableControl ? createServer((request, response) => {
     return void response.writeHead(204).end();
   }
   const name = "_dmarc.alpha.example";
-  fixture.dns(name, "TXT", { answers: request.url === "/dmarc/present" ? [{
+  fixture.dns(name, "TXT", request.url === "/dmarc/unavailable" ? { rcode: 2 } : { answers: request.url === "/dmarc/present" ? [{
     name, type: "TXT", data: [Buffer.from("v=DMARC1; p=reject; rua=mailto:dmarc@alpha.example")],
   }] : [] });
   response.writeHead(204).end();

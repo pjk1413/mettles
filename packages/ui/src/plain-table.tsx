@@ -10,7 +10,7 @@ export function PlainTable({ label, columns, rows }: {
     <table aria-label={label} className="plain-table" role="table">
       <thead role="rowgroup">
         <tr role="row">{columns.map((heading, index) => (
-          <th key={index} scope="col" role="columnheader" aria-label={heading || "Feature"}>{heading}</th>
+          <th key={index} scope="col" role="columnheader">{heading || <span className="screen-reader-text">Feature</span>}</th>
         ))}</tr>
       </thead>
       <tbody role="rowgroup">

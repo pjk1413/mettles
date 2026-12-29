@@ -17,6 +17,8 @@ import { SiteHistory, SiteReadings } from "./site-readings";
 import { SiteSettings } from "./site-settings";
 import "../watching.css";
 
+const mailSignals = ["mx", "spf", "dmarc", "dkim"];
+
 const messages: Record<string, string> = {
   closed: "The issue is fixed.",
   still_here: "The issue is still there.",
@@ -57,13 +59,20 @@ export default async function SitePage({ params, searchParams }: {
   const timeZone = workspace.timeZone;
   const overdue = jobs.filter(({ job }) => job.lateDueAt);
   const formIssues = forms.filter(({ form }) => form.issueAt);
+  const lastChange = detail.changes[0];
+  const noticeTitle = message === "expected" ? "Got it"
+    : message === "closed" && lastChange?.change.kind === "fixed" && mailSignals.includes(lastChange.signal ?? "")
+      && !detail.problems.some(issue => mailSignals.includes(issue.signal))
+      ? "Mail is back to normal" : null;
   return (
     <SiteFrame workspaceId={workspaceId} used={detail.siteCount}>
       <a className="back-to-sites" href="/app/sites">All sites</a>
       <div className="site-heading"><h1>{detail.site.domain}</h1>
         {plan === "agency" && <ButtonLink href={`/app/reports?site=${detail.site.id}`} variant="outline">Create client report</ButtonLink>}
       </div>
-      {notice && <p className="watch-notice" role="status">{notice}</p>}
+      {notice && (noticeTitle ? <div className="watch-notice">
+        <strong>{noticeTitle}</strong><div role="status">{notice}</div>
+      </div> : <p className="watch-notice" role="status">{notice}</p>)}
       {detail.site.pausedAt && message !== "paused" && <p className="watch-notice">Checks and alerts are paused for this site.</p>}
       {overdue.map(({ job }) => <JobIssue key={job.id} job={job} timeZone={timeZone} mode="site" />)}
       {formIssues.map(({ form }) => <FormIssue key={form.id} form={form} domain={domain} timeZone={timeZone} fromSite />)}

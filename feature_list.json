@@ -727,7 +727,7 @@
    "area": "quality",
    "title": "Every state, phone and keyboard",
    "user_visible_behavior": "Every page behaves on a phone, with a keyboard, and when something is empty, loading or broken.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F15",
     "F16",
@@ -744,8 +744,15 @@
     "Screenshots of every screen in design/README.md at both widths are saved and compared with design/images. Real differences are fixed; the rest are listed with a reason.",
     "A crawl of every link and button on every page finds no dead ends, and every bracketed text matches pending-text.json."
    ],
-   "evidence": [],
-   "notes": "Fix what this finds in place. New ideas go to the tracker."
+   "evidence": [
+    "pnpm verify: pass (435 tests, builds and startup checks)",
+    "pnpm e2e: 102 passed across phone and desktop",
+    "docs/evidence/F23/README.md",
+    "docs/evidence/F23/states.md",
+    "docs/evidence/F23/screens.md",
+    "docs/evidence/F23/interactions.md"
+   ],
+   "notes": "Fix what this finds in place. New ideas go to the tracker. The matrix includes long site and job names, axe, responsive layout and live navigation. The screen index contains all 69 designs at both widths. Review: 12/12."
   },
   {
    "id": "F24",

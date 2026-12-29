@@ -27,7 +27,7 @@ export default async function Jobs({ searchParams }: { searchParams: Promise<{ m
       ])} />
     </section>}
     <Panel tone="tint" className="job-empty">
-      <h2>Connect a job with one line</h2>
+      <h2>{items.length ? "Connect a job with one line" : "No jobs yet"}</h2>
       <p>Add the check-in command to the end of your script. Save a job to get its private address.</p>
       <code>curl -fsS https://mettles.dev/ping/your-job-key</code>
     </Panel>

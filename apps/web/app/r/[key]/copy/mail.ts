@@ -82,7 +82,7 @@ export const mailText: Record<string, FindingText> = {
     title: "DMARC reports have no destination", why: "Without rua, receivers have no address to send aggregate reports.",
     steps: ["Choose a mailbox that can receive aggregate reports.", "Add it to rua in the DMARC record."],
   },
-  dmarc_lookup_unknown: { title: "DMARC couldn't be checked", why: "The domain's name servers didn't give a complete answer." },
+  dmarc_lookup_unknown: { title: "We couldn't check DMARC", why: "The domain's name servers didn't give a complete answer." },
   dmarc_valid: { title: "DMARC passed", why: "A readable policy and a reporting destination were found." },
   dkim_needs_selector: { title: "DKIM: not checked", why: "Your mail provider's DKIM settings show the selector. It's often a short word such as s1." },
   dkim_missing: {

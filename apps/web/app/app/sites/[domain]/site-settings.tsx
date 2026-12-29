@@ -12,7 +12,7 @@ export function SiteSettings({ detail, expanded }: { detail: SiteDetail; expande
   const { site, settings } = detail;
   const domain = site.domain;
   return (
-    <aside id="site-settings" className="watch-settings">
+    <aside id="site-settings" className="watch-settings" aria-label="Settings for this site">
       <details open={expanded || undefined}>
         <summary><h2>Settings for this site</h2></summary>
         <form action={saveSettings.bind(null, domain)}>
@@ -39,6 +39,7 @@ export function SiteSettings({ detail, expanded }: { detail: SiteDetail; expande
           <details>
             <summary className="button button-outline">Remove site</summary>
             <form action={removeThisSite.bind(null, domain)}>
+              <h3>Remove {domain}?</h3>
               <Button variant="dark" type="submit">Remove this site now</Button>
             </form>
           </details>

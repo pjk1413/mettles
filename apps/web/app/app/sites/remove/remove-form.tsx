@@ -22,7 +22,7 @@ export function RemoveForm({ sites, toFit }: { sites: { id: string; domain: stri
       </fieldset>
       <div>
         <Panel>
-          <h2 role="status">{selected} selected</h2>
+          <h2><span role="status">{selected} selected</span></h2>
           {toFit > 0 && <p>{remaining ? `Choose ${remaining} more to fit the Solo plan.` : "This selection fits the Solo plan."}</p>}
           {message && <p role="alert">{message}</p>}
           <details>

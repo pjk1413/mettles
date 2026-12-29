@@ -64,6 +64,7 @@ test("adds 50 sites, shows the phone menu and dashboard filters, and removes a s
 
   await page.goto(sitesOrigin + "/app/sites/add");
   await reviewSites(page, "https://SITE-01.example/about\nsite-51.example");
+  await expect(page.getByRole("heading", { name: "You've used all 50 sites" })).toBeVisible();
   await expect(page.getByText("Already added", { exact: true })).toBeVisible();
   await expect(page.getByRole("main").getByRole("alert")).toHaveText("Only 0 more sites fit on your plan. Nothing was added.");
   await page.goto(sitesOrigin + "/app/settings/billing");

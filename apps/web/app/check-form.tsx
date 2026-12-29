@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@mettles/ui";
-import { useActionState, useId } from "react";
+import { useActionState, useEffect, useId, useRef } from "react";
 import { waitText } from "./check-copy";
 import { submitFreeCheck } from "./free-check-action";
 
@@ -10,10 +10,14 @@ export function CheckForm({ domain = "", button = "Run free checks", id, destina
 }) {
   const [state, action, pending] = useActionState(submitFreeCheck, {});
   const message = useId();
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (state.error === "invalid") field.current?.focus();
+  }, [state]);
   return (
     <form id={id} className="check-form" action={action} noValidate>
       {destination && <input type="hidden" name="destination" value={destination} />}
-      <input aria-label="Your domain" name="domain" type="text" placeholder="northpine.example" defaultValue={state.domain ?? domain}
+      <input ref={field} aria-label="Your domain" name="domain" type="text" placeholder="northpine.example" defaultValue={state.domain ?? domain}
         maxLength={1024} required aria-invalid={state.error === "invalid"} aria-describedby={state.error ? message : undefined} />
       <Button type="submit" disabled={pending}>{button}</Button>
       {state.error && <div role="alert" id={message} className="check-message">

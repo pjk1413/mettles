@@ -130,3 +130,10 @@
 - The worker found a proof, emailed the owner and kept their proof active until two weekly misses. The opposite workspace kept its separately proved status.
 - Removing the parent TXT lookup made the regression fail. The lookup was restored. Reviewed 12/12. See [F19 evidence](docs/evidence/F19/README.md) for six screen captures.
 - Next: F20 Form tests.
+
+### 2026-12-29: F20 Form tests
+- Proved sites can send daily marked test leads, show delivery history, and alert after two missed leads.
+- Verified HTML compatibility, the proof gate, signed mail, the confirmation retry and recovery, and a lost send acknowledgement.
+- 424 verification tests and 90 browser tests passed. Compared 14 captures with the approved designs.
+- Mutation verified the arrival deadline. Fresh review scored 12/12. [Evidence](../../evidence/F20/README.md).
+- Next: F21 Client reports.

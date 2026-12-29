@@ -31,10 +31,10 @@ export default async function AlertLinkPage({ params }: { params: Promise<{ key:
   }
   return <>
     <PublicHeader />
-    <PublicSection>
+    <main><PublicSection>
       <h1>{info.title}</h1>
       <p>{info.text}</p>
       <AlertLinkForm action={submit} button={info.button} />
-    </PublicSection>
+    </PublicSection></main>
   </>;
 }

@@ -6,5 +6,5 @@ import "./jobs.css";
 
 export async function JobFrame({ workspaceId, children }: { workspaceId: string; children: ReactNode }) {
   const [plan, usage] = await Promise.all([workspacePlan(workspaceId), workspaceUsage(workspaceId)]);
-  return <div className="sites-frame"><WorkspaceFrame active="Jobs" used={usage.sites} limit={plans[plan].limits.sites}>{children}</WorkspaceFrame></div>;
+  return <div className="sites-frame job-frame"><WorkspaceFrame active="Jobs" used={usage.sites} limit={plans[plan].limits.sites}>{children}</WorkspaceFrame></div>;
 }

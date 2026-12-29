@@ -2,7 +2,7 @@
 
 import type { SiteLine } from "@mettles/core/sites";
 import { Button, Panel } from "@mettles/ui";
-import { useActionState, useRef } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { submitSites } from "./actions";
 
 function SitePreviewLine({ line }: { line: SiteLine }) {
@@ -20,10 +20,14 @@ function SitePreviewLine({ line }: { line: SiteLine }) {
   );
 }
 
-export function SiteBatch() {
+export function SiteBatch({ limit }: { limit: number }) {
   const [state, action, pending] = useActionState(submitSites, { raw: "" });
   const form = useRef<HTMLFormElement>(null);
+  const reviewTitle = useRef<HTMLHeadingElement>(null);
   const preview = state.preview;
+  useEffect(() => {
+    if (preview) reviewTitle.current?.focus();
+  }, [preview]);
   const ready = preview?.lines.filter(line => line.status === "ready").length ?? 0;
   const invalid = preview?.lines.filter(line => line.status === "invalid").length ?? 0;
   const existing = (preview?.lines.length ?? 0) - ready - invalid;
@@ -41,7 +45,7 @@ export function SiteBatch() {
         </div>
         {preview && (
           <section aria-labelledby="site-preview">
-            <h2 id="site-preview">{ready} ready, {invalid} to correct{existing > 0 && `, ${existing} already listed`}</h2>
+            <h2 id="site-preview" ref={reviewTitle} tabIndex={-1}>{ready} ready, {invalid} to correct{existing > 0 && `, ${existing} already listed`}</h2>
             <ul className="site-preview">{preview.lines.map((line, index) => <SitePreviewLine key={index} line={line} />)}</ul>
           </section>
         )}
@@ -49,7 +53,8 @@ export function SiteBatch() {
       {state.error && <p role="alert" className="site-error">{state.error}</p>}
       {over && <Panel tone="alert" className="site-limit">
         <p>Add sites</p>
-        <h2><span className="site-mark alert" aria-hidden="true">!</span> These sites won&apos;t fit yet</h2>
+        <h2><span className="site-mark alert" aria-hidden="true">!</span> {limit > 0 && preview?.room === 0 && !preview.tooMany
+          ? `You've used all ${limit} sites` : "These sites won't fit yet"}</h2>
         <p role="alert">{preview?.tooMany ? "Paste up to 50 domains at a time." : `Only ${preview?.room} more ${preview?.room === 1 ? "site fits" : "sites fit"} on your plan. Nothing was added.`}</p>
       </Panel>}
       <div className="site-actions">

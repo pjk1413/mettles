@@ -15,3 +15,4 @@ Things noticed but deliberately not built. One line each. Patrick decides what b
 | 2026-12-29 | F20 | Provide navigation for older form runs within retained plan history. |
 | 2026-12-29 | F22 | Attribute historical alert delivery metadata left behind by an already-removed recipient when its original workspace can be established. |
 | 2026-12-29 | F22 | Cancel passive checker requests already in flight when a workspace is deleted. Their results currently have nowhere to persist after deletion. |
+| 2026-12-29 | F23 | Redact query parameters in framework-level diagnostics when a request fails before it can load the page. |

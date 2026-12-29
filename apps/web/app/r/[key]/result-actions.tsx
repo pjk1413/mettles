@@ -20,7 +20,7 @@ export function CopyText({ text, label, fullLink = false, variant = "dark" }: {
   }
   return (
     <span className="copy-control">
-      <Button variant={variant} onClick={copy}>{label}</Button>
+      <Button type="button" variant={variant} onClick={copy}>{label}</Button>
       {message && <span role="status">{message}</span>}
     </span>
   );

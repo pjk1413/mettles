@@ -1,9 +1,9 @@
 import { now } from "@mettles/core/providers";
 import { watchOverview } from "@mettles/core/watching";
 import { Button, ButtonLink, PlainTable } from "@mettles/ui";
-import { billingViewer } from "../../billing-viewer";
-import { SiteFrame } from "./site-frame";
-import { issueTitle } from "./watch-copy";
+import { billingViewer } from "../../../billing-viewer";
+import { SiteFrame } from "../site-frame";
+import { issueTitle } from "../watch-copy";
 
 export const metadata = { title: "Sites | Mettles" };
 

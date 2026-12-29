@@ -3,7 +3,7 @@
 ## Current verified state
 - Start: `./init.sh`, then `pnpm dev` (site), `pnpm dev:worker`, `pnpm dev:checker`.
 - Verify: `pnpm verify && pnpm e2e`.
-- 22 of 25 features are passing. Next: F23 Every state, phone and keyboard.
+- 23 of 25 features are passing. Next: F24 Ready to deploy.
 - Blocked: nothing.
 
 ## Waiting for Patrick
@@ -11,6 +11,13 @@ Nothing blocks the build. Before paid launch: the bracketed text, and a person t
 
 ## Session log
 Newest first. Keep the last three here; move older ones to `docs/history/progress.md`.
+
+### 2026-12-29: F23 Every state, phone and keyboard
+- Audited all implemented pages at three widths and verified the main keyboard journeys and approved states.
+- Audited 52 page patterns and 65 instances at 320, 390 and 1280 px. Fixed long-name wrapping, undersized targets, and inaccessible labels and landmarks.
+- Keyboard journeys and every approved state have browser proof. Compared 138 captures for all 69 screens.
+- 435 verification tests and 102 browser tests passed. The table-header mutation was caught by axe. Fresh review scored 12/12. [Evidence](../../evidence/F23/README.md).
+- Next: F24 Ready to deploy.
 
 ### 2026-12-29: F22 Account settings and leaving
 - Customers can update account details, confirm an email change, export their data and delete their workspace.
@@ -25,10 +32,3 @@ Newest first. Keep the last three here; move older ones to `docs/history/progres
 - 428 verification tests and 92 browser tests passed. Compared six screen captures and inspected the 24 printed table rows on both paper sizes.
 - Mutation verified the public Agency gate. Fresh review scored 12/12. [Evidence](../../evidence/F21/README.md).
 - Next: F22 Account settings and leaving.
-
-### 2026-12-29: F20 Form tests
-- Proved sites can send daily marked test leads, show delivery history, and alert after two missed leads.
-- Verified HTML compatibility, the proof gate, signed mail, the confirmation retry and recovery, and a lost send acknowledgement.
-- 424 verification tests and 90 browser tests passed. Compared 14 captures with the approved designs.
-- Mutation verified the arrival deadline. Fresh review scored 12/12. [Evidence](../../evidence/F20/README.md).
-- Next: F21 Client reports.

@@ -151,6 +151,7 @@ test("undoes an accepted change, saves site choices and a selector, pauses, resu
     await capture(page, info, "SiteOak");
     await page.getByRole("button", { name: "This was expected" }).click();
     await expect(page.getByRole("status")).toHaveText("Change marked as expected. You can undo this in Recent changes.");
+    await expect(page.getByText("Got it", { exact: true })).toBeVisible();
     await expect(page.getByText("Nothing needs you on this site", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Undo", exact: true }).click();
     await expect(page.getByRole("heading", { name: "The DMARC record was removed" })).toBeVisible();
@@ -173,6 +174,7 @@ test("undoes an accepted change, saves site choices and a selector, pauses, resu
     await expect(page.getByRole("status")).toHaveText("Checks and alerts have resumed for this site.");
     await expect(page.getByText(`This stops all checks for ${domain} and deletes its history.`)).toBeVisible();
     await page.getByText("Remove site", { exact: true }).click();
+    await expect(page.getByRole("heading", { name: `Remove ${domain}?`, exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Remove this site now" }).click();
     await expect(page).toHaveURL(sitesOrigin + "/app/sites");
     await expect(page.getByText("No sites yet.", { exact: true })).toBeVisible();

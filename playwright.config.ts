@@ -44,5 +44,8 @@ export default defineConfig({
     server("pnpm --filter @mettles/web start", 4418, "/api/health", {
       PAID_SIGNUP: "1", WEB_URL: "http://localhost:4418",
     }),
+    server("pnpm --filter @mettles/web start", 4419, "/robots.txt", {
+      WEB_URL: "http://localhost:4419", DATABASE_URL: "postgres://fixture:fixture@127.0.0.1:1/unavailable",
+    }),
   ],
 });

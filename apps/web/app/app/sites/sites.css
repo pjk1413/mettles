@@ -39,7 +39,7 @@
 .site-removal .panel p { margin: 0 0 12px; }
 .site-removal .panel p:last-child { margin-bottom: 0; }
 .site-removal [role="status"] { font-weight: 700; }
-.back-to-sites { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 10px; }
+.back-to-sites { display: inline-flex; align-items: center; max-inline-size: 100%; min-height: 44px; margin-bottom: 10px; overflow-wrap: anywhere; }
 .billing-content code { font: 400 15px/1.55 var(--mono); overflow-wrap: anywhere; }
 
 .site-limit { max-width: 480px; margin-top: 18px; }
@@ -50,3 +50,8 @@
 @media (max-width: 760px) {
   .sites-frame .billing-side { padding-bottom: 16px; }
 }
+
+.site-list-loading { max-width: 440px; margin: 28px auto; padding: 22px; border-radius: 12px; background: var(--panel); }
+.site-list-loading h1 { font-size: 21px; margin: 0; }
+.site-list-loading span { display: block; margin-top: 12px; height: 12px; background: var(--line); border-radius: 4px; }
+.site-list-loading span:nth-child(2) { width: 78%; }

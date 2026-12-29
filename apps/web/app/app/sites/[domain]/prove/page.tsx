@@ -44,6 +44,7 @@ export default async function ProvePage({ params, searchParams }: {
   const fileAddress = `https://${domain}/.well-known/mettles.txt`;
   const active = proof.status === "proved";
   const notice = active && message === "missing" ? "This check found neither proof method. Two scheduled misses are needed before proof ends."
+    : message === "missing" ? "We didn’t find the record or file. Check the name and value, then try again."
     : typeof message === "string" && Object.hasOwn(messages, message) ? messages[message] : null;
   const heading = active ? "Site proved" : proof.status === "expired" ? "The first checks ended"
     : proof.status === "lost" ? "Proof of control expired" : "Not found yet";

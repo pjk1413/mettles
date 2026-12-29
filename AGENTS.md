@@ -64,4 +64,4 @@ Settings live in `.env.local` (copied from `.env.example`). Read them in code on
 ## Current work
 Six lines at most: what is done, what is next, what is blocked.
 
-22 of 25 features are passing. Customers can update account details, confirm an email change, export their data and delete their workspace. Next: **F23 Every state, phone and keyboard**.
+23 of 25 features are passing. Audited all implemented pages at three widths and verified the main keyboard journeys and approved states. Next: **F24 Ready to deploy**.

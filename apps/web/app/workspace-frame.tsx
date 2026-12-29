@@ -6,7 +6,7 @@ const destinations = [
   ["/app/sites", "Sites"],
   ["/app/jobs", "Jobs"],
   ["/app/reports", "Reports"],
-  ["/app/settings/billing", "Settings"],
+  ["/app/settings/alerts", "Settings"],
 ] as const;
 
 type Section = (typeof destinations)[number][1];

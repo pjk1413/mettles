@@ -1,5 +1,6 @@
 import { and, count, eq } from "drizzle-orm";
 import { users } from "../accounts/schema";
+import { alertRecipients } from "../alerts/schema";
 import { db } from "../providers";
 import { sites } from "../sites/schema";
 import { workspaces } from "../workspaces/schema";
@@ -45,5 +46,10 @@ export async function hasWorkspace(workspaceId: string) {
 
 export async function countSites(workspaceId: string): Promise<number> {
   const [row] = await db().select({ count: count() }).from(sites).where(eq(sites.workspaceId, workspaceId));
+  return row!.count;
+}
+
+export async function countRecipients(workspaceId: string): Promise<number> {
+  const [row] = await db().select({ count: count() }).from(alertRecipients).where(eq(alertRecipients.workspaceId, workspaceId));
   return row!.count;
 }

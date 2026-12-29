@@ -8,6 +8,13 @@ const time = (name: string) => timestamp(name, { withTimezone: true });
 const workspaceId = () => uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" });
 const monitorId = () => uuid("monitor_id").notNull().references(() => monitors.id, { onDelete: "cascade" });
 
+export const watchRuns = pgTable("watch_runs", {
+  id: uuid().primaryKey().defaultRandom(),
+  startedAt: time("started_at").notNull(),
+  finishedAt: time("finished_at"),
+  state: text().$type<"running" | "ready" | "suspect">().notNull().default("running"),
+}, table => [index("watch_run_started").on(table.startedAt)]).enableRLS();
+
 export const monitors = pgTable("monitors", {
   id: uuid().primaryKey().defaultRandom(),
   workspaceId: workspaceId(),
@@ -16,6 +23,7 @@ export const monitors = pgTable("monitors", {
   enabled: boolean().notNull().default(true),
   nextAt: time("next_at").notNull(),
   lastCheckedAt: time("last_checked_at"),
+  availabilityVerifiedAt: time("availability_verified_at"),
   lastState: text("last_state").$type<MonitorState>(),
   leaseUntil: time("lease_until"),
   revision: integer().notNull().default(0),
@@ -70,10 +78,14 @@ export const changes = pgTable("changes", {
   workspaceId: workspaceId(),
   monitorId: monitorId(),
   issueId: uuid("issue_id").references(() => issues.id, { onDelete: "cascade" }),
+  runId: uuid("run_id").references(() => watchRuns.id, { onDelete: "set null" }),
+  alertsProcessedAt: time("alerts_processed_at"),
   kind: text().$type<ChangeKind>().notNull(),
   before: jsonb().$type<Reading>(),
   after: jsonb().$type<Reading>(),
   urgency: text().$type<Urgency>().notNull(),
   occurredAt: time("occurred_at").notNull(),
   milestone: integer().$type<Milestone>(),
-}, table => [index("change_history").on(table.workspaceId, table.occurredAt)]).enableRLS();
+}, table => [index("change_history").on(table.workspaceId, table.occurredAt),
+  index("pending_change_alerts").on(table.workspaceId, table.occurredAt).where(sql`${table.alertsProcessedAt} is null`),
+  index("change_run").on(table.runId)]).enableRLS();

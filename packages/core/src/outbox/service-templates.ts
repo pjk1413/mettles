@@ -15,27 +15,27 @@ const linkEmail = {
   },
 } as const;
 
-function escape(value: string): string {
+export function escapeEmail(value: string): string {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
 
-function noticeEmail(to: string, href: string, message: { subject: string; text: readonly string[]; action: string; note: string }, label?: string): Email {
-  const paragraphs = message.text.map(line => `<p style="margin:0 0 16px">${escape(line)}</p>`).join("");
+export function noticeEmail(to: string, href: string, message: { subject: string; text: readonly string[]; action: string; note: string }, label?: string): Email {
+  const paragraphs = message.text.map(line => `<p style="margin:0 0 16px">${escapeEmail(line)}</p>`).join("");
   return {
     to,
     subject: message.subject,
     text: ["Mettles", ...(label ? [label] : []), message.subject, ...message.text, `${message.action}: ${href}`, message.note].join("\n\n"),
-    html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(message.subject)}</title></head>
+    html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeEmail(message.subject)}</title></head>
 <body style="margin:0;background:#e9edfb;color:#16181d;padding:32px 16px;min-height:100vh;box-sizing:border-box;font:17px/1.5 'Schibsted Grotesk',Arial,sans-serif">
 <div style="max-width:600px;margin:auto;border-radius:12px;overflow:hidden;background:#fff">
 <div style="background:#2347c5;color:#fff;padding:18px 28px;font-size:22px;font-weight:800">mettles</div>
 <div style="padding:30px 28px 34px">
-${label ? `<p style="margin:0 0 8px;color:#9e260f;font-weight:700;font-size:17px">${escape(label)}</p>` : ""}
-<h1 style="margin:0 0 14px;font-size:32px;line-height:1.12;letter-spacing:-0.6px;overflow-wrap:anywhere">${escape(message.subject)}</h1>
+${label ? `<p style="margin:0 0 8px;color:#9e260f;font-weight:700;font-size:17px">${escapeEmail(label)}</p>` : ""}
+<h1 style="margin:0 0 14px;font-size:32px;line-height:1.12;letter-spacing:-0.6px;overflow-wrap:anywhere">${escapeEmail(message.subject)}</h1>
 ${paragraphs}
-<a href="${escape(href)}" style="display:inline-block;padding:12px 22px;margin-top:8px;border-radius:8px;font-weight:700;background:#ff5a36;color:#16181d;text-decoration:none">${escape(message.action)}</a>
-<p style="margin:24px 0 0;font-size:15px;color:#4b5161">${escape(message.note)}</p>
+<a href="${escapeEmail(href)}" style="display:inline-block;padding:12px 22px;margin-top:8px;border-radius:8px;font-weight:700;background:#ff5a36;color:#16181d;text-decoration:none">${escapeEmail(message.action)}</a>
+<p style="margin:24px 0 0;font-size:15px;color:#4b5161">${escapeEmail(message.note)}</p>
 </div></div></body></html>`,
   };
 }
@@ -60,6 +60,6 @@ export function supportEmail(to: string, from: string, message: string): Email {
   return {
     to, subject: "Mettles support message",
     text: `From ${from}\n\n${message}`,
-    html: `<p>From ${escape(from)}</p><p style="white-space:pre-wrap">${escape(message)}</p>`,
+    html: `<p>From ${escapeEmail(from)}</p><p style="white-space:pre-wrap">${escapeEmail(message)}</p>`,
   };
 }

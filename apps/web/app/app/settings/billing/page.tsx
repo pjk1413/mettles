@@ -4,14 +4,10 @@ import { Button, ButtonLink, Panel, PlainTable } from "@mettles/ui";
 import { WorkspaceFrame } from "../../../workspace-frame";
 import { billingViewer, paymentAmount, paymentDate } from "../../../billing-viewer";
 import { changePlan, openPaymentPortal } from "./actions";
+import { SettingsTabs } from "../tabs";
 import "../../../billing.css";
 
 export const metadata = { title: "Billing | Mettles" };
-
-const settings = [
-  ["/app/settings/alerts", "Alerts"], ["/app/settings/connect", "Slack and webhooks"],
-  ["/app/settings/billing", "Billing"], ["/app/settings/account", "Account"],
-] as const;
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { workspace } = await billingViewer("/app/settings/billing");
@@ -29,9 +25,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
     ? <form action={openPaymentPortal}><Button variant={variant}>{label}</Button></form> : null;
   return (
     <WorkspaceFrame active="Settings" used={usage.sites} limit={plan.limits.sites}>
-      <nav aria-label="Settings" className="billing-tabs">
-        {settings.map(([href, title]) => <a key={href} href={href} aria-current={title === "Billing" ? "page" : undefined}>{title}</a>)}
-      </nav>
+      <SettingsTabs active="Billing" />
       <h1>Billing</h1>
       {error && <p role="alert">We couldn&apos;t update your payment. Try again.</p>}
       {failed && (

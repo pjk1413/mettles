@@ -1,4 +1,4 @@
-import type { Reading, Signal, SiteIssue } from "@mettles/core/watching";
+import { mxChange, type Reading, type Signal, type SiteIssue } from "@mettles/core/watching";
 
 const records: Record<Signal, string> = {
   mx: "MX", ns: "Name server", spf: "SPF", dmarc: "DMARC", dkim: "DKIM",
@@ -44,27 +44,13 @@ export function showReading(reading: Reading | null, timeZone: string): string {
   }
 }
 
-function mxHosts(value: Reading | null): string[] {
-  return value?.type === "records" ? [...new Set(value.values.flatMap(record => record.split(/\s+/u).slice(1).filter(host => host !== ".")))].sort() : [];
-}
-
-function nullMx(value: Reading | null) {
-  return value?.type === "records" && value.values.length === 1 && value.values[0] === "0 .";
-}
-
 export function issueTitle(issue: SiteIssue, at: Date): string {
   const { signal, after } = issue;
-  if (signal === "mx" && after.type === "records") {
-    if (!after.values.length) return "The MX records were removed";
-    if (nullMx(after)) return "The site no longer accepts incoming mail";
-    if (nullMx(issue.before)) return "The site now accepts incoming mail";
-    const oldHosts = mxHosts(issue.before);
-    const newHosts = mxHosts(after);
-    if (oldHosts.length && (oldHosts.length !== newHosts.length || oldHosts.some((value, index) => value !== newHosts[index]))) {
-      return "Incoming mail goes to a different server";
-    }
-    return "The MX records changed";
-  }
+  if (signal === "mx") return {
+    removed: "The MX records were removed", stopped: "The site no longer accepts incoming mail",
+    started: "The site now accepts incoming mail", new_host: "Incoming mail goes to a different server",
+    changed: "The MX records changed",
+  }[mxChange(issue.before, after)];
   if (after.type === "certificate") {
     if (after.problem === "cert_expired") return "The certificate expired";
     if (after.problem === "cert_wrong_name") return "The certificate is for a different name";
@@ -109,7 +95,7 @@ export function fixCopy(issue: SiteIssue, domain: string, provider: string | nul
   };
   const where = provider ? `${provider}. That's where this site's DNS is managed, going by its name servers.` : "your DNS provider.";
   if (signal === "mx") return {
-    why: nullMx(after) ? "This MX record tells senders the site doesn’t accept mail."
+    why: mxChange(before, after) === "stopped" ? "This MX record tells senders the site doesn’t accept mail."
       : "New messages may not be reaching the client's inbox, unless someone planned a mail move.",
     steps: [
       'Ask the client whether they’re changing mail providers. If they are, choose “This was expected”.',

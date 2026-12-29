@@ -1,4 +1,5 @@
-import { latestReadings, openWorkspaceIssues, siteChanges, siteMonitorSettings, siteSummaries, watchSite, watchSiteCount } from "./repo-view";
+import { dnsProvider } from "@mettles/checks/domain-check";
+import { latestNameservers, latestReadings, openWorkspaceIssues, siteChanges, siteMonitorSettings, siteSummaries, watchSite, watchSiteCount } from "./repo-view";
 
 export async function watchOverview(workspaceId: string) {
   const [sites, problems] = await Promise.all([siteSummaries(workspaceId), openWorkspaceIssues(workspaceId)]);
@@ -16,3 +17,7 @@ export async function watchSiteDetail(workspaceId: string, domain: string) {
 }
 
 export type SiteDetail = NonNullable<Awaited<ReturnType<typeof watchSiteDetail>>>;
+
+export async function dnsProviderForSite(workspaceId: string, siteId: string) {
+  return dnsProvider(await latestNameservers(workspaceId, siteId));
+}

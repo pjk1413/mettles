@@ -66,3 +66,10 @@
 - Stripe webhook tests reconciled all 24 delivery orders. Billing observed the paid term and the three-day grace period.
 - A limit mutation admitted all 20 requests and failed the concurrency test. See [F10 evidence](docs/evidence/F10/README.md) for the browser journey and screenshots.
 - Next: F11 Sites.
+
+### 2026-12-28: F11 Sites
+- Workspaces can add, search and remove sites, with plan limits and a private site list.
+- Fresh `./init.sh` passed `pnpm verify` with 317 tests. `pnpm e2e` passed 72 browser tests.
+- The overflow and missing-route tests failed with their respective checks temporarily removed. Both checks were restored.
+- Reviewed 12/12. Verification and ten screen captures are in [F11 evidence](docs/evidence/F11/README.md).
+- Next: F12 Watching.

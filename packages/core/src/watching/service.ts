@@ -1,8 +1,9 @@
 import { plans } from "../billing";
-import { now, transaction } from "../providers";
+import { log, now, transaction } from "../providers";
 import { day, intervals, leaseDuration, minute, signals, tickLimit } from "./config";
 import { claimMonitors, lockClaim, schedule, type ClaimedMonitor } from "./repo";
 import { historyDue, lockedHistoryPlan, trimHistory } from "./repo-history";
+import { beginWatchRun, finishWatchRun, recoverWatchRuns, type WebSample } from "./repo-runs";
 import { readMonitor } from "./service-readings";
 import { recordReading } from "./service-state";
 import type { MonitorState, Readings } from "./types";
@@ -28,7 +29,7 @@ function monitorState(work: ClaimedMonitor, readings: Readings, confirmAt: Date 
   return "known";
 }
 
-export async function runMonitor(work: ClaimedMonitor) {
+export async function runMonitor(work: ClaimedMonitor & { runId?: string }) {
   let readings: Readings = {};
   try {
     readings = await readMonitor[work.kind](work.domain, work.dkimSelector ?? undefined);
@@ -44,20 +45,49 @@ export async function runMonitor(work: ClaimedMonitor) {
       if (retryAt && (!confirmAt || retryAt < confirmAt)) confirmAt = retryAt;
     }
     await schedule(work.workspaceId, work.id, confirmAt ?? nextRegularRun(work, at), at, monitorState(work, readings, confirmAt));
-    return readings;
+    return { readings, at };
   });
 }
 
-export async function runWatching(startedAt = now()): Promise<number> {
+type WatchRun = { id: string; web: Map<string, WebSample> };
+
+export async function runWatching(startedAt = now(), run?: WatchRun): Promise<number> {
   const stopAt = startedAt.getTime() + tickLimit;
   let finished = 0;
   for (let at = now(); at.getTime() < stopAt; at = now()) {
     const batch = await claimMonitors(at, new Date(at.getTime() + leaseDuration), batchSize);
     if (!batch.length) break;
-    const done = await Promise.all(batch.map(runMonitor));
+    const done = await Promise.all(batch.map(async work => {
+      const result = await runMonitor({ ...work, runId: run?.id });
+      if (run && work.kind === "web" && result) {
+        const availability = result.readings.availability;
+        const prior = run.web.get(work.siteId);
+        if (!prior || prior.at <= result.at) {
+          run.web.set(work.siteId, {
+            id: work.id, workspaceId: work.workspaceId, at: result.at,
+            available: availability?.type === "availability" ? availability.available : null,
+          });
+        }
+      }
+      return result;
+    }));
     finished += done.filter(Boolean).length;
   }
   return finished;
+}
+
+export async function runWatchCycle() {
+  const startedAt = now();
+  await recoverWatchRuns(startedAt, new Date(startedAt.getTime() - tickLimit - leaseDuration));
+  const run: WatchRun = { id: await beginWatchRun(startedAt), web: new Map() };
+  const watched = await runWatching(startedAt, run);
+  const web = [...run.web.values()];
+  const down = web.filter(sample => sample.available === false).length;
+  const suspect = down >= 2 && down * 2 > web.length;
+  const at = now();
+  await finishWatchRun(run.id, at, suspect, web, new Date(startedAt.getTime() + 5 * minute));
+  if (suspect) log.error("watch_availability_suspect", { checked: web.length, down });
+  return { watched, suspect };
 }
 
 export async function purgeWatchHistory(): Promise<number> {

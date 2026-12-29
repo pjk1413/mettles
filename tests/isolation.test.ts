@@ -14,7 +14,7 @@ const publicPages = [
   "/privacy", "/pricing", "/robots.txt", "/signin", "/signup", "/signup/resend", "/sitemap.xml",
   "/support", "/terms", "/unavailable", "/watch",
 ];
-const accountPages = ["/app", "/app/settings/billing", "/app/sites", "/app/sites/add", "/app/sites/remove", "/plan", "/plan/done"];
+const accountPages = ["/app", "/app/settings/billing", "/app/settings/alerts", "/app/sites", "/app/sites/add", "/app/sites/remove", "/plan", "/plan/done"];
 
 const cases: Record<string, RouteCase> = {
   ...Object.fromEntries(publicPages.map(path => [path, { statuses: [200] }])),
@@ -31,6 +31,7 @@ const cases: Record<string, RouteCase> = {
   "/app/sites/[domain]": { statuses: [404] },
   "/plan/fake/[id]": { statuses: [404] },
   "/plan/fake/receipt/[id]": { statuses: [404] },
+  "/alert/[key]": { statuses: [404] },
   "/r/[key]": { statuses: [404] },
   "/r/[key]/[tool]": { statuses: [404] },
 };

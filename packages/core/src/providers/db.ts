@@ -7,7 +7,7 @@ import { env } from "./env";
 let client: ReturnType<typeof postgres> | undefined;
 let database: PostgresJsDatabase | undefined;
 
-type Connection = Pick<PostgresJsDatabase, "select" | "selectDistinctOn" | "insert" | "update" | "delete" | "execute" | "transaction">;
+type Connection = Pick<PostgresJsDatabase, "select" | "selectDistinct" | "selectDistinctOn" | "insert" | "update" | "delete" | "execute" | "transaction">;
 const scope = new AsyncLocalStorage<Connection>();
 function rootDb(): PostgresJsDatabase {
   if (!database) {

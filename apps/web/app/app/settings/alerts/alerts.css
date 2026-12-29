@@ -1,0 +1,24 @@
+.alerts-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 44px; margin-top: 24px; }
+.alerts-notice { margin: 12px 0 0; padding: 12px 14px; background: var(--tint); border-radius: 8px; max-width: fit-content; }
+.alerts-destinations { min-width: 0; align-self: start; }
+.alerts-destinations h3 { margin: 10px 0; font-size: 19px; }
+.alerts-destinations p { margin: 8px 0; }
+.alerts-addresses { margin: 0; padding: 0; list-style: none; }
+.alerts-addresses li { border-top: 1px solid var(--line); padding: 8px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; overflow-wrap: anywhere; }
+.alerts-addresses small, .alerts-choice small { display: block; font-size: 15px; color: var(--muted); }
+.alerts-add { margin: 18px 0 10px; }
+.alerts-add label { display: block; font-weight: 700; margin: 0 0 6px; }
+.alerts-add input, .alerts-hours input { display: block; min-height: 48px; box-sizing: border-box; border: 1px solid var(--field); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; padding: 0 10px; }
+.alerts-add input { margin: 0 0 10px; width: 100%; }
+.alerts-preferences { min-width: 0; }
+.alerts-quiet { margin-top: 32px; }
+.alerts-quiet h2 { margin-bottom: 4px; }
+.alerts-quiet p { margin: 6px 0 0; }
+.alerts-hours { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 10px 0; }
+.alerts-hours label { flex: 1 1 110px; font-weight: 700; }
+.alerts-hours input { margin: 4px 0 0; width: 100%; min-width: 0; }
+.alerts-preferences fieldset { min-width: 0; padding: 0; margin: 0 0 20px; border: 0; }
+.alerts-preferences legend { padding: 0 0 8px; font-size: 24px; font-weight: 700; }
+.alerts-choice { min-height: 48px; display: flex; box-sizing: border-box; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.alerts-choice input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--blue); }
+@media(max-width: 860px) { .alerts-columns { grid-template-columns: 1fr; gap: 24px; } }

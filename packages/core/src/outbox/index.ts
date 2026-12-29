@@ -1,2 +1,2 @@
-export { deliverEmail, queueEmail, retryMessages } from "./service";
-export { accountEmail, paymentEmail, supportEmail } from "./service-templates";
+export { cancelAlertEmails, deliverEmail, queueEmail, retryMessages } from "./service";
+export { accountEmail, escapeEmail, noticeEmail, paymentEmail, supportEmail } from "./service-templates";

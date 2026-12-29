@@ -6,22 +6,24 @@ import {
 import { decide, equivalent } from "./service-rules";
 import type { ChangeKind, Milestone, Reading, Signal, Urgency } from "./types";
 
-export function recordChange(issue: WatchIssue, kind: ChangeKind, at: Date, after: Reading | null = issue.after, milestone?: Milestone) {
+type ScheduledMonitor = ClaimedMonitor & { runId?: string };
+
+export function recordChange(issue: WatchIssue, kind: ChangeKind, at: Date, after: Reading | null = issue.after, milestone?: Milestone, runId?: string) {
   return addChange({
     workspaceId: issue.workspaceId, monitorId: issue.monitorId, issueId: issue.id, kind,
     before: kind === "fixed" || kind === "undone" ? issue.after : issue.before, after,
-    urgency: issue.urgency, occurredAt: at, milestone,
+    urgency: issue.urgency, occurredAt: at, milestone, runId,
   });
 }
 
 async function reportDifference(
-  work: ClaimedMonitor, signal: Signal, baseline: Reading | null, value: Reading, urgency: Urgency, at: Date, milestone?: Milestone,
+  work: ScheduledMonitor, signal: Signal, baseline: Reading | null, value: Reading, urgency: Urgency, at: Date, milestone?: Milestone,
 ) {
   const { workspaceId, id: monitorId } = work;
   let issue = await openIssueFor(workspaceId, monitorId, signal);
   if (!issue) {
     issue = await newIssue({ workspaceId, monitorId, signal, before: baseline, after: value, urgency, openedAt: at, reminders: [] });
-    if (!milestone) await recordChange(issue, "opened", at);
+    if (!milestone) await recordChange(issue, "opened", at, value, undefined, work.runId);
   } else if (!equivalent(issue.after, value) || issue.urgency !== urgency) {
     const sameCertificate = issue.after.type === "certificate" && value.type === "certificate" &&
       issue.after.validFrom === value.validFrom && issue.after.validTo === value.validTo;
@@ -31,11 +33,11 @@ async function reportDifference(
   }
   if (milestone && !issue.reminders.includes(milestone)) {
     await updateIssue(workspaceId, issue.id, { reminders: [...issue.reminders, milestone] });
-    await recordChange(issue, "reminder", at, value, milestone);
+    await recordChange(issue, "reminder", at, value, milestone, work.runId);
   }
 }
 
-export async function recordReading(work: ClaimedMonitor, signal: Signal, value: Reading | null, at: Date): Promise<Date | null> {
+export async function recordReading(work: ScheduledMonitor, signal: Signal, value: Reading | null, at: Date): Promise<Date | null> {
   const { workspaceId, id: monitorId } = work;
   await recordObservation(workspaceId, monitorId, signal, value, at);
   const existing = await baselineFor(workspaceId, monitorId, signal);
@@ -62,7 +64,7 @@ export async function recordReading(work: ClaimedMonitor, signal: Signal, value:
     }
     if (open) {
       await updateIssue(workspaceId, open.id, { closedAt: at, closedAs: "fixed" });
-      await recordChange(open, "fixed", at, value);
+      await recordChange(open, "fixed", at, value, undefined, work.runId);
     }
     return null;
   }

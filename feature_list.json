@@ -434,7 +434,7 @@
    "area": "alerts",
    "title": "Email alerts",
    "user_visible_behavior": "When something breaks, the right people get one clear email, and another when it's fixed.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F13"
    ],
@@ -452,8 +452,12 @@
     "Quiet hours hold 'this week' items and send them together afterward. 'Now' items go out at once. Tests cover hours across midnight and a clock change.",
     "'This was expected' in an email opens a page with a confirm button and works without signing in, for that one issue only. Each alert email has a working way to stop them for that recipient."
    ],
-   "evidence": [],
-   "notes": "If a tick finds that more than half of all checked sites went down together, send nothing, log an error and check again next tick: it's probably our network. Test this."
+   "evidence": [
+    "pnpm verify: 359 tests passed, builds and startup checks",
+    "pnpm e2e: 78 browser tests passed",
+    "docs/evidence/F14/README.md"
+   ],
+   "notes": "If a tick finds that more than half of all checked sites went down together, send nothing, log an error and check again next tick: it's probably our network. Test this. Fake email verifies provider idempotence through a simulated mid-send restart. A widespread availability failure holds alerts until the next verified check. Review: 12/12."
   },
   {
    "id": "F15",

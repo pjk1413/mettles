@@ -6,8 +6,8 @@ export async function queueEmail(key: string, kind: MessageKind, email: Email): 
   await insertMessage(key, kind, email.to, seal(`email:${key}`, JSON.stringify(email)), now());
 }
 
-export async function deliverEmail(key?: string): Promise<boolean> {
-  const message = await claimMessage(now(), key);
+export async function deliverEmail(key?: string, holdAlerts = false): Promise<boolean> {
+  const message = await claimMessage(now(), key, holdAlerts);
   if (!message?.payload) return false;
   try {
     const email = JSON.parse(unseal(`email:${message.key}`, message.payload)) as Email;
@@ -21,9 +21,11 @@ export async function deliverEmail(key?: string): Promise<boolean> {
   return true;
 }
 
-export async function retryMessages(): Promise<number> {
+export async function retryMessages(holdAlerts = false): Promise<number> {
   await stopOldMessages(now());
   let attempts = 0;
-  while (attempts < 20 && await deliverEmail()) attempts++;
+  while (attempts < 20 && await deliverEmail(undefined, holdAlerts)) attempts++;
   return attempts;
 }
+
+export { cancelPendingAlerts as cancelAlertEmails } from "./repo";

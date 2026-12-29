@@ -89,3 +89,11 @@ export async function watchSiteCount(workspaceId: string) {
   const [row] = await db().select({ count: count() }).from(sites).where(eq(sites.workspaceId, workspaceId));
   return row?.count ?? 0;
 }
+
+export async function latestNameservers(workspaceId: string, siteId: string) {
+  const [row] = await db().select({ value: observations.value }).from(observations)
+    .innerJoin(monitors, and(eq(monitors.id, observations.monitorId), eq(monitors.workspaceId, workspaceId)))
+    .where(and(eq(observations.workspaceId, workspaceId), eq(monitors.siteId, siteId), eq(observations.signal, "ns")))
+    .orderBy(desc(observations.lastSeen)).limit(1);
+  return row?.value?.type === "records" ? row.value.values : [];
+}

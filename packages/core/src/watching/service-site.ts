@@ -28,11 +28,11 @@ export async function manualIssueCheck(workspaceId: string, domain: string, issu
   });
   if (reserved.state !== "claimed") return reserved.state;
 
-  const readings = await runMonitor(reserved.work);
+  const result = await runMonitor(reserved.work);
   const issue = await issueFor(workspaceId, issueId);
   if (!issue) return "missing";
   if (issue.closedAt) return "closed";
-  return readings?.[reserved.signal] ? "still_here" : "unknown";
+  return result?.readings[reserved.signal] ? "still_here" : "unknown";
 }
 
 export async function markSiteIssueExpected(workspaceId: string, domain: string, issueId: string, undo = false) {

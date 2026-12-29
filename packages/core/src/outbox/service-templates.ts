@@ -20,12 +20,15 @@ export function escapeEmail(value: string): string {
     .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
 
-export function noticeEmail(to: string, href: string, message: { subject: string; text: readonly string[]; action: string; note: string }, label?: string): Email {
+export function noticeEmail(to: string, href: string, message: {
+  subject: string; text: readonly string[]; action: string; note: string; stop?: string;
+}, label?: string): Email {
   const paragraphs = message.text.map(line => `<p style="margin:0 0 16px">${escapeEmail(line)}</p>`).join("");
   return {
     to,
     subject: message.subject,
-    text: ["Mettles", ...(label ? [label] : []), message.subject, ...message.text, `${message.action}: ${href}`, message.note].join("\n\n"),
+    text: ["Mettles", ...(label ? [label] : []), message.subject, ...message.text, `${message.action}: ${href}`, message.note,
+      ...(message.stop ? [`Stop these alerts: ${message.stop}`] : [])].join("\n\n"),
     html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeEmail(message.subject)}</title></head>
 <body style="margin:0;background:#e9edfb;color:#16181d;padding:32px 16px;min-height:100vh;box-sizing:border-box;font:17px/1.5 'Schibsted Grotesk',Arial,sans-serif">
 <div style="max-width:600px;margin:auto;border-radius:12px;overflow:hidden;background:#fff">
@@ -36,6 +39,7 @@ ${label ? `<p style="margin:0 0 8px;color:#9e260f;font-weight:700;font-size:17px
 ${paragraphs}
 <a href="${escapeEmail(href)}" style="display:inline-block;padding:12px 22px;margin-top:8px;border-radius:8px;font-weight:700;background:#ff5a36;color:#16181d;text-decoration:none">${escapeEmail(message.action)}</a>
 <p style="margin:24px 0 0;font-size:15px;color:#4b5161">${escapeEmail(message.note)}</p>
+${message.stop ? `<p><a href="${escapeEmail(message.stop)}">Stop these alerts</a></p>` : ""}
 </div></div></body></html>`,
   };
 }

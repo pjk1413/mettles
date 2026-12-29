@@ -1,5 +1,5 @@
 import { mailProvider, now, seal, transaction, unseal, type Email } from "../providers";
-import { claimMessage, fenceMessageOwner, finishMessage, insertMessage, stopOldMessages, type MessageOwner } from "./repo";
+import { canSendWatchAlert, claimMessage, fenceMessageOwner, finishMessage, insertMessage, stopOldMessages, type MessageOwner } from "./repo";
 import type { IntegrationMessageKind, MessageKind } from "./types";
 
 function retryWait(tries: number) {
@@ -17,6 +17,10 @@ export async function deliverEmail(key?: string, holdAlerts = false): Promise<bo
   try {
     await transaction(async () => {
       if (!await fenceMessageOwner(message)) return;
+      if (message.kind === "alert" && message.workspaceId && !await canSendWatchAlert(message.workspaceId, now())) {
+        await finishMessage(message.key, message.tries, { payload: null });
+        return;
+      }
       const email = JSON.parse(unseal(`email:${message.key}`, payload)) as Email;
       await mailProvider().send(message.key, email);
       await finishMessage(message.key, message.tries, { sentAt: now() });
@@ -42,19 +46,24 @@ export async function queueOutgoingIntegration(key: string, kind: IntegrationMes
 }
 
 export async function deliverOutgoingIntegration(
-  send: (kind: IntegrationMessageKind, version: string, event: unknown) => Promise<"sent" | "discard">, key?: string,
+  send: (kind: IntegrationMessageKind, version: string, event: unknown) => Promise<"sent" | "discard" | "unconfirmed">, key?: string,
 ) {
   const message = await claimMessage(now(), key, false, true);
   if (!message?.payload) return false;
   const payload = message.payload;
+  let slackMayBeDelivered = false;
   try {
     await transaction(async () => {
       if (!await fenceMessageOwner(message)) return;
       const outcome = await send(message.kind as IntegrationMessageKind, message.destination, JSON.parse(unseal(`integration:${message.key}`, payload)));
-      await finishMessage(message.key, message.tries, outcome === "sent" ? { sentAt: now() } : { payload: null });
+      slackMayBeDelivered = message.kind === "slack" && outcome !== "discard";
+      await finishMessage(message.key, message.tries, outcome === "sent" ? { sentAt: now() }
+        : { payload: null, ...(outcome === "unconfirmed" ? { expiredAt: now() } : {}) });
     });
   } catch {
-    await finishMessage(message.key, message.tries, { nextAt: new Date(now().getTime() + retryWait(message.tries)) });
+    if (!slackMayBeDelivered) {
+      await finishMessage(message.key, message.tries, { nextAt: new Date(now().getTime() + retryWait(message.tries)) });
+    }
   }
   return true;
 }

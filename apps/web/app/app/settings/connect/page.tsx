@@ -32,7 +32,8 @@ function Delivery({ status }: { status: NonNullable<Awaited<ReturnType<typeof co
   return <>
     {status.sentAt && <p className="connect-help">Last delivery sent.</p>}
     {status.tried > 0 && status.pending && <p className="connect-error">The last delivery failed. We’ll try again.</p>}
-    {status.expiredFailure && <p className="connect-error">A delivery failed. We stopped retrying after a day.</p>}
+    {status.unconfirmed ? <p className="connect-error">We couldn’t confirm a Slack delivery. Check the channel.</p>
+      : status.expiredFailure && <p className="connect-error">A delivery failed. We stopped retrying after a day.</p>}
   </>;
 }
 

@@ -55,7 +55,7 @@ function slackMessage({ event, urgent, href, expectedHref, advice }: Notice): Sl
   };
 }
 
-async function deliver(kind: IntegrationKind, version: string, value: unknown): Promise<"sent" | "discard"> {
+async function deliver(kind: IntegrationKind, version: string, value: unknown): Promise<"sent" | "discard" | "unconfirmed"> {
   const notice = packet.parse(value);
   const opening = notice.event.event === "issue.opened";
   if (kind === "slack") {
@@ -66,6 +66,7 @@ async function deliver(kind: IntegrationKind, version: string, value: unknown): 
     try {
       await slack.post(unseal(`slack-token:${connection.workspaceId}`, connection.token), connection.channelId, slackMessage(notice));
     } catch (error) {
+      if (error instanceof SlackError && error.unconfirmed) return "unconfirmed";
       if (!(error instanceof SlackError) || !error.disconnected) throw error;
       await markSlackGone(connection.workspaceId, version, now());
       return "discard";

@@ -1,8 +1,8 @@
 import {
   acceptResult, fenceLinkPage, ignoreResult, pageFor, pageMonitor, pageResults, pagesForSite,
-  removePage, resultsForSite, setPageState, siteForLinks,
+  removePage, restoreExpectedResult, resultsForSite, setPageState, siteForLinks,
 } from "./repo";
-import type { LinkProblem } from "./types";
+import type { ExpectedLink, LinkProblem } from "./types";
 
 export async function linkPageIdentity(workspaceId: string, domain: string, id: string) {
   const site = await siteForLinks(workspaceId, domain);
@@ -34,7 +34,7 @@ export async function changeLinkDecision(
   const page = await pageFor(workspaceId, siteId, pageId);
   if (!page) return false;
   const link = (await pageResults(workspaceId, pageId)).find(item => item.id === linkId);
-  if (!link?.confirmed) return false;
+  if (!link?.confirmed || (decision === "expected" && link.confirmed.kind !== "new_destination")) return false;
   if (decision === "ignore") {
     if (page.skip.length >= 200) return false;
     await setPageState(workspaceId, pageId, { skip: [...new Set([...page.skip, link.finding.url])] });
@@ -43,6 +43,19 @@ export async function changeLinkDecision(
     await acceptResult(workspaceId, pageId, link);
   }
   await fenceLinkPage(workspaceId, siteId, pageId);
+  return { expected: decision === "expected" ? {
+    pageId, linkId, baselineDomain: link.baselineDomain, baselineUrl: link.baselineUrl, condition: link.confirmed,
+  } : null };
+}
+
+export async function undoExpectedLink(workspaceId: string, siteId: string, saved: ExpectedLink, at: Date) {
+  const page = await pageFor(workspaceId, siteId, saved.pageId);
+  if (!page) return false;
+  const link = (await pageResults(workspaceId, page.id)).find(item => item.id === saved.linkId);
+  if (!link || link.confirmed || link.candidate || link.baselineDomain !== saved.condition.destination) return false;
+  const stillMoved = link.finding.status === "pass" && link.finding.finalDomain === saved.condition.destination;
+  await restoreExpectedResult(workspaceId, saved, at, stillMoved);
+  await fenceLinkPage(workspaceId, siteId, page.id);
   return true;
 }
 
@@ -52,9 +65,10 @@ export async function linkSiteStats(workspaceId: string, siteId: string) {
   const [pages, results] = await Promise.all([pagesForSite(workspaceId, siteId), resultsForSite(workspaceId, siteId)]);
   return {
     pages: pages.length,
+    failedPages: pages.filter(page => page.failedAt).length,
     total: results.length,
     problems: results.filter(row => row.result.confirmed).length,
-    working: results.filter(row => row.result.finding.status === "pass" && !row.result.confirmed && !row.result.candidate).length,
+    working: results.filter(row => !row.page.failedAt && row.result.finding.status === "pass" && !row.result.confirmed && !row.result.candidate).length,
     unknown: results.filter(row => row.result.finding.status === "unknown").length,
     pending: results.some(row => row.result.candidate),
   };

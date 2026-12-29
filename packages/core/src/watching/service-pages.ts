@@ -1,11 +1,11 @@
 import { workspacePlan } from "../billing";
-import { changeLinkDecision, deleteLinkPage, linkPageIdentity } from "../link-pages";
+import { changeLinkDecision, deleteLinkPage, linkPageIdentity, undoExpectedLink } from "../link-pages";
 import { now } from "../providers";
 import { inWorkspaceTransaction } from "../workspaces";
 import { leaseDuration, minute } from "./config";
 import { claimMonitors } from "./repo";
 import { saveManualCheck } from "./repo-settings";
-import { watchSite } from "./repo-view";
+import { expectedLinkChange, finishLinkUndo, watchSite } from "./repo-view";
 import { updateLinkSummary } from "./service-summary";
 import { runMonitor } from "./service";
 
@@ -30,8 +30,23 @@ export function decideLink(workspaceId: string, domain: string, pageId: string, 
   return inWorkspaceTransaction(workspaceId, async () => {
     const page = await linkPageIdentity(workspaceId, domain, pageId);
     if (!page) return "missing";
-    if (!await changeLinkDecision(workspaceId, page.siteId, pageId, linkId, decision)) return "unavailable";
-    await updateLinkSummary(workspaceId, page.siteId, now(), { disposition: decision === "expected" ? "expected" : "dismissed" });
+    const changed = await changeLinkDecision(workspaceId, page.siteId, pageId, linkId, decision);
+    if (!changed) return "unavailable";
+    await updateLinkSummary(workspaceId, page.siteId, now(), changed.expected
+      ? { disposition: "expected", expectedLink: changed.expected } : { disposition: "dismissed" });
+    return "saved";
+  });
+}
+
+export function undoLinkChange(workspaceId: string, domain: string, changeId: string) {
+  return inWorkspaceTransaction(workspaceId, async () => {
+    const site = await watchSite(workspaceId, domain);
+    if (!site) return "missing";
+    const at = now();
+    const entry = await expectedLinkChange(workspaceId, site.id, changeId, at);
+    if (!entry?.change.issueId || !await undoExpectedLink(workspaceId, site.id, entry.expected, at)) return "unavailable";
+    await finishLinkUndo(workspaceId, changeId);
+    await updateLinkSummary(workspaceId, site.id, at, { undoneIssueId: entry.change.issueId });
     return "saved";
   });
 }

@@ -22,4 +22,4 @@ export type FormChoice = {
   fields: Array<{ label: string; kind: FormField["kind"]; value: string }>;
 };
 export type FormPageResult = { state: "read"; forms: FormChoice[] } | { state: "unavailable"; reason: string };
-export type FormSubmitResult = { state: "accepted"; status: number } | { state: "unavailable"; reason: string };
+export type FormSubmitResult = { state: "accepted"; status: number } | { state: "rejected" | "unavailable"; reason: string };

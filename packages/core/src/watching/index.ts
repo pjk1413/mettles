@@ -6,5 +6,5 @@ export type { SiteIssue, SiteSummary } from "./repo-view";
 export type { MonitorKind, Reading, Signal, Urgency } from "./types";
 export { changeSiteSettings, checkSiteSecurity, manualIssueCheck, markSiteIssueExpected, pauseSite, siteIdForDomain } from "./service-site";
 export { mxChange } from "./service-copy";
-export { checkWatchedLinkPage, decideLink, stopWatchingLinkPage } from "./service-pages";
+export { checkWatchedLinkPage, decideLink, stopWatchingLinkPage, undoLinkChange } from "./service-pages";
 export { securityLosses } from "./service-security";

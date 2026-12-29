@@ -44,7 +44,7 @@ function formReading({ form, proof, sitePausedAt }: Forms[number]) {
   if (form.issueAt) return { text: "Leads aren’t arriving", mark: "problem", icon: "!" };
   if (proof !== "proved") return { text: "Waiting for proof", mark: "quiet", icon: "–" };
   if (form.pausedAt || sitePausedAt) return { text: "Paused", mark: "quiet", icon: "–" };
-  if (form.lastArrivedAt) return { text: "Latest completed test arrived", mark: "good", icon: "✓" };
+  if (form.lastArrivedAt) return { text: "A test lead has arrived", mark: "good", icon: "✓" };
   return { text: "Waiting for the first test lead", mark: "quiet", icon: "–" };
 }
 
@@ -55,7 +55,8 @@ export function SiteReadings({ detail, timeZone, at, links, jobs, forms }: {
   const root = `/app/sites/${encodeURIComponent(detail.site.domain)}`;
   const path = root + "/links";
   const active = detail.settings.some(check => check.kind === "links" && check.enabled);
-  const label = !links.pages ? "No pages yet" : !active ? "Checks are switched off" : links.problems
+  const label = !links.pages ? "No pages yet" : !active ? "Checks are switched off" : links.failedPages
+    ? `Couldn’t check ${links.failedPages} ${links.failedPages === 1 ? "page" : "pages"}` : links.problems
     ? `${links.problems} of ${links.total} need fixing` : links.pending ? "Waiting for a second check"
       : links.unknown ? `${links.working} working, ${links.unknown} couldn’t be checked`
         : links.total ? `All ${links.working} links working` : "No links found yet";
@@ -66,7 +67,7 @@ export function SiteReadings({ detail, timeZone, at, links, jobs, forms }: {
     ? `${headerCount} of 6 in place` : securityMonitor.lastState === "unknown" ? "Couldn’t check" : "Waiting for the first check";
   const securityIssue = detail.problems.some(issue => issue.signal === "security");
   const headerIcon = securityIssue ? "problem" : headerCount === 6 ? "good" : "quiet";
-  const mark = !active ? "quiet" : links.problems ? "problem" : links.pending || links.unknown || !links.total ? "quiet" : "good";
+  const mark = !active || links.failedPages ? "quiet" : links.problems ? "problem" : links.pending || links.unknown || !links.total ? "quiet" : "good";
   const missed = jobs.filter(({ job }) => job.lateDueAt).length;
   const jobText = !jobs.length ? "None added" : missed ? `${missed} ${missed === 1 ? "job" : "jobs"} overdue`
     : jobs.every(({ job }) => job.lastCheckInAt) ? `${jobs.length} ${jobs.length === 1 ? "job is" : "jobs are"} checking in` : "Waiting for the first check-in";
@@ -138,7 +139,9 @@ export function SiteHistory({ detail, timeZone, forms }: { detail: SiteDetail; t
             {change.kind === "expected" && <p>You marked it expected.</p>}
             {change.milestone && <p>{change.milestone} {change.milestone === 1 ? "day" : "days"} left</p>}
             {change.kind === "renewed" && <p>{showReading(change.after, timeZone)}</p>}
-            {undoable && <form action={setExpected.bind(null, site.domain, true)}><input type="hidden" name="issue" value={change.issueId!} />
+            {undoable && <form action={setExpected.bind(null, site.domain, true)}>
+              {signal === "links" ? <input type="hidden" name="linkChange" value={change.id} />
+                : <input type="hidden" name="issue" value={change.issueId!} />}
               <WatchButton>Undo</WatchButton></form>}
           </div>
           <time dateTime={change.occurredAt.toISOString()}>{dateTime(change.occurredAt, timeZone)}</time>

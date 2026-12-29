@@ -1,6 +1,6 @@
 import { checkDigest, inboundContent, inboundEnvelope, now } from "../providers";
 import { inWorkspaceTransaction } from "../workspaces";
-import { knownAddress, ownedForm, purgeReceipts, readFormTest, recordInbound, testWithDigest, updateForm, updateTest } from "./repo";
+import { formHistory, knownAddress, ownedForm, purgeReceipts, readFormTest, recordInbound, testWithDigest, updateForm, updateTest } from "./repo";
 import { formNotice } from "./service-email";
 import { minute, nextFormRun } from "./service-schedule";
 
@@ -29,16 +29,23 @@ export async function receiveFormMail(raw: Buffer, headers: Headers) {
       const saved = await ownedForm(workspaceId, formId, true);
       const test = await readFormTest(workspaceId, testId);
       const at = now();
-      const eligible = saved && test && saved.form.activeTestId === testId &&
-        (test.status === "waiting" || test.status === "sending") &&
-        receivedAt >= test.sentAt && receivedAt <= test.deadline && receivedAt.getTime() <= at.getTime() + minute;
-      if (!eligible || !saved || !test) return false;
+      if (!saved || !test || receivedAt < test.sentAt || receivedAt > test.deadline || receivedAt.getTime() > at.getTime() + minute) return false;
+      const active = saved.form.activeTestId === testId && (test.status === "waiting" || test.status === "sending");
+      const missed = test.status === "missed" && !test.reason;
+      if (!active && !missed) return false;
       if (!await recordInbound(eventKey, receivedAt, testId)) return true;
       const { form, domain } = saved;
       await updateTest(test, { status: "arrived", arrivedAt: receivedAt });
+      if (missed) {
+        const [latest, previous] = await formHistory(workspaceId, formId, 2);
+        const recent = latest?.id === testId || latest?.attempt === 2 && previous?.id === testId;
+        if (!recent) return true;
+      }
       if (form.issueAt && !form.pausedAt && !saved.sitePausedAt) await formNotice(form, domain, form.issueAt, true);
-      await updateForm(form, {
-        activeTestId: null, lastArrivedAt: receivedAt, issueAt: null, nextAttempt: 1,
+      const arrived = { lastArrivedAt: form.lastArrivedAt && form.lastArrivedAt > receivedAt ? form.lastArrivedAt : receivedAt, issueAt: null };
+      // A correctly matched earlier lead never changes the state of a newer active attempt.
+      await updateForm(form, form.activeTestId && form.activeTestId !== testId ? arrived : {
+        ...arrived, activeTestId: null, nextAttempt: 1,
         nextAt: nextFormRun(form, timeZone, at), scheduleZone: timeZone,
       });
       return true;

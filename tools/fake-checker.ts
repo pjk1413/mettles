@@ -1,6 +1,7 @@
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
 import { sameSecret } from "../packages/base/src";
 import { ed25519FixtureKey } from "../tests/fixtures/mail-cases";
 import { receiveFixtureLead } from "./fake-inbound";
@@ -28,6 +29,8 @@ const alternateHeaders: Record<string, string> = {
   "strict-transport-security": "max-age=31536000",
 };
 let securityHeaders = htmlHeaders;
+let betaRedirect = "https://beta.example/";
+let alternateCertificate: string | undefined;
 for (const name of sites) {
   fixture.dns(name, "TXT", { answers: [{ name, type: "TXT", data: [Buffer.from("v=spf1 -all")] }] });
   fixture.dns(name, "MX", { answers: [{ name, type: "MX", data: { preference: 0, exchange: "." } }] });
@@ -42,7 +45,7 @@ for (const name of sites) {
       : name === "beta.example" ? { ...htmlHeaders, "strict-transport-security": "max-age=31536000" } : htmlHeaders,
     body: name === "beta.example" ? '<a href="/contact">Contact</a>'
       : '<a href="/hours-2025">Holiday hours</a><a href="/contact">Contact</a><a href="https://beta.example/maps">Find us on the map</a>',
-  } : { delayMs: 80, status: 301, headers: { location: `https://${name}/` } });
+  } : { delayMs: 80, status: 301, headers: { location: name === "beta.example" ? betaRedirect : `https://${name}/` } });
   fixture.web(name, "/hours-2025", { status: 404 });
 }
 fixture.dns("ns1.alpha.example", "A", { answers: [{ name: "ns1.alpha.example", type: "A", data: "93.184.216.34" }] });
@@ -66,8 +69,11 @@ fixture.web(hostile, "/missing", { status: 404 });
 
 const controlPaths = [
   "/dmarc/present", "/dmarc/missing", "/dmarc/unavailable", "/mx/normal", "/mx/changed", "/mx/default",
-  "/links-watch/normal", "/links-watch/broken", "/links-watch/unavailable",
+  "/links-watch/normal", "/links-watch/broken", "/links-watch/one-broken", "/links-watch/unavailable",
   "/security/normal", "/security/weakened", "/security/default",
+  "/redirect-watch/normal", "/redirect-watch/changed",
+  "/availability-watch/normal", "/availability-watch/down",
+  "/certificate-watch/normal", "/certificate-watch/wrong",
 ];
 
 const slack = fakeSlack();
@@ -86,7 +92,7 @@ const control = enableControl ? createServer((request, response) => {
   if (request.method === "POST" && request.url?.startsWith("/forms-fixture/")) {
     const mode = request.url.slice("/forms-fixture/".length);
     if (mode === "reset") formSite?.reset();
-    else if (mode === "deliver" || mode === "miss" || mode === "down") formSite?.mode(mode);
+    else if (mode === "deliver" || mode === "miss" || mode === "down" || mode === "reject") formSite?.mode(mode);
     else return void response.writeHead(404).end();
     return void response.writeHead(204).end();
   }
@@ -135,6 +141,23 @@ const control = enableControl ? createServer((request, response) => {
   if (request.method !== "POST" || !controlPaths.includes(request.url ?? "")) {
     return void response.writeHead(404).end();
   }
+  if (request.url?.startsWith("/redirect-watch/")) {
+    betaRedirect = request.url.endsWith("/changed") ? "https://alpha.example/" : "https://beta.example/";
+    return void response.writeHead(204).end();
+  }
+  if (request.url?.startsWith("/availability-watch/")) {
+    fixture.web("gamma.example", "/", { status: request.url.endsWith("/down") ? 503 : 200 });
+    return void response.writeHead(204).end();
+  }
+  if (request.url?.startsWith("/certificate-watch/")) {
+    const wrongName = request.url.endsWith("/wrong");
+    if (wrongName) alternateCertificate ??= execFileSync("openssl", [
+      "req", "-new", "-x509", "-key", fileURLToPath(new URL("../tests/fixtures/internet/fixture-key.pem", import.meta.url)),
+      "-days", "30", "-subj", "/CN=wrong.example",
+    ], { encoding: "utf8" });
+    fixture.certificate("beta.example", wrongName ? alternateCertificate : undefined);
+    return void response.writeHead(204).end();
+  }
   if (request.url?.startsWith("/security/")) {
     if (request.url === "/security/weakened") {
       securityHeaders = {
@@ -157,7 +180,7 @@ const control = enableControl ? createServer((request, response) => {
       body: '<title>Visitor links</title><a href="/files/menu-fall.pdf">Download the menu</a><a href="/watch-book">Book a table</a><a href="/about">Our story</a><a href="/private-guide">Private guide</a><a href="/skipped">Skipped</a><a href="/logout">Log out</a>',
     });
     if (!unavailable) {
-      fixture.web(domain, "/files/menu-fall.pdf", { status: broken ? 404 : 200 });
+      fixture.web(domain, "/files/menu-fall.pdf", { status: broken || request.url === "/links-watch/one-broken" ? 404 : 200 });
       fixture.web(domain, "/watch-book", { status: 302, headers: { location: broken ? "http://gamma.example/parked" : "http://beta.example/tables" } });
       fixture.web(domain, "/private-guide", { status: 403 });
     }

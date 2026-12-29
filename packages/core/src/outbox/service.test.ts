@@ -1,5 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterEach, expect, it, vi } from "vitest";
+import { watchWorkspace } from "../../../../tests/setup/watch-workspace";
+import { subscriptions } from "../billing/schema";
 import { db, resetClock, setClock } from "../providers";
 import * as provider from "../providers/mail";
 import { messages } from "./schema";
@@ -50,4 +52,30 @@ it("retires a failed message after a day and clears its encrypted payload", asyn
   expect(send).toHaveBeenCalledTimes(1);
   const [old] = await db().select().from(messages).where(eq(messages.key, key));
   expect(old).toMatchObject({ sentAt: null, payload: null, tries: 1 });
+});
+
+it("does not retry queued Watch email after the payment grace period ends", async () => {
+  const key = "fixture/grace-alert";
+  const send = vi.fn<provider.MailProvider["send"]>().mockRejectedValueOnce(new Error()).mockResolvedValue(undefined);
+  vi.spyOn(provider, "mailProvider").mockReturnValue({ send });
+  setClock(() => new Date(start));
+  const workspace = await watchWorkspace();
+  try {
+    await db().update(subscriptions).set({ status: "past_due", graceUntil: new Date(start + minute / 2) })
+      .where(eq(subscriptions.workspaceId, workspace.id));
+    await queueEmail(key, "alert", sample, undefined, { workspaceId: workspace.id });
+    expect(await deliverEmail(key)).toBe(true);
+    expect(send).toHaveBeenCalledTimes(1);
+    setClock(() => new Date(start + minute));
+    await retryMessages();
+    expect(send).toHaveBeenCalledTimes(1);
+    const [stopped] = await db().select().from(messages).where(eq(messages.key, key));
+    expect(stopped).toMatchObject({ payload: null, sentAt: null });
+    await db().update(subscriptions).set({ status: "active" }).where(eq(subscriptions.workspaceId, workspace.id));
+    await queueEmail(key + "/after-payment", "alert", sample, undefined, { workspaceId: workspace.id });
+    expect(await deliverEmail(key + "/after-payment")).toBe(true);
+    expect(send).toHaveBeenCalledTimes(2);
+  } finally {
+    await workspace.remove();
+  }
 });

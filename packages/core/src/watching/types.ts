@@ -1,5 +1,5 @@
 import type { HeaderFinding } from "@mettles/checks/security";
-import type { LinkProblem } from "../link-pages/types";
+import type { ExpectedLink, LinkProblem } from "../link-pages/types";
 
 export type MonitorKind = "records" | "web" | "certificate" | "links" | "link-summary" | "security";
 export type MonitorState = "known" | "unknown" | "pending" | "problem";
@@ -12,7 +12,7 @@ export type Reading =
   | { type: "redirect"; host: string; path: string; hops: number; protocol?: string }
   | { type: "availability"; available: boolean; code: string; status: number | null }
   | { type: "security"; headers: HeaderFinding[] }
-  | { type: "links"; problems: LinkProblem[]; checked: number }
+  | { type: "links"; problems: LinkProblem[]; checked: number; expectedLink?: ExpectedLink }
   | { type: "certificate"; validFrom: string; validTo: string; problem: string | null };
 
 export type Readings = Partial<Record<Signal, Reading | null>>;

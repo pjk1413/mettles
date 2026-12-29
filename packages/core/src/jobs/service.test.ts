@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { watchWorkspace } from "../../../../tests/setup/watch-workspace";
+import { followAlertLink } from "../alerts";
 import { addRecipient, confirmRecipient } from "../alerts/repo";
 import { workspaceUsage } from "../billing";
 import { messages } from "../outbox/schema";
@@ -11,6 +12,7 @@ import { pauseSite, purgeWatchHistory } from "../watching";
 import { workspaces } from "../workspaces/schema";
 import { changeJobAddress, createJob, editJob, jobDetail, pauseJobAlerts, pingJob, removeJob, watchJobs, workspaceJobs } from "./index";
 import { checkIns, jobs } from "./schema";
+import { minute } from "./service-schedule";
 
 const address = "job-fixture@example.test";
 const settings = { name: "Nightly backup", siteId: "", frequency: "daily", time: "02:00", weekday: 1, monthDay: 31, grace: 30 };
@@ -210,4 +212,60 @@ it("uses a fresh check-in to clear an overdue job even when the worker still has
     lateDueAt: null, nextDueAt: new Date("2040-01-02T05:00Z"),
   });
   expect(await outbox()).toHaveLength(1);
+});
+
+it("retains a late run when its check-in beats the overdue sweep", async () => {
+  advance("2040-01-01T12:00:00Z");
+  const { key, jobId } = await create({ ...settings, frequency: "hourly", time: "00:00", grace: 5 });
+  expect(await pingJob(key)).toBe("ok");
+  advance("2040-01-01T13:06:00Z");
+  expect(await pingJob(key)).toBe("ok");
+  expect(await watchJobs()).toBe(0);
+  const [late] = (await workspaceJobs(workspaceId))[0]!.runs;
+  expect(late).toMatchObject({
+    dueAt: new Date("2040-01-01T13:00:00Z"), checkedAt: now(), missedAt: new Date("2040-01-01T13:05:00Z"),
+  });
+  const detail = await jobDetail(workspaceId, jobId);
+  expect(detail?.job).toMatchObject({ nextDueAt: new Date("2040-01-01T14:00:00Z"), lateDueAt: null });
+  expect(await outbox()).toHaveLength(0);
+  advance("2040-01-01T14:05:00Z");
+  expect(await watchJobs()).toBe(1);
+  expect(await watchJobs()).toBe(0);
+  expect(await outbox()).toHaveLength(1);
+});
+
+it("lets a signed-out job alert recipient stop their own emails while another recipient stays subscribed", async () => {
+  const second = await addRecipient(workspaceId, "second-job-fixture@example.test", now());
+  await confirmRecipient(workspaceId, second.id, now());
+  const { key } = await create();
+  await pingJob(key);
+  advance("2040-01-02T02:30:00Z");
+  expect(await watchJobs()).toBe(1);
+  const [notice] = await outbox();
+  const mail = JSON.parse(unseal(`email:${notice!.key}`, notice!.payload!)) as { text: string };
+  const href = mail.text.match(/^Stop these alerts: (\S+)$/mu)?.[1];
+  expect(href).toBeTruthy();
+  expect(await followAlertLink(new URL(href!).pathname.split("/").at(-1)!)).toBe("stop");
+  await pingJob(key);
+  advance("2040-01-03T02:31:00Z");
+  expect(await watchJobs()).toBe(1);
+  const first = await outbox();
+  expect(first).toHaveLength(1);
+  expect(first[0]?.payload).toBeNull();
+  const remaining = await db().select().from(messages).where(eq(messages.destination, "second-job-fixture@example.test"));
+  expect(remaining.filter(row => row.payload)).toHaveLength(1);
+});
+
+it("preserves the latest fourteen missed occurrences when the worker has been delayed longer", async () => {
+  advance("2040-01-01T12:00:00Z");
+  const { key } = await create({ ...settings, frequency: "hourly", time: "00:00", grace: 5 });
+  expect(await pingJob(key)).toBe("ok");
+  advance("2040-01-02T12:06:00Z");
+  expect(await pingJob(key)).toBe("ok");
+  const [summary] = await workspaceJobs(workspaceId);
+  const newest = Date.parse("2040-01-02T12:00:00Z");
+  expect(summary?.runs.map(run => run.dueAt?.getTime())).toEqual(
+    Array.from({ length: 14 }, (_, index) => newest - index * 60 * minute),
+  );
+  expect(summary?.runs[0]).toMatchObject({ checkedAt: now(), missedAt: new Date(newest + 5 * minute) });
 });

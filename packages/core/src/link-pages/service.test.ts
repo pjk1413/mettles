@@ -8,7 +8,7 @@ import { messages } from "../outbox/schema";
 import { watchWorkspace } from "../../../../tests/setup/watch-workspace";
 import { db, now, resetClock, setClock } from "../providers";
 import { addSites } from "../sites";
-import { checkWatchedLinkPage, decideLink, stopWatchingLinkPage, watchSiteDetail } from "../watching";
+import { checkWatchedLinkPage, decideLink, stopWatchingLinkPage, undoLinkChange, watchSiteDetail } from "../watching";
 import { changes, issues, monitors } from "../watching/schema";
 import { addLinkPage, linkPageView, linkSiteStats } from "./index";
 
@@ -224,4 +224,69 @@ it("waits for the grouped link issue to recover again before delivering a held r
   broken = "";
   await checkWatchedLinkPage(workspace.id, domain, page.id);
   expect(await queueWatchAlerts()).toBe(1);
+});
+
+it("undoes a moved link from Recent changes for 30 days without changing another workspace", async () => {
+  const page = await add("/contact");
+  const other = await watchWorkspace();
+  try {
+    await addSites(other.id, domain);
+    checker.mockResolvedValue(response(page.url, [finding("/book", "pass", "link_works", "https://table.example/")]));
+    await checkWatchedLinkPage(workspace.id, domain, page.id);
+    checker.mockResolvedValue(response(page.url, [finding("/book", "pass", "link_works", "https://new.example/")]));
+    time += day;
+    await checkWatchedLinkPage(workspace.id, domain, page.id);
+    time += 10 * minute;
+    await checkWatchedLinkPage(workspace.id, domain, page.id);
+    const [issue] = (await watchSiteDetail(workspace.id, domain))!.problems;
+    if (issue?.after.type !== "links") throw new Error("The fixture needs a moved link to undo.");
+    const linkId = issue.after.problems[0]!.linkId;
+    expect(await decideLink(workspace.id, domain, page.id, linkId, "expected")).toBe("saved");
+    await checkWatchedLinkPage(workspace.id, domain, page.id);
+    const expected = (await watchSiteDetail(workspace.id, domain))!.changes.find(row => row.change.kind === "expected");
+    expect(expected?.undoable).toBe(true);
+    expect(await undoLinkChange(other.id, domain, expected!.change.id)).toBe("unavailable");
+    expect(await undoLinkChange(workspace.id, domain, expected!.change.id)).toBe("saved");
+    expect(await undoLinkChange(workspace.id, domain, expected!.change.id)).toBe("unavailable");
+    expect((await watchSiteDetail(workspace.id, domain))?.problems[0]).toMatchObject({
+      id: issue.id, after: { problems: [{ before: "https://table.example/", after: "https://new.example/" }] },
+    });
+
+    time += minute;
+    expect(await decideLink(workspace.id, domain, page.id, linkId, "expected")).toBe("saved");
+    const latest = (await watchSiteDetail(workspace.id, domain))!.changes.find(row => row.change.kind === "expected");
+    expect(latest?.undoable).toBe(true);
+    time += 30 * day;
+    expect(await undoLinkChange(workspace.id, domain, latest!.change.id)).toBe("unavailable");
+    expect((await watchSiteDetail(workspace.id, domain))?.problems).toHaveLength(0);
+  } finally {
+    await other.remove();
+  }
+});
+
+it("only offers Undo for the latest accepted destination when a link returns to an earlier destination", async () => {
+  const page = await add("/contact");
+  const check = () => checkWatchedLinkPage(workspace.id, domain, page.id);
+  const set = (host: string) => checker.mockResolvedValue(response(page.url, [finding("/book", "pass", "link_works", `https://${host}.example/`)]));
+  set("a");
+  await check();
+  const decisions = [];
+  for (const host of ["b", "c", "b"]) {
+    time += minute;
+    set(host);
+    await check();
+    time += 10 * minute;
+    await check();
+    const [issue] = (await watchSiteDetail(workspace.id, domain))!.problems;
+    if (issue?.after.type !== "links") throw new Error("Expected a moved link.");
+    expect(await decideLink(workspace.id, domain, page.id, issue.after.problems[0]!.linkId, "expected")).toBe("saved");
+    decisions.push((await watchSiteDetail(workspace.id, domain))!.changes.find(row => row.change.kind === "expected")!.change.id);
+  }
+  const history = (await watchSiteDetail(workspace.id, domain))!.changes;
+  expect(history.filter(row => row.undoable).map(row => row.change.id)).toEqual([decisions[2]]);
+  expect(await undoLinkChange(workspace.id, domain, decisions[0]!)).toBe("unavailable");
+  expect(await undoLinkChange(workspace.id, domain, decisions[2]!)).toBe("saved");
+  expect((await watchSiteDetail(workspace.id, domain))?.problems[0]).toMatchObject({
+    after: { problems: [{ before: "https://c.example/", after: "https://b.example/" }] },
+  });
 });

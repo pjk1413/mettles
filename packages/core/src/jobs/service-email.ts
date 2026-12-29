@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { alertSettingsFor, quietNow } from "../alerts";
+import { alertSettingsFor, makeAlertLink, quietNow } from "../alerts";
 import { queueIntegrations } from "../integrations";
 import { emailWasSent, escapeEmail, noticeEmail, queueEmail } from "../outbox";
 import { env } from "../providers";
@@ -42,8 +42,9 @@ export async function queueJobAlert(job: Job, due: Date, zone: string, recipient
   const open = jobHref(job);
   const settings = new URL("/app/settings/alerts", env().WEB_URL).href;
   const key = jobEmailKey(job, due, recipient.id);
+  const stop = await makeAlertLink(job.workspaceId, recipient.id, "stop");
   const text = ["Mettles", subject, title, intro, last, "Does it matter?", why, "What to do", ...advice,
-    `Open this job: ${open}`, `Change your alert settings: ${settings}`].filter(Boolean).join("\n");
+    `Open this job: ${open}`, `Change your alert settings: ${settings}`, `Stop these alerts: ${stop}`].filter(Boolean).join("\n");
   const html = `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
   <body style="margin:0;background:#e9edfb;font:17px/1.5 'Schibsted Grotesk',system-ui,sans-serif;color:#16181d">
   <div style="padding:32px 16px">
@@ -58,6 +59,7 @@ export async function queueJobAlert(job: Job, due: Date, zone: string, recipient
       <ol style="margin:0;padding-left:24px">${advice.map(step => `<li style="margin-bottom:6px">${escapeEmail(step)}</li>`).join("")}</ol>
       <p style="margin:24px 0 0"><a href="${escapeEmail(open)}" style="display:inline-block;background:#ff5a36;color:#16181d;border-radius:8px;padding:12px 22px;font-weight:700;text-decoration:none">Open this job</a></p>
       <p style="margin:24px 0 0;font-size:15px;color:#4b5161">You can <a href="${escapeEmail(settings)}">change your alert settings</a> at any time.</p>
+      <p><a href="${escapeEmail(stop)}">Stop these alerts</a></p>
     </div>
   </main></div></body></html>`;
   await queueEmail(key, "alert", { to: recipient.address, subject, text, html }, undefined, { workspaceId: job.workspaceId });
@@ -78,6 +80,7 @@ export async function queueJobRecovery(job: Job, due: Date, at: Date) {
     await queueEmail(`${opening}/fixed`, "alert", noticeEmail(recipient.address, jobHref(job), {
       subject: `Fixed: ${job.name}`, text: [`${job.name} checked in again.`],
       action: "Open this job", note: "A check-in tells us that the job ran.",
+      stop: await makeAlertLink(job.workspaceId, recipient.id, "stop"),
     }), sendAfter, { workspaceId: job.workspaceId });
   }
 }

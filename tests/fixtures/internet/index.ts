@@ -131,6 +131,9 @@ export async function fixtureInternet() {
     web(host: string, path: string, rule: WebReply | ((call: WebCall) => WebReply)) {
       webRules.set(`${host}${path}`, typeof rule === "function" ? rule : () => rule);
     },
+    certificate(host: string, replacement = cert.toString("utf8")) {
+      https.addContext(host, { key, cert: replacement });
+    },
     reset() {
       dnsCalls.length = 0;
       webCalls.length = 0;

@@ -83,9 +83,10 @@ async function submit(input: FormSubmitInput, network: Network, signal: AbortSig
   }
   if (body && body.length > 80_000) return { state: "unavailable", reason: "This form is too large to test." };
   const submitted = await network.submitForm(target.href, { method: form.method, body, contentType, cookie }, signal);
-  if (!submitted.ok || submitted.value < 200 || submitted.value >= 400) {
-    return { state: "unavailable", reason: "The site didn’t accept the test lead." };
+  if (!submitted.ok || submitted.value >= 500 || [401, 403, 408, 429].includes(submitted.value)) {
+    return { state: "unavailable", reason: "We couldn’t confirm the submission." };
   }
+  if (submitted.value < 200 || submitted.value >= 400) return { state: "rejected", reason: "The site didn’t accept the test lead." };
   return { state: "accepted", status: submitted.value };
 }
 

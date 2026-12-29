@@ -50,9 +50,9 @@ export async function deleteForm(workspaceId: string, id: string) {
   return rows.length === 1;
 }
 
-export function formHistory(workspaceId: string, id: string) {
+export function formHistory(workspaceId: string, id: string, limit = 30) {
   return db().select().from(formTests).where(and(eq(formTests.workspaceId, workspaceId), eq(formTests.formId, id)))
-    .orderBy(desc(formTests.sentAt), desc(formTests.id)).limit(30);
+    .orderBy(desc(formTests.sentAt), desc(formTests.id)).limit(limit);
 }
 
 export async function createFormTest(values: typeof formTests.$inferInsert) {

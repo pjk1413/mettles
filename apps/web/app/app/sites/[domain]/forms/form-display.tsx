@@ -43,7 +43,7 @@ export function FormIssue({ form, domain, timeZone, fromSite = false }: { form: 
       Fix now, since {dateTime(form.issueAt, timeZone)}
     </p>
     <h2>{fromSite ? "Contact form leads aren’t arriving" : "Leads aren’t arriving"}</h2>
-    <p>The form at {new URL(form.url).pathname} accepted two test leads, but neither arrived. Real ones may be lost too.</p>
+    <p>Neither of the two test leads sent to the form at {new URL(form.url).pathname} arrived. Real ones may be lost too.</p>
     <h3>How to fix it</h3>
     <ol>{steps.map(step => <li key={step}>{step}</li>)}</ol>
     <div className="watch-actions">

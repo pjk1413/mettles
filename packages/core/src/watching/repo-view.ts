@@ -58,8 +58,9 @@ function changesForSite(workspaceId: string, siteId: string, condition?: SQL) {
 }
 
 export async function siteChanges(workspaceId: string, siteId: string) {
-  const eligible = and(eq(changes.kind, "expected"), eq(changes.issueId, baselines.expectedIssueId),
-    eq(changes.occurredAt, issues.closedAt), gt(changes.occurredAt, new Date(now().getTime() - undoDuration)));
+  const eligible = and(eq(changes.kind, "expected"), gt(changes.occurredAt, new Date(now().getTime() - undoDuration)),
+    or(and(eq(changes.issueId, baselines.expectedIssueId), eq(changes.occurredAt, issues.closedAt)),
+      sql`${changes.after}->'expectedLink' is not null`));
   const [recent, undo] = await Promise.all([
     changesForSite(workspaceId, siteId).limit(50),
     changesForSite(workspaceId, siteId, eligible),
@@ -68,6 +69,24 @@ export async function siteChanges(workspaceId: string, siteId: string) {
   const combined = new Map([...recent, ...undo].map(row => [row.change.id, row]));
   return [...combined.values()].sort((a, b) => b.change.occurredAt.getTime() - a.change.occurredAt.getTime())
     .map(row => ({ ...row, undoable: available.has(row.change.id) }));
+}
+
+export async function expectedLinkChange(workspaceId: string, siteId: string, id: string, at: Date) {
+  const [row] = await changesForSite(workspaceId, siteId,
+    and(eq(changes.id, id), eq(changes.kind, "expected"), gt(changes.occurredAt, new Date(at.getTime() - undoDuration))));
+  return row?.signal === "links" && row.change.after?.type === "links" && row.change.after.expectedLink
+    ? { change: row.change, expected: row.change.after.expectedLink } : null;
+}
+
+export async function finishLinkUndo(workspaceId: string, id: string) {
+  await db().update(changes).set({ after: sql`${changes.after} - 'expectedLink'` })
+    .where(and(eq(changes.workspaceId, workspaceId), eq(changes.id, id)));
+}
+
+export async function discardEarlierLinkUndos(workspaceId: string, monitorId: string, linkId: string) {
+  await db().update(changes).set({ after: sql`${changes.after} - 'expectedLink'` })
+    .where(and(eq(changes.workspaceId, workspaceId), eq(changes.monitorId, monitorId), eq(changes.kind, "expected"),
+      sql`${changes.after}->'expectedLink'->>'linkId' = ${linkId}`));
 }
 
 export function siteMonitorSettings(workspaceId: string, siteId: string) {

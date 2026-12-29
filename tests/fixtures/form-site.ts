@@ -23,6 +23,7 @@ export function formSiteFixture(fixture: Fixture, deliver?: (lead: FormLead) => 
   const leads: FormLead[] = [];
   const sessions = new Set<string>();
   let receive = true;
+  let rejected = false;
   function basic(down = false) {
     fixture.web(formDomain, "/forms/basic", down ? { status: 503 } : {
       headers: html, body: form("/forms/submit", 'method="post" aria-label="Contact form"'),
@@ -56,7 +57,7 @@ export function formSiteFixture(fixture: Fixture, deliver?: (lead: FormLead) => 
 
   for (const suffix of ["", "/multipart", "/options", "/token", "/get", "/one", "/two"]) {
     fixture.web(formDomain, "/forms/submit" + suffix, call => ({
-      status: suffix === "/multipart" ? 303 : 200,
+      status: rejected ? 422 : suffix === "/multipart" ? 303 : 200,
       ...(suffix === "/multipart" ? { headers: { location: "/forms/thank-you" } } : {}),
       stream(response) {
         void values(call).then(async parsed => {
@@ -73,12 +74,14 @@ export function formSiteFixture(fixture: Fixture, deliver?: (lead: FormLead) => 
   }
   return {
     leads,
-    mode(value: "deliver" | "miss" | "down") {
+    mode(value: "deliver" | "miss" | "down" | "reject") {
       receive = value === "deliver";
+      rejected = value === "reject";
       basic(value === "down");
     },
     reset() {
       receive = true;
+      rejected = false;
       leads.length = 0;
       basic();
     },

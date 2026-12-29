@@ -23,10 +23,12 @@ export function fakeSlack() {
   const tokens = new Set<string>();
   const posts: Post[] = [];
   let revoked = false;
+  let nextDelivery: "rate-limited" | "no-acknowledgement" | undefined;
   return {
     posts,
     revoke() { revoked = true; },
-    reset() { revoked = false; posts.length = 0; },
+    nextDelivery(mode: typeof nextDelivery) { nextDelivery = mode; },
+    reset() { revoked = false; nextDelivery = undefined; posts.length = 0; },
     handle(request: IncomingMessage, response: ServerResponse): boolean {
       const url = new URL(request.url ?? "/", "http://127.0.0.1");
       const json = (body: unknown) => response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(body));
@@ -87,7 +89,11 @@ export function fakeSlack() {
               if (!channels.some(channel => channel.id === body.channel) || typeof body.text !== "string") {
                 return void json({ ok: false, error: "channel_not_found" });
               }
+              const mode = nextDelivery;
+              nextDelivery = undefined;
+              if (mode === "rate-limited") return void response.writeHead(429, { "retry-after": "1" }).end();
               posts.push({ text: body.text, channel: body.channel, blocks: body.blocks });
+              if (mode === "no-acknowledgement") return void response.destroy();
               json({ ok: true });
             } catch {
               json({ ok: false, error: "invalid_json" });

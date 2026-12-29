@@ -153,7 +153,7 @@ it("opens an issue only when both accepted attempts time out and closes it on a 
   at(15 * minute);
   expect(await watchForms()).toBe(1);
   expect(latest().key).not.toBe(first.key);
-  await deliver(first.address, first.key, new Date(start + 9 * minute));
+  await deliver(first.address, first.key, new Date(start + 10 * minute + 1));
   expect((await formDetail(owner.id, domain, id))?.tests[0]).toMatchObject({ attempt: 2, status: "waiting" });
   at(25 * minute - 1);
   expect(await watchForms()).toBe(0);
@@ -241,4 +241,53 @@ it("records couldn't test for an unavailable page and never repeats a reserved s
   expect(result?.tests[0]).toMatchObject({ status: "unavailable", reason: "We couldn’t confirm the submission." });
   expect(result?.form.issueAt).toBeNull();
   expect(await outbox()).toEqual([]);
+});
+
+it("retries a rejected submission after 15 minutes and alerts once after two rejections", async () => {
+  const id = await save();
+  await proof();
+  probe.sendFormTest.mockResolvedValue({ state: "rejected", reason: "The site didn’t accept the test lead." });
+  expect(await checkFormNow(owner.id, domain, id)).toBe("missed");
+  expect((await formDetail(owner.id, domain, id))?.tests[0]).toMatchObject({ attempt: 1, status: "missed" });
+  at(15 * minute - 1);
+  expect(await watchForms()).toBe(0);
+  expect(await outbox()).toHaveLength(0);
+  at(15 * minute);
+  expect(await watchForms()).toBe(1);
+  expect(await watchForms()).toBe(0);
+  expect((await formDetail(owner.id, domain, id))?.tests[0]).toMatchObject({ attempt: 2, status: "missed" });
+  const [notice] = await outbox();
+  const mail = JSON.parse(unseal(`email:${notice!.key}`, notice!.payload!));
+  expect(mail.text).toContain("The site rejected at least one submission.");
+  expect(mail.text).not.toContain("accepted two test leads");
+  expect(await outbox()).toHaveLength(1);
+});
+
+it.each([11, 16, 26])("uses the provider arrival time when a timely first lead webhook lands at minute %s", async elapsed => {
+  const id = await save();
+  await proof();
+  expect(await checkFormNow(owner.id, domain, id)).toBe("waiting");
+  const first = latest();
+  at(10 * minute);
+  expect(await watchForms()).toBe(0);
+  expect((await formDetail(owner.id, domain, id))?.tests[0]?.status).toBe("missed");
+  if (elapsed > 15) {
+    at(15 * minute);
+    expect(await watchForms()).toBe(1);
+  }
+  if (elapsed > 25) {
+    at(25 * minute);
+    expect(await watchForms()).toBe(0);
+    expect(await outbox()).toHaveLength(1);
+  }
+  at(elapsed * minute);
+  const arrivedAt = new Date(start + 9 * minute);
+  await deliver(first.address, first.key, arrivedAt);
+  const detail = await formDetail(owner.id, domain, id);
+  expect(detail?.tests.find(test => test.attempt === 1)).toMatchObject({ status: "arrived", arrivedAt });
+  if (elapsed > 15) expect(detail?.tests[0]).toMatchObject({ attempt: 2, status: elapsed > 25 ? "missed" : "waiting" });
+  expect(detail?.form.issueAt).toBeNull();
+  at(Math.max(25, elapsed) * minute);
+  expect(await watchForms()).toBe(0);
+  expect((await outbox()).filter(row => row.payload)).toHaveLength(0);
 });

@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { randomUUID } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNotNull } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { checkerServer } from "../../apps/checker/src/server";
 import { updateAlertSettings } from "../../packages/core/src/alerts";
@@ -11,6 +11,7 @@ import { configureWebhook, connectSettings, finishSlack, queueIntegrations, sele
 import { slackConnections, webhookConnections } from "../../packages/core/src/integrations/schema";
 import { webhookVerificationExample } from "../../packages/core/src/integrations/service-signature";
 import { queueEmail, retryMessages } from "../../packages/core/src/outbox";
+import * as outboxRepo from "../../packages/core/src/outbox/repo";
 import { messages } from "../../packages/core/src/outbox/schema";
 import { db, env, now, postWebhook, resetClock, setClock, unseal } from "../../packages/core/src/providers";
 import { fakeSlack } from "../../tools/fake-slack";
@@ -238,4 +239,54 @@ it("cancels an unsent opening when it recovers and discards muted notifications 
   await updateAlertSettings(workspace.id, { enabled: ["security"], from: "", until: "" });
   expect(await sendIntegrations()).toBe(1);
   expect(posted()).toHaveLength(1);
+});
+
+it("retries a known Slack refusal without reposting after an accepted delivery loses its response", async () => {
+  const auth = await grant(workspace.id);
+  expect(await finishSlack(workspace.id, auth.state, auth.code)).toBe("connected");
+  expect(await selectSlackChannel(workspace.id, "C100")).toBe("saved");
+  await queueIntegrations(workspace.id, [alert()]);
+  slack.nextDelivery("rate-limited");
+  await sendIntegrations();
+  expect(slack.posts).toHaveLength(0);
+  time += minute;
+  await sendIntegrations();
+  expect(slack.posts).toHaveLength(1);
+
+  await queueIntegrations(workspace.id, [alert()]);
+  slack.nextDelivery("no-acknowledgement");
+  await sendIntegrations();
+  expect(slack.posts).toHaveLength(2);
+  expect((await connectSettings(workspace.id)).slack?.delivery).toMatchObject({ pending: false, unconfirmed: true });
+  time += 3 * minute;
+  await sendIntegrations();
+  expect(slack.posts).toHaveLength(2);
+
+  const leased = alert();
+  await queueIntegrations(workspace.id, [leased]);
+  await db().update(messages).set({ leaseUntil: now(), tries: 1 })
+    .where(and(eq(messages.workspaceId, workspace.id), eq(messages.kind, "slack"), isNotNull(messages.payload)));
+  await retryMessages();
+  await sendIntegrations();
+  expect(slack.posts).toHaveLength(2);
+  expect((await connectSettings(workspace.id)).slack?.delivery).toMatchObject({ pending: false, unconfirmed: true });
+});
+
+it("does not repeat an acknowledged Slack post after the receipt write fails", async () => {
+  const auth = await grant(workspace.id);
+  expect(await finishSlack(workspace.id, auth.state, auth.code)).toBe("connected");
+  expect(await selectSlackChannel(workspace.id, "C100")).toBe("saved");
+  await queueIntegrations(workspace.id, [alert()]);
+  const writeReceipt = vi.spyOn(outboxRepo, "finishMessage").mockRejectedValueOnce(new Error("Fixture receipt write failure"));
+  try {
+    await sendIntegrations();
+    expect(slack.posts).toHaveLength(1);
+    time += 2 * minute;
+    await retryMessages();
+    await sendIntegrations();
+    expect(slack.posts).toHaveLength(1);
+    expect((await connectSettings(workspace.id)).slack?.delivery).toMatchObject({ pending: false, unconfirmed: true });
+  } finally {
+    writeReceipt.mockRestore();
+  }
 });

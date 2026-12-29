@@ -88,3 +88,18 @@ it("stops before a cross-host action or redirect and refuses a changed form", as
   expect(await submitCheckedForm(work, network)).toMatchObject({ state: "unavailable" });
   expect(fixture.webCalls.map(call => call.host)).toEqual([formDomain, formDomain, formDomain]);
 });
+
+it("distinguishes a rejected submission from a form page that did not load", async () => {
+  const pageInput = input("basic");
+  const preview = await inspectForms(pageInput, network);
+  if (preview.state !== "read") throw new Error(preview.reason);
+  const work = { ...pageInput, index: 0, fingerprint: preview.forms[0]!.fingerprint!, address, key };
+  fixture.web(formDomain, "/forms/submit", { status: 422 });
+  expect(await submitCheckedForm(work, network)).toEqual({ state: "rejected", reason: "The site didn’t accept the test lead." });
+  for (const status of [403, 429, 503]) {
+    fixture.web(formDomain, "/forms/submit", { status });
+    expect(await submitCheckedForm(work, network)).toMatchObject({ state: "unavailable" });
+  }
+  fixture.web(formDomain, "/forms/basic", { status: 503 });
+  expect(await submitCheckedForm(work, network)).toMatchObject({ state: "unavailable" });
+});

@@ -68,6 +68,10 @@ export function nextJobDue(schedule: JobSchedule, zone: string, after: Date) {
   return nearJobDue(schedule, zone, after, 1);
 }
 
+export function previousJobDue(schedule: JobSchedule, zone: string, before: Date) {
+  return nearJobDue(schedule, zone, before, -1);
+}
+
 export function countsForDue(schedule: JobSchedule, zone: string, checkIn: Date, due: Date) {
   if (checkIn >= due) return true;
   const halfInterval = (due.getTime() - nearJobDue(schedule, zone, due, -1).getTime()) / 2;

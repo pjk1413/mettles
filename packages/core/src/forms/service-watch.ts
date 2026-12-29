@@ -3,7 +3,7 @@ import { workspacePlan } from "../billing";
 import { checkDigest, now, sendFormTest } from "../providers";
 import { inWorkspaceTransaction } from "../workspaces";
 import {
-  createFormTest, dueDeadlines, dueForms, ownedForm, readFormTest, updateForm, updateTest,
+  createFormTest, dueDeadlines, dueForms, formHistory, ownedForm, readFormTest, updateForm, updateTest, type FormTest,
 } from "./repo";
 import { formNotice } from "./service-email";
 import { minute, nextFormRun, secondTryAfter, waitForLead } from "./service-schedule";
@@ -15,6 +15,27 @@ type Owned = NonNullable<Awaited<ReturnType<typeof ownedForm>>>;
 
 async function authorized(workspaceId: string, saved: Owned) {
   return saved.proof === "proved" && !saved.sitePausedAt && !saved.form.pausedAt && await workspacePlan(workspaceId) !== "check";
+}
+
+async function missAttempt(saved: Owned, test: FormTest, timeZone: string, at: Date, reason?: string) {
+  const { form, domain } = saved;
+  await updateTest(test, { status: "missed", reason });
+  if (test.attempt === 1) {
+    await updateForm(form, { activeTestId: null, nextAt: new Date(test.sentAt.getTime() + secondTryAfter), nextAttempt: 2 });
+    return;
+  }
+  const regular = { activeTestId: null, nextAt: nextFormRun(form, timeZone, at), nextAttempt: 1, scheduleZone: timeZone } as const;
+  const [, first] = await formHistory(form.workspaceId, form.id, 2);
+  if (first?.attempt === 1 && first.status === "arrived") {
+    await updateForm(form, regular);
+    return;
+  }
+  if (!form.issueAt) {
+    await formNotice(form, domain, at, false, Boolean(reason || first?.reason));
+  }
+  await updateForm(form, {
+    ...regular, issueAt: form.issueAt ?? at,
+  });
 }
 
 async function reserve(workspaceId: string, formId: string, mode: Mode, domain?: string, proposedTime?: unknown) {
@@ -72,6 +93,10 @@ async function dispatch(work: Reservation) {
         await updateTest(test, { status: "waiting" });
         return "waiting";
       }
+      if (result.state === "rejected") {
+        await missAttempt(saved, test, timeZone, now(), result.reason);
+        return "missed";
+      }
       await updateTest(test, { status: "unavailable", reason: result.reason });
       await updateForm(form, { activeTestId: null, nextAt: nextFormRun(form, timeZone, now()), nextAttempt: 1 });
       return "unavailable";
@@ -95,20 +120,14 @@ async function settleDeadlines() {
       const at = now();
       if (!saved || !test || saved.form.activeTestId !== test.id || test.deadline > at ||
         (test.status !== "waiting" && test.status !== "sending")) return;
-      const { form, domain } = saved;
+      const { form } = saved;
       const regular = { activeTestId: null, nextAt: nextFormRun(form, timeZone, at), nextAttempt: 1, scheduleZone: timeZone };
       if (test.status === "sending" || !await authorized(due.workspaceId, saved)) {
         await updateTest(test, { status: "unavailable", reason: test.status === "sending" ? "We couldn’t confirm the submission." : "Daily tests are paused." });
         await updateForm(form, regular);
         return;
       }
-      await updateTest(test, { status: "missed" });
-      if (test.attempt === 1) {
-        await updateForm(form, { activeTestId: null, nextAt: new Date(test.sentAt.getTime() + secondTryAfter), nextAttempt: 2 });
-        return;
-      }
-      if (!form.issueAt) await formNotice(form, domain, at, false);
-      await updateForm(form, { ...regular, issueAt: form.issueAt ?? at });
+      await missAttempt(saved, test, timeZone, at);
     });
   }
 }

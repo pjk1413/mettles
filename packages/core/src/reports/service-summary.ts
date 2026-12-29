@@ -45,6 +45,7 @@ function siteRow(detail: SiteDetail, label: string, signals: Signal[], kind: Sit
 
 function linkRow(links: LinkSiteStats) {
   if (!links.pages) return row("Links", "No pages are being checked");
+  if (links.failedPages) return row("Links", `Couldn’t check ${links.failedPages} ${links.failedPages === 1 ? "page" : "pages"}`);
   if (links.problems) return row("Links", `${links.problems} need attention`, "problem");
   if (!links.total) return row("Links", "Waiting for a result");
   if (links.pending) return row("Links", "Waiting for confirmation");

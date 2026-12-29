@@ -3,6 +3,7 @@ import { db } from "../providers";
 import { sites } from "../sites/schema";
 import { monitors } from "../watching/schema";
 import { linkPages, linkResults } from "./schema";
+import type { ExpectedLink } from "./types";
 
 const serviceSite = (workspaceId: string, siteId: string) => and(eq(linkPages.workspaceId, workspaceId), eq(linkPages.siteId, siteId));
 
@@ -87,6 +88,13 @@ export async function acceptResult(workspaceId: string, pageId: string, entry: t
     baselineUrl: entry.confirmed?.kind === "new_destination" ? entry.confirmed.url ?? null : entry.baselineUrl,
     confirmed: null, confirmedAt: null, candidate: null, candidateAt: null,
   }).where(and(eq(linkResults.workspaceId, workspaceId), eq(linkResults.pageId, pageId), eq(linkResults.id, entry.id)));
+}
+
+export async function restoreExpectedResult(workspaceId: string, expected: ExpectedLink, at: Date, isStillMoved: boolean) {
+  await db().update(linkResults).set({
+    baselineDomain: expected.baselineDomain, baselineUrl: expected.baselineUrl, accepted: null, candidate: null, candidateAt: null,
+    confirmed: isStillMoved ? expected.condition : null, confirmedAt: isStillMoved ? at : null,
+  }).where(and(eq(linkResults.workspaceId, workspaceId), eq(linkResults.pageId, expected.pageId), eq(linkResults.id, expected.linkId)));
 }
 
 export type SavedLinkPage = typeof linkPages.$inferSelect;

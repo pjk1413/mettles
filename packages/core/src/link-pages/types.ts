@@ -18,6 +18,13 @@ export type LinkCondition = {
   url?: string | null;
   statusCode?: number | null;
 };
+export type ExpectedLink = {
+  pageId: string;
+  linkId: string;
+  baselineDomain: string | null;
+  baselineUrl: string | null;
+  condition: LinkCondition;
+};
 export type LinkEntry = {
   finding: LinkFinding;
   baselineDomain: string | null;

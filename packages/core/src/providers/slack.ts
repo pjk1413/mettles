@@ -4,6 +4,7 @@ import { env } from "./env";
 const callback = "/app/settings/connect/slack/callback";
 const scope = "channels:read,groups:read,chat:write,chat:write.public";
 const gone = new Set(["invalid_auth", "not_authed", "token_revoked", "account_inactive", "team_access_not_granted"]);
+const possibleDelivery = new Set(["fatal_error", "internal_error"]);
 const responseStatus = z.object({ ok: z.boolean(), error: z.string().optional() });
 const installation = z.object({
   access_token: z.string().min(1), team: z.object({ id: z.string().min(1), name: z.string().min(1) }),
@@ -18,7 +19,7 @@ export type SlackChannel = { id: string; name: string };
 export type SlackMessage = { text: string; blocks?: unknown[] };
 
 export class SlackError extends Error {
-  constructor(readonly disconnected = false) {
+  constructor(readonly disconnected = false, readonly unconfirmed = false) {
     super(disconnected ? "The Slack connection was revoked." : "Slack could not complete the request.");
   }
 }
@@ -28,10 +29,14 @@ export function slackClient(settings: Settings) {
     const url = new URL(method, settings.rpc);
     if (query) url.search = query.toString();
     const response = await fetch(url, { ...init, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000) });
-    if (!response.ok) throw new SlackError(response.status === 401);
+    if (!response.ok) throw new SlackError(response.status === 401, response.status >= 500);
     const data: unknown = await response.json();
     const status = responseStatus.safeParse(data);
-    if (!status.success || !status.data.ok) throw new SlackError(gone.has(status.success ? status.data.error ?? "" : ""));
+    if (!status.success) throw new SlackError(false, true);
+    if (!status.data.ok) {
+      const code = status.data.error ?? "";
+      throw new SlackError(gone.has(code), !code || possibleDelivery.has(code));
+    }
     return data;
   }
   const authorization = (token: string) => ({ authorization: `Bearer ${token}` });
@@ -64,10 +69,15 @@ export function slackClient(settings: Settings) {
       return [...channels.values()].sort((left, right) => left.name.localeCompare(right.name));
     },
     async post(token: string, channel: string, message: SlackMessage) {
-      await call("chat.postMessage", {
-        method: "POST", headers: { ...authorization(token), "content-type": "application/json" },
-        body: JSON.stringify({ channel, ...message, unfurl_links: false, unfurl_media: false }),
-      });
+      try {
+        await call("chat.postMessage", {
+          method: "POST", headers: { ...authorization(token), "content-type": "application/json" },
+          body: JSON.stringify({ channel, ...message, unfurl_links: false, unfurl_media: false }),
+        });
+      } catch (error) {
+        // Without a response, a post can already be visible. Leave it for the operator to check.
+        throw error instanceof SlackError ? error : new SlackError(false, true);
+      }
     },
   };
 }

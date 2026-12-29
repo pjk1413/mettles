@@ -1,7 +1,7 @@
 "use server";
 
 import { removeSites, SiteNotFound } from "@mettles/core/sites";
-import { changeSiteSettings, manualIssueCheck, markSiteIssueExpected, pauseSite, siteIdForDomain } from "@mettles/core/watching";
+import { changeSiteSettings, manualIssueCheck, markSiteIssueExpected, pauseSite, siteIdForDomain, undoLinkChange } from "@mettles/core/watching";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { accountRequest } from "../../../auth-session";
@@ -34,7 +34,9 @@ export async function checkIssue(domain: string, form: FormData) {
 
 export async function setExpected(domain: string, undo: boolean, form: FormData) {
   const { workspaceId, path } = await session(domain);
-  const result = await markSiteIssueExpected(workspaceId, domain, issueId(form), undo);
+  const change = undo ? issueInput.safeParse(form.get("linkChange")) : null;
+  const result = change?.success ? await undoLinkChange(workspaceId, domain, change.data)
+    : await markSiteIssueExpected(workspaceId, domain, issueId(form), undo);
   if (result === "missing") notFound();
   redirect(`${path}?message=${result === "saved" ? (undo ? "undone" : "expected") : "unavailable"}`);
 }

@@ -13,6 +13,7 @@ import "../forms.css";
 
 const messages: Record<string, string> = {
   saved: "Form settings saved.", waiting: "Test sent. We’ll watch for the lead.",
+  missed: "The site didn’t accept the test lead. We’ll try once more.",
   uncertain: "We’re waiting to see if the test arrived.", unavailable: "We couldn’t test the form just now.",
   paused: "This form test is paused.", busy: "There’s a test in progress.", limited: "You can send a test once a minute.",
   invalid: "Enter a time for the daily test.",
@@ -88,7 +89,7 @@ export default async function FormPage({ params, searchParams }: {
     </div> : <>
       {form.pausedAt && <p className="watch-notice">Daily tests are paused.</p>}
       {form.issueAt ? <FormIssue form={form} domain={domain} timeZone={timeZone} /> : <p className="form-address">
-        {form.lastArrivedAt ? "The latest completed test arrived." : "Waiting for the first test lead."}
+        {form.lastArrivedAt ? "A test lead has arrived." : "Waiting for the first test lead."}
       </p>}
       <FormHistory tests={detail.tests} timeZone={timeZone} />
     </>}

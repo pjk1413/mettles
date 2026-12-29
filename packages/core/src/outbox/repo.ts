@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, like, lte, ne, notInArray, or, sql } from "drizzle-orm";
 import { users } from "../accounts/schema";
+import { subscriptions, workingThrough } from "../billing/schema";
 import { db, transaction } from "../providers";
 import { workspaces } from "../workspaces/schema";
 import { messages } from "./schema";
@@ -25,6 +26,12 @@ export async function fenceMessageOwner({ workspaceId, userId }: MessageOwner) {
   return true;
 }
 
+export async function canSendWatchAlert(workspaceId: string, at: Date) {
+  const [subscription] = await db().select({ workspaceId: subscriptions.workspaceId }).from(subscriptions)
+    .where(and(eq(subscriptions.workspaceId, workspaceId), workingThrough(at)));
+  return Boolean(subscription);
+}
+
 export function claimMessage(at: Date, key?: string, holdAlerts = false, integrations = false) {
   return transaction(async () => {
     const [candidate] = await db().select({ key: messages.key }).from(messages).where(and(
@@ -33,7 +40,7 @@ export function claimMessage(at: Date, key?: string, holdAlerts = false, integra
       holdAlerts ? ne(messages.kind, "alert") : undefined,
       isNotNull(messages.payload), isNull(messages.sentAt), lte(messages.nextAt, at),
       gt(messages.createdAt, new Date(at.getTime() - day)),
-      or(isNull(messages.leaseUntil), lte(messages.leaseUntil, at)),
+      or(isNull(messages.leaseUntil), and(ne(messages.kind, "slack"), lte(messages.leaseUntil, at))),
     )).orderBy(asc(messages.nextAt)).limit(1).for("update", { skipLocked: true });
     if (!candidate) return undefined;
     const rows = await db().update(messages).set({
@@ -43,7 +50,7 @@ export function claimMessage(at: Date, key?: string, holdAlerts = false, integra
   });
 }
 
-export async function finishMessage(key: string, attempt: number, result: { sentAt: Date } | { nextAt: Date } | { payload: null }): Promise<void> {
+export async function finishMessage(key: string, attempt: number, result: { sentAt: Date } | { nextAt: Date } | { payload: null; expiredAt?: Date }): Promise<void> {
   const state = "sentAt" in result ? { ...result, payload: null } : result;
   await db().update(messages).set({ ...state, leaseUntil: null })
     .where(and(eq(messages.key, key), eq(messages.tries, attempt), isNull(messages.sentAt)));
@@ -56,16 +63,18 @@ export async function latestIntegrationDelivery(kind: IntegrationMessageKind, de
       tried: messages.tries, pending: sql<boolean>`${messages.payload} IS NOT NULL`, sentAt: messages.sentAt,
       nextAt: messages.nextAt, expiredAt: messages.expiredAt,
     }).from(messages).where(scope).orderBy(desc(messages.createdAt), desc(messages.key)).limit(1),
-    db().select({ expired: messages.expiredAt }).from(messages).where(and(scope, isNotNull(messages.expiredAt)))
+    db().select({ expired: messages.expiredAt, created: messages.createdAt }).from(messages).where(and(scope, isNotNull(messages.expiredAt)))
       .orderBy(desc(messages.expiredAt)).limit(1),
   ]);
-  return row ? { ...row, expiredFailure: Boolean(failure) } : undefined;
+  const unconfirmed = kind === "slack" && Boolean(failure?.expired && failure.expired.getTime() - failure.created.getTime() < day);
+  return row ? { ...row, expiredFailure: Boolean(failure), unconfirmed } : undefined;
 }
 
 export async function stopOldMessages(at: Date): Promise<void> {
   await db().update(messages).set({ payload: null, leaseUntil: null, expiredAt: at }).where(and(
     isNotNull(messages.payload), isNull(messages.sentAt),
-    lte(messages.createdAt, new Date(at.getTime() - day)),
+    or(lte(messages.createdAt, new Date(at.getTime() - day)),
+      and(eq(messages.kind, "slack"), lte(messages.leaseUntil, at))),
     or(isNull(messages.leaseUntil), lte(messages.leaseUntil, at)),
   ));
 }

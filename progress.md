@@ -3,7 +3,7 @@
 ## Current verified state
 - Start: `./init.sh`, then `pnpm dev` (site), `pnpm dev:worker`, `pnpm dev:checker`.
 - Verify: `pnpm verify && pnpm e2e`.
-- 21 of 25 features are passing. Next: F22 Account settings and leaving.
+- 22 of 25 features are passing. Next: F23 Every state, phone and keyboard.
 - Blocked: nothing.
 
 ## Waiting for Patrick
@@ -11,6 +11,13 @@ Nothing blocks the build. Before paid launch: the bracketed text, and a person t
 
 ## Session log
 Newest first. Keep the last three here; move older ones to `docs/history/progress.md`.
+
+### 2026-12-29: F22 Account settings and leaving
+- Customers can update account details, confirm an email change, export their data and delete their workspace.
+- Verified email confirmation and old-address notice, password change and reset, workspace-owned JSON export, and cancellation before deletion.
+- Verified provider failure leaves the workspace intact, old capabilities stop, Auth deletion retries, late sign-in cannot recreate the workspace, and the customer can sign up again.
+- 435 verification tests and 94 browser tests passed. Compared four captures and confirmed the payment-failure mutation. Fresh review scored 12/12. [Evidence](../../evidence/F22/README.md).
+- Next: F23 Every state, phone and keyboard.
 
 ### 2026-12-29: F21 Client reports
 - Agency workspaces can share and revoke a private-by-link client report for one site.
@@ -25,10 +32,3 @@ Newest first. Keep the last three here; move older ones to `docs/history/progres
 - 424 verification tests and 90 browser tests passed. Compared 14 captures with the approved designs.
 - Mutation verified the arrival deadline. Fresh review scored 12/12. [Evidence](../../evidence/F20/README.md).
 - Next: F21 Client reports.
-
-### 2026-12-29: F19 Prove you control a site
-- Customers can prove site ownership with DNS or an HTTPS file and see proof status in Account.
-- `pnpm verify` passed 405 tests, builds and startup checks. `pnpm e2e` passed 88 browser tests.
-- The worker found a proof, emailed the owner and kept their proof active until two weekly misses. The opposite workspace kept its separately proved status.
-- Removing the parent TXT lookup made the regression fail. The lookup was restored. Reviewed 12/12. See [F19 evidence](docs/evidence/F19/README.md) for six screen captures.
-- Next: F20 Form tests.

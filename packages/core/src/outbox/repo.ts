@@ -1,12 +1,28 @@
 import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, like, lte, ne, notInArray, or, sql } from "drizzle-orm";
+import { users } from "../accounts/schema";
 import { db, transaction } from "../providers";
+import { workspaces } from "../workspaces/schema";
 import { messages } from "./schema";
 import { integrationKinds, type IntegrationMessageKind, type MessageKind } from "./types";
 
 const day = 86_400_000;
 
-export async function insertMessage(key: string, kind: MessageKind, destination: string, payload: string, at: Date, nextAt = at): Promise<void> {
-  await db().insert(messages).values({ key, kind, destination, payload, nextAt, createdAt: at }).onConflictDoNothing();
+export type MessageOwner = { workspaceId?: string | null; userId?: string | null };
+
+export async function insertMessage(key: string, kind: MessageKind, destination: string, payload: string, at: Date, nextAt = at, owner: MessageOwner = {}): Promise<void> {
+  await db().insert(messages).values({ key, kind, destination, payload, nextAt, createdAt: at, ...owner }).onConflictDoNothing();
+}
+
+export async function fenceMessageOwner({ workspaceId, userId }: MessageOwner) {
+  if (workspaceId) {
+    const [workspace] = await db().select({ id: workspaces.id }).from(workspaces).where(eq(workspaces.id, workspaceId)).for("key share");
+    if (!workspace) return false;
+  }
+  if (userId) {
+    const [user] = await db().select({ id: users.id }).from(users).where(eq(users.id, userId)).for("key share");
+    if (!user) return false;
+  }
+  return true;
 }
 
 export function claimMessage(at: Date, key?: string, holdAlerts = false, integrations = false) {

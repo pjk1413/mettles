@@ -1,7 +1,11 @@
-import { fakeAuth } from "./auth-fake";
+import { exportFakeIdentity, fakeAuth } from "./auth-fake";
 import { supabaseAuth } from "./auth-supabase";
 import type { AuthProvider } from "./auth-types";
 import { env } from "./env";
+
+export function exportLocalAuthIdentity(id: string) {
+  return env().FAKE_SERVICES === "1" ? exportFakeIdentity(id) : [];
+}
 
 export function authProvider(): AuthProvider {
   const settings = env();

@@ -12,6 +12,19 @@ export async function userByEmail(email: string) {
   return user;
 }
 
+export async function userById(id: string) {
+  const [user] = await db().select().from(users).where(eq(users.id, id));
+  return user;
+}
+
+export async function updateAccountEmail(id: string, email: string) {
+  await db().update(users).set({ email }).where(eq(users.id, id));
+}
+
+export async function removeAccount(id: string) {
+  await db().delete(users).where(eq(users.id, id));
+}
+
 export async function createUser(authId: string, email: string, confirmedAt: Date | null) {
   const [user] = await db().insert(users).values({ authId, email, confirmedAt }).returning();
   return user!;

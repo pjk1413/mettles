@@ -22,6 +22,10 @@ async function accountFor(email: string) {
   return row;
 }
 
+export function exportFakeIdentity(id: string) {
+  return db().select({ email: fakeAuthUsers.email, confirmed: fakeAuthUsers.confirmed }).from(fakeAuthUsers).where(eq(fakeAuthUsers.id, id));
+}
+
 export const fakeAuth: AuthProvider = {
   async generateLink(input: AuthLinkInput) {
     const current = await accountFor(input.email);
@@ -59,5 +63,15 @@ export const fakeAuth: AuthProvider = {
       .set({ ...await credentials(password), confirmKey: null, resetKey: null })
       .where(eq(fakeAuthUsers.id, id)).returning({ id: fakeAuthUsers.id });
     if (!changed.length) throw new Error("Fake account is missing.");
+  },
+  async changeEmail(id, email) {
+    const current = await accountFor(email);
+    if (current && current.id !== id) return false;
+    const rows = await db().update(fakeAuthUsers).set({ email, confirmed: true, confirmKey: null, resetKey: null })
+      .where(eq(fakeAuthUsers.id, id)).returning({ id: fakeAuthUsers.id });
+    return rows.length === 1;
+  },
+  async deleteUser(id) {
+    await db().delete(fakeAuthUsers).where(eq(fakeAuthUsers.id, id));
   },
 };

@@ -123,3 +123,10 @@
 - The fake Slack installation, selected channel, test, revocation and email fallback passed. The checker sent the signed JSON, refused private addresses and left email delivery independent.
 - Removing cancellation of an unsent opening made the recovery regression fail. The cancellation was restored. Reviewed 12/12. See [F18 evidence](docs/evidence/F18/README.md) for six screen captures.
 - Next: F19 Prove you control a site.
+
+### 2026-12-29: F19 Prove you control a site
+- Customers can prove site ownership with DNS or an HTTPS file and see proof status in Account.
+- `pnpm verify` passed 405 tests, builds and startup checks. `pnpm e2e` passed 88 browser tests.
+- The worker found a proof, emailed the owner and kept their proof active until two weekly misses. The opposite workspace kept its separately proved status.
+- Removing the parent TXT lookup made the regression fail. The lookup was restored. Reviewed 12/12. See [F19 evidence](docs/evidence/F19/README.md) for six screen captures.
+- Next: F20 Form tests.

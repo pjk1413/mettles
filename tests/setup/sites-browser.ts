@@ -5,8 +5,7 @@ import { expect, type Page } from "@playwright/test";
 
 export const sitesOrigin = "http://localhost:4418";
 
-export async function sitesAccount(page: Page, visitor: string) {
-  const email = `sites-${randomUUID().slice(0, 12)}@agency.example`;
+export async function sitesAccount(page: Page, visitor: string, email = `sites-${randomUUID().slice(0, 12)}@agency.example`) {
   await page.setExtraHTTPHeaders({ "x-forwarded-for": visitor });
   await page.goto(sitesOrigin + "/signup");
   await page.getByLabel("Work email").fill(email);

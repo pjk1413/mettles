@@ -1,6 +1,6 @@
 import { purgeInboundReceipts, watchForms } from "@mettles/core/forms";
 import { purgeAlertLinks, queueWatchAlerts } from "@mettles/core/alerts";
-import { purgeAccounts } from "@mettles/core/accounts";
+import { purgeAccounts, retryAuthDeletions } from "@mettles/core/accounts";
 import { purgeSlackStates, sendIntegrations } from "@mettles/core/integrations";
 import { watchJobs } from "@mettles/core/jobs";
 import { purgeCheckLimits } from "@mettles/core/limits";
@@ -19,6 +19,7 @@ const steps: Record<string, () => Promise<number>> = {
   expiredLimits: purgeCheckLimits,
   resultParts: runWaitingResults,
   expiredAccounts: purgeAccounts,
+  authDeletions: retryAuthDeletions,
 };
 
 export async function tick(): Promise<Record<string, number>> {

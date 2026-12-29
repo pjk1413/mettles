@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { transaction } from "../providers";
-import { byOwner, insertWorkspace, lockWorkspace, updateWorkspaceName } from "./repo";
+import { byOwner, insertWorkspace, lockWorkspace, updateWorkspaceProfile } from "./repo";
 
 export type Workspace = NonNullable<Awaited<ReturnType<typeof byOwner>>>;
 
@@ -19,9 +19,18 @@ export async function inWorkspaceTransaction<T>(workspaceId: string, work: (work
   });
 }
 
-export async function changeWorkspaceName(workspaceId: string, input: unknown) {
+export async function changeWorkspaceName(workspaceId: string, input: unknown, zone?: unknown) {
   const name = z.string().trim().min(1).max(100).regex(/^[^@\p{Cc}\p{Zl}\p{Zp}]+$/u).safeParse(input);
   if (!name.success) return false;
-  await inWorkspaceTransaction(workspaceId, () => updateWorkspaceName(workspaceId, name.data));
+  const timeZone = z.string().min(1).max(64).refine(value => {
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: value });
+      return !/^[+-]/u.test(value);
+    } catch {
+      return false;
+    }
+  }).optional().safeParse(zone);
+  if (!timeZone.success) return false;
+  await inWorkspaceTransaction(workspaceId, () => updateWorkspaceProfile(workspaceId, name.data, timeZone.data));
   return true;
 }

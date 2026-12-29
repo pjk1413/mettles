@@ -60,7 +60,7 @@ export async function queueJobAlert(job: Job, due: Date, zone: string, recipient
       <p style="margin:24px 0 0;font-size:15px;color:#4b5161">You can <a href="${escapeEmail(settings)}">change your alert settings</a> at any time.</p>
     </div>
   </main></div></body></html>`;
-  await queueEmail(key, "alert", { to: recipient.address, subject, text, html });
+  await queueEmail(key, "alert", { to: recipient.address, subject, text, html }, undefined, { workspaceId: job.workspaceId });
 }
 
 export async function queueJobRecovery(job: Job, due: Date, at: Date) {
@@ -78,6 +78,6 @@ export async function queueJobRecovery(job: Job, due: Date, at: Date) {
     await queueEmail(`${opening}/fixed`, "alert", noticeEmail(recipient.address, jobHref(job), {
       subject: `Fixed: ${job.name}`, text: [`${job.name} checked in again.`],
       action: "Open this job", note: "A check-in tells us that the job ran.",
-    }), sendAfter);
+    }), sendAfter, { workspaceId: job.workspaceId });
   }
 }

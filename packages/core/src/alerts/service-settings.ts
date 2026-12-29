@@ -34,7 +34,7 @@ export async function addAlertRecipient(workspaceId: string, raw: string) {
         await queueEmail(key, "alert-invite", noticeEmail(recipient.address, href, {
           subject: "Confirm your Mettles alerts", text: ["Someone added you as an alert recipient in Mettles."],
           action: "Confirm alerts", note: "This link works for two days. If you weren’t expecting this, you can ignore it.",
-        }));
+        }), undefined, { workspaceId: id });
         return key;
       });
     });
@@ -64,7 +64,7 @@ export async function sendTestAlerts(workspaceId: string) {
       await queueEmail(key, "alert-test", {
         ...email, text: `${email.text}\n\nStop these alerts: ${stop}`,
         html: email.html.replace("</body>", `<p><a href="${stop}">Stop these alerts</a></p></body>`),
-      });
+      }, undefined, { workspaceId });
       keys.push(key);
     }
     return keys;

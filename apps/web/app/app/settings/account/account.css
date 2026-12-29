@@ -1,17 +1,20 @@
 .account-columns { display: grid; gap: 28px; max-width: 660px; }
 .account-columns h2 { font-size: 23px; line-height: 1.2; margin: 0 0 12px; }
-.account-details { margin: 0 0 20px; }
-.account-details > div { border-top: 1px solid var(--line); padding: 10px 0; overflow-wrap: anywhere; }
-.account-details dt { font-weight: 700; }
-.account-details dd { margin: 0; }
 .account-proofs ul { list-style: none; margin: 0; padding: 0; }
 .account-proofs li { display: flex; gap: 10px; border-top: 1px solid var(--line); padding: 12px 0; }
 .account-proofs li > div { min-width: 0; overflow-wrap: anywhere; }
 .account-proofs li p { margin: 2px 0 0; }
-@media (max-width: 700px) {
-  .account-columns { gap: 20px; }
-}
-
-.account-report-name { margin: 0 0 20px; }
-.account-report-name label { display: block; font-weight: 700; margin-bottom: 4px; }
-.account-report-name input { display: block; max-width: 100%; min-height: 44px; margin-bottom: 10px; padding: 0 10px; font: inherit; }
+.account-fields { margin-bottom: 12px; }
+.account-fields label { display: block; font-weight: 700; margin-bottom: 4px; }
+.account-fields :is(input, select) { display: block; box-sizing: border-box; width: 100%; min-height: 44px; margin-bottom: 14px; padding: 0 10px; font: inherit; border: 1px solid var(--muted); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.account-disclosure > summary { cursor: pointer; min-height: 44px; align-content: center; width: fit-content; font-weight: 700; }
+.account-disclosure > summary::-webkit-details-marker { display: none; }
+.account-disclosure[open] { flex-basis: 100%; }
+.account-disclosure > form { margin-top: 12px; }
+.account-delete > summary { color: var(--alert-text); border-color: var(--alert-text); }
+.account-delete-confirm { border-radius: 8px; padding: 16px; background: var(--alert-bg); margin: 6px 0 0; }
+.account-delete-confirm h3 { margin-top: 0; }
+.account-delete-confirm .button-dark { background: var(--alert-text); border-color: var(--alert-text); color: var(--paper); }
+.account-form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.account-error { background: var(--alert-bg); }
+@media (max-width: 700px) { .account-columns { gap: 20px; } }

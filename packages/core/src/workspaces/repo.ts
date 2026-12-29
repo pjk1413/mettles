@@ -16,6 +16,6 @@ export async function lockWorkspace(id: string) {
   return row;
 }
 
-export async function updateWorkspaceName(id: string, name: string) {
-  await db().update(workspaces).set({ name }).where(eq(workspaces.id, id));
+export async function updateWorkspaceProfile(id: string, name: string, timeZone?: string) {
+  await db().update(workspaces).set({ name, timeZone }).where(eq(workspaces.id, id));
 }

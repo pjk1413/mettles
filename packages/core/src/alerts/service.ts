@@ -114,7 +114,7 @@ async function queueGroup(workspaceId: string, group: AlertDelivery[], timeZone:
   const providers = new Map(await Promise.all([...dnsSites].map(async ([siteId, domain]) =>
     [domain, await dnsProviderForSite(workspaceId, siteId)] as const,
   )));
-  await queueEmail(key, "alert", alertEmail(group, first.recipient.address, timeZone, stop, expected, providers));
+  await queueEmail(key, "alert", alertEmail(group, first.recipient.address, timeZone, stop, expected, providers), undefined, { workspaceId });
   await updateDeliveries(workspaceId, group.map(item => item.delivery.id), { messageKey: key });
 }
 

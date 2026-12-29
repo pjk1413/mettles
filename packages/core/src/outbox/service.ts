@@ -1,26 +1,30 @@
-import { mailProvider, now, seal, unseal, type Email } from "../providers";
-import { claimMessage, finishMessage, insertMessage, stopOldMessages } from "./repo";
+import { mailProvider, now, seal, transaction, unseal, type Email } from "../providers";
+import { claimMessage, fenceMessageOwner, finishMessage, insertMessage, stopOldMessages, type MessageOwner } from "./repo";
 import type { IntegrationMessageKind, MessageKind } from "./types";
 
 function retryWait(tries: number) {
   return Math.min(4 * 3_600_000, 60_000 * 2 ** (tries - 1));
 }
 
-export async function queueEmail(key: string, kind: MessageKind, email: Email, sendAfter?: Date): Promise<void> {
-  await insertMessage(key, kind, email.to, seal(`email:${key}`, JSON.stringify(email)), now(), sendAfter);
+export async function queueEmail(key: string, kind: MessageKind, email: Email, sendAfter?: Date, owner?: MessageOwner): Promise<void> {
+  await insertMessage(key, kind, email.to, seal(`email:${key}`, JSON.stringify(email)), now(), sendAfter, owner);
 }
 
 export async function deliverEmail(key?: string, holdAlerts = false): Promise<boolean> {
   const message = await claimMessage(now(), key, holdAlerts);
   if (!message?.payload) return false;
+  const payload = message.payload;
   try {
-    const email = JSON.parse(unseal(`email:${message.key}`, message.payload)) as Email;
-    await mailProvider().send(message.key, email);
+    await transaction(async () => {
+      if (!await fenceMessageOwner(message)) return;
+      const email = JSON.parse(unseal(`email:${message.key}`, payload)) as Email;
+      await mailProvider().send(message.key, email);
+      await finishMessage(message.key, message.tries, { sentAt: now() });
+    });
   } catch {
     await finishMessage(message.key, message.tries, { nextAt: new Date(now().getTime() + retryWait(message.tries)) });
     return true;
   }
-  await finishMessage(message.key, message.tries, { sentAt: now() });
   return true;
 }
 
@@ -33,8 +37,8 @@ export async function retryMessages(holdAlerts = false): Promise<number> {
 
 export { cancelPendingAlerts as cancelAlertEmails } from "./repo";
 
-export async function queueOutgoingIntegration(key: string, kind: IntegrationMessageKind, version: string, event: unknown, sendAfter?: Date) {
-  await insertMessage(key, kind, version, seal(`integration:${key}`, JSON.stringify(event)), sendAfter ?? now());
+export async function queueOutgoingIntegration(key: string, kind: IntegrationMessageKind, version: string, event: unknown, sendAfter?: Date, owner?: MessageOwner) {
+  await insertMessage(key, kind, version, seal(`integration:${key}`, JSON.stringify(event)), sendAfter ?? now(), undefined, owner);
 }
 
 export async function deliverOutgoingIntegration(
@@ -42,9 +46,13 @@ export async function deliverOutgoingIntegration(
 ) {
   const message = await claimMessage(now(), key, false, true);
   if (!message?.payload) return false;
+  const payload = message.payload;
   try {
-    const outcome = await send(message.kind as IntegrationMessageKind, message.destination, JSON.parse(unseal(`integration:${message.key}`, message.payload)));
-    await finishMessage(message.key, message.tries, outcome === "sent" ? { sentAt: now() } : { payload: null });
+    await transaction(async () => {
+      if (!await fenceMessageOwner(message)) return;
+      const outcome = await send(message.kind as IntegrationMessageKind, message.destination, JSON.parse(unseal(`integration:${message.key}`, payload)));
+      await finishMessage(message.key, message.tries, outcome === "sent" ? { sentAt: now() } : { payload: null });
+    });
   } catch {
     await finishMessage(message.key, message.tries, { nextAt: new Date(now().getTime() + retryWait(message.tries)) });
   }

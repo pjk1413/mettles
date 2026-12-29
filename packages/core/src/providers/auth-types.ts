@@ -13,4 +13,6 @@ export interface AuthProvider {
   verifyOtp(token: string, kind: "confirm" | "reset"): Promise<AuthIdentity | null>;
   signIn(email: string, password: string): Promise<AuthIdentity | null>;
   changePassword(id: string, password: string): Promise<void>;
+  changeEmail(id: string, email: string): Promise<boolean>;
+  deleteUser(id: string): Promise<void>;
 }

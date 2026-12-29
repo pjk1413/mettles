@@ -27,7 +27,7 @@ function notice(work: ProofWork, email: string, kind: "found" | "lost", at: Date
       : [`We didn’t find ownership proof for ${work.domain} at two weekly checks.`, "Form tests are paused. Put the record or file back to prove the site again."],
     action: found ? "Open your site" : "Prove this site again",
     note: "Leave the proof in place so we can check it again.",
-  }));
+  }), undefined, { workspaceId: work.workspaceId });
 }
 
 async function checkWork(work: ProofWork, manual = false) {

@@ -148,6 +148,13 @@
       "when": 1798533881754,
       "tag": "0020_client_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798535686633,
+      "tag": "0021_account_exit",
+      "breakpoints": true
     }
   ]
 }

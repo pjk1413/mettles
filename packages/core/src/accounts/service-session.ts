@@ -3,6 +3,7 @@ import { reserveAccountAttempt } from "../limits";
 import { authProvider, checkDigest, now, transaction } from "../providers";
 import { ensureWorkspace } from "../workspaces";
 import { addSession, confirmUser, createUser, lockAccount, removeSession, userByEmail, userBySession } from "./repo";
+import { authDeletionPending } from "./repo-deletion";
 import { privateKey, type signInInput } from "./types";
 import { privateResponse } from "./service-timing";
 import type { z } from "zod";
@@ -31,10 +32,16 @@ export function signIn(input: z.infer<typeof signInInput>, visitor: string): Pro
     await reserveAccountAttempt("signin", visitor, input.email);
     return transaction(async () => {
       await lockAccount(input.email);
-      const signed = await authProvider().signIn(input.email, input.password);
-      if (!signed || signed.email !== input.email) return null;
+      const provider = authProvider();
+      const signed = await provider.signIn(input.email, input.password);
+      if (!signed || signed.email !== input.email || await authDeletionPending(signed.id)) return null;
       const stored = await userByEmail(input.email);
       if (stored && stored.authId !== signed.id) return null;
+      if (!stored) {
+        // A provider response can arrive after the retry worker deletes that identity.
+        const current = await provider.signIn(input.email, input.password);
+        if (current?.id !== signed.id || current.email !== input.email) return null;
+      }
       const user = stored ?? await createUser(signed.id, signed.email, now());
       if (!user.confirmedAt) await confirmUser(user.id, now());
       return newSession(user.id);

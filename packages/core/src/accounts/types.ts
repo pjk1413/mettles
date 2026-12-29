@@ -6,7 +6,8 @@ export const passwordInput = z.string()
   .refine(value => Buffer.byteLength(value) <= 72, "Use up to 72 bytes. Some characters use more than one byte.");
 export const privateKey = z.string().regex(/^[A-Za-z0-9_-]{43}$/u);
 export const linkPurpose = z.enum(["confirm", "reset"]);
-export type LinkPurpose = z.infer<typeof linkPurpose>;
+export type AuthLinkPurpose = z.infer<typeof linkPurpose>;
+export type LinkPurpose = AuthLinkPurpose | "email-change";
 
 export const signupInput = z.object({ email: emailAddress, password: passwordInput });
 export const signInInput = z.object({ email: emailAddress, password: z.string().min(1).max(1024) });

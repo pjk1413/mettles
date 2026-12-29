@@ -32,7 +32,7 @@ export async function applySubscription(workspace: Workspace, data: PaymentSnaps
   const key = `payment-failed:${failure.invoiceId}`;
   const plan = plans[data.plan];
   const href = new URL("/app/settings/billing", env().WEB_URL).href;
-  await queueEmail(key, "payment-failed", paymentEmail(email, href, plan.name, `$${plan.monthlyDollars.toFixed(2)}`, data.cardLast4));
+  await queueEmail(key, "payment-failed", paymentEmail(email, href, plan.name, `$${plan.monthlyDollars.toFixed(2)}`, data.cardLast4), undefined, { workspaceId: workspace.id });
   return key;
 }
 

@@ -13,3 +13,5 @@ Things noticed but deliberately not built. One line each. Patrick decides what b
 | 2026-12-29 | F18 | Reconcile a recovery with an opening that was already in flight and acknowledged only after the issue recovered. |
 | 2026-12-29 | F20 | Reconcile a timely inbox arrival whose webhook is delayed until after the deadline has been processed, without clearing a newer attempt. |
 | 2026-12-29 | F20 | Provide navigation for older form runs within retained plan history. |
+| 2026-12-29 | F22 | Attribute historical alert delivery metadata left behind by an already-removed recipient when its original workspace can be established. |
+| 2026-12-29 | F22 | Cancel passive checker requests already in flight when a workspace is deleted. Their results currently have nowhere to persist after deletion. |

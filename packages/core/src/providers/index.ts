@@ -3,7 +3,7 @@ export { env, type Env } from "./env";
 export { db, dbIsUp, closeDb, transaction } from "./db";
 export { callChecker, checkLinkPage, postWebhook, readFormPage, readSiteProof, sendFormTest } from "./checker";
 export { checkDigest } from "./privacy";
-export { authProvider } from "./auth";
+export { authProvider, exportLocalAuthIdentity } from "./auth";
 export type { AuthIdentity, AuthLinkInput } from "./auth-types";
 export { mailProvider, type Email } from "./mail";
 export { seal, unseal } from "./seal";

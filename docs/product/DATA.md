@@ -22,5 +22,6 @@ A guide, not a contract: names may change as features land. Update this file in 
 | proofs | site_proofs | A distinct value per workspace and site, scheduled verification and two weekly misses before proof ends. | F19 |
 | forms | forms, form_tests, inbound_messages | Saved form setup, durable test states, and inbound receipt digests with time and match. No inbound message bodies. | F20 |
 | reports | reports | Key stored hashed, plus an encrypted copy so "Copy link" works | F21 |
+| account deletion | auth_deletions | Pending Auth removal by provider identity and retry time. The row disappears after removal. Owned outbox messages reference their workspace or account. | F22 |
 
 History is trimmed daily to a working plan's length, with the trim day on the workspace. Observations that match the one before only update its `last_seen`.

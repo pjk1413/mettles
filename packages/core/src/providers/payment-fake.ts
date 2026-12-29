@@ -1,6 +1,7 @@
 import { now } from "@mettles/base";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import Stripe from "stripe";
+import { z } from "zod";
 import { db } from "./db";
 import { env } from "./env";
 import { stripeEvent } from "./payment-stripe-data";
@@ -50,6 +51,16 @@ async function completeCheckout(id: string, workspaceId: string) {
     payload: raw, secret: signatureSecret(), timestamp: Math.floor(now().getTime() / 1000),
   });
   return { raw, signature };
+}
+
+async function deleteWorkspace(workspaceId: string) {
+  await db().delete(fakeCheckouts).where(eq(fakeCheckouts.workspaceId, workspaceId));
+}
+
+function exportCheckouts(workspaceId: string) {
+  const { plan, amountCents, state, createdAt, paidAt, periodEnd, cancelAtPeriodEnd, switchedToSolo } = fakeCheckouts;
+  return db().select({ plan, amountCents, state, createdAt, paidAt, periodEnd, cancelAtPeriodEnd, switchedToSolo })
+    .from(fakeCheckouts).where(eq(fakeCheckouts.workspaceId, workspaceId));
 }
 
 export const fakePayments = {
@@ -102,6 +113,12 @@ export const fakePayments = {
     await db().update(fakeCheckouts).set({ cancelAtPeriodEnd: true }).where(eq(fakeCheckouts.id, id));
   },
 
+  async stopForDeletion(subscriptionId, checkoutId) {
+    const ids = [...new Set([subscriptionId, checkoutId].filter((id): id is string => id !== null))];
+    if (ids.some(id => !z.uuid().safeParse(id).success)) throw new Error("The fake payment could not be canceled.");
+    if (ids.length) await db().update(fakeCheckouts).set({ state: "expired" }).where(inArray(fakeCheckouts.id, ids));
+  },
+
   async switchToSolo(id) {
     await db().update(fakeCheckouts).set({ switchedToSolo: true }).where(eq(fakeCheckouts.id, id));
   },
@@ -116,4 +133,9 @@ export const fakePayments = {
 
   findCheckout,
   completeCheckout,
-} satisfies PaymentProvider & { findCheckout: typeof findCheckout; completeCheckout: typeof completeCheckout };
+  deleteWorkspace,
+  exportCheckouts,
+} satisfies PaymentProvider & {
+  findCheckout: typeof findCheckout; completeCheckout: typeof completeCheckout;
+  deleteWorkspace: typeof deleteWorkspace; exportCheckouts: typeof exportCheckouts;
+};

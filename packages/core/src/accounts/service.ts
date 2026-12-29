@@ -4,9 +4,10 @@ import { accountEmail, deliverEmail, queueEmail } from "../outbox";
 import { authProvider, checkDigest, env, now, seal, transaction, unseal, type AuthLinkInput } from "../providers";
 import { ensureWorkspace } from "../workspaces";
 import { activeLink, addEmailLink, confirmUser, consumeLinks, createUser, lockAccount, purgeAccountData, revokeSessions, userByEmail } from "./repo";
+import { authDeletionPending } from "./repo-deletion";
 import { newSession } from "./service-session";
 import { privateResponse } from "./service-timing";
-import { privateKey, type LinkPurpose } from "./types";
+import { privateKey, type AuthLinkPurpose, type LinkPurpose } from "./types";
 
 const hour = 3_600_000;
 const shopOpen = () => env().PAID_SIGNUP === "1";
@@ -34,7 +35,8 @@ async function issueLink(input: AuthLinkInput): Promise<void> {
       : !current || Boolean(current.confirmedAt) !== (input.kind === "reset")) return null;
     const provider = authProvider();
     const generated = await provider.generateLink(input);
-    if (!generated || generated.identity.email !== input.email || (current && current.authId !== generated.identity.id)) return null;
+    if (!generated || generated.identity.email !== input.email || (current && current.authId !== generated.identity.id) ||
+      await authDeletionPending(generated.identity.id)) return null;
     const user = current ?? await createUser(generated.identity.id, input.email, null);
     const purpose = input.kind === "reset" ? "reset" : "confirm";
     const key = randomBytes(32).toString("base64url");
@@ -46,7 +48,7 @@ async function issueLink(input: AuthLinkInput): Promise<void> {
     url.searchParams.set("key", key);
     const kind = purpose === "confirm" ? "confirm-email" : "reset-password";
     const messageKey = `${kind}/${digest}`;
-    await queueEmail(messageKey, kind, accountEmail(input.email, purpose, url.href));
+    await queueEmail(messageKey, kind, accountEmail(input.email, purpose, url.href), undefined, { userId: user.id });
     return messageKey;
   });
   if (deliveryKey) await deliverEmail(deliveryKey);
@@ -59,7 +61,7 @@ export async function accountLinkIsActive(raw: unknown, purpose: LinkPurpose): P
 
 type LinkResult = { state: "expired" | "confirmed" } | { state: "reset"; session: string };
 
-export async function useAccountLink(raw: string, purpose: LinkPurpose, visitor: string, password?: string): Promise<LinkResult> {
+export async function useAccountLink(raw: string, purpose: AuthLinkPurpose, visitor: string, password?: string): Promise<LinkResult> {
   const expired = { state: "expired" } as const;
   const key = privateKey.safeParse(raw);
   if (!key.success) return expired;
@@ -81,6 +83,7 @@ export async function useAccountLink(raw: string, purpose: LinkPurpose, visitor:
       return { state: "confirmed" };
     }
     await revokeSessions(current.user.id);
+    await consumeLinks(current.user.id, "email-change", now());
     try {
       await provider.changePassword(current.user.authId, password!);
     } catch {

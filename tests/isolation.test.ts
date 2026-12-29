@@ -10,7 +10,7 @@ type RouteCase = {
   data?: Record<string, string>;
 };
 const publicPages = [
-  "/", "/dkim", "/dmarc", "/forgot", "/guides/dmarc", "/guides/spf", "/mx", "/notify", "/notify/done",
+  "/", "/confirm-email", "/dkim", "/dmarc", "/forgot", "/guides/dmarc", "/guides/spf", "/mx", "/notify", "/notify/done",
   "/privacy", "/pricing", "/robots.txt", "/signin", "/signup", "/signup/resend", "/sitemap.xml",
   "/support", "/terms", "/unavailable", "/watch",
 ];
@@ -25,6 +25,7 @@ const cases: Record<string, RouteCase> = {
   "/verify": { statuses: [200] },
   "/reset": { statuses: [200] },
   "/api/health": { statuses: [200] },
+  "/api/account/export": { statuses: [200] },
   "/api/checks": { method: "POST", data: { domain: "" }, statuses: [400] },
   "/api/checks/[key]/[tool]": { method: "POST", statuses: [404] },
   "/api/launch-list": { method: "POST", data: { email: "invalid" }, statuses: [400] },

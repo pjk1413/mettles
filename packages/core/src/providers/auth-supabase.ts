@@ -58,5 +58,17 @@ export function supabaseAuth(url: string, serviceRoleKey: string): AuthProvider 
       const { error } = await client().admin.updateUserById(id, { password });
       if (error) throw new Error("Auth provider could not change the password.");
     },
+    async changeEmail(id, email) {
+      const { data, error } = await client().admin.updateUserById(id, { email, email_confirm: true });
+      if (error?.code === "email_exists" || error?.code === "user_already_exists") return false;
+      if (error) throw new Error("Auth provider could not change the email.");
+      return data.user?.id === id && identity(data.user)?.email === email;
+    },
+    async deleteUser(id) {
+      const { error } = await client().admin.deleteUser(id, false);
+      if (error && error.code !== "user_not_found") {
+        throw new Error("Auth provider could not delete the account.");
+      }
+    },
   };
 }

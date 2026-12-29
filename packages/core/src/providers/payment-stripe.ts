@@ -78,6 +78,30 @@ export function stripePayments(stripe: Stripe, settings: StripePaymentSettings):
       await stripe.subscriptions.update(subscriptionId, { cancel_at_period_end: true });
     },
 
+    async stopForDeletion(subscriptionId, checkoutId) {
+      const ids = new Set(subscriptionId ? [subscriptionId] : []);
+      if (checkoutId) {
+        let session = await stripe.checkout.sessions.retrieve(checkoutId);
+        if (session.status === "open") {
+          try {
+            session = await stripe.checkout.sessions.expire(checkoutId);
+          } catch (error) {
+            session = await stripe.checkout.sessions.retrieve(checkoutId);
+            if (session.status === "open") throw error;
+          }
+        }
+        const checkoutSubscription = stripeId(session.subscription);
+        if (checkoutSubscription) ids.add(checkoutSubscription);
+      }
+      for (const id of ids) {
+        try {
+          await stripe.subscriptions.cancel(id, { invoice_now: false, prorate: false });
+        } catch (error) {
+          if (!(error instanceof Stripe.errors.StripeInvalidRequestError) || error.code !== "resource_missing") throw error;
+        }
+      }
+    },
+
     async switchToSolo(subscriptionId) {
       const current = await stripe.subscriptions.retrieve(subscriptionId);
       const item = current.items.data[0];

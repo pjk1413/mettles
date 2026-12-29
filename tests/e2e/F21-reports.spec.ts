@@ -54,8 +54,8 @@ test("shares a read-only report and enforces revocation, removal, and the curren
   await payForSites(page, "Agency");
   await page.goto(sitesOrigin + "/app/settings/account");
   await page.getByLabel("Name for reports", { exact: true }).fill("Cedar Web Studio");
-  await page.getByRole("button", { name: "Save name", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("Name saved.");
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Account details saved.");
   await page.goto(sitesOrigin + "/app/sites/add");
   await reviewSites(page, `${domain}\n${other}`);
   await page.getByRole("button", { name: "Watch 2 sites", exact: true }).click();

@@ -53,9 +53,9 @@ export async function formNotice(form: SavedForm, domain: string, issueAt: Date,
     if (recovered) {
       if (await emailWasSent(key + "/open")) await queueEmail(key + "/fixed", "alert", noticeEmail(recipient.address, href, {
         subject: `Fixed: ${domain} form leads are arriving`, text: [title], action: "Open this form", note: "This test measured delivery to your test address.",
-      }), delayed);
+      }), delayed, { workspaceId: form.workspaceId });
     } else {
-      await queueEmail(key + "/open", "alert", missedEmail(form, domain, href, recipient.address));
+      await queueEmail(key + "/open", "alert", missedEmail(form, domain, href, recipient.address), undefined, { workspaceId: form.workspaceId });
     }
   }
 }

@@ -31,7 +31,7 @@ export async function queueIntegrations(workspaceId: string, notices: Array<Noti
         await cancelPendingIntegration(opening);
         continue;
       }
-      await queueOutgoingIntegration(fixed ? `${opening}/fixed` : opening, kind, version, notice, sendAfter);
+      await queueOutgoingIntegration(fixed ? `${opening}/fixed` : opening, kind, version, notice, sendAfter, { workspaceId });
     }
   }
 }

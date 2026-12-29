@@ -25,7 +25,7 @@ const config: NextConfig = {
   transpilePackages: ["@mettles/base", "@mettles/checks", "@mettles/core", "@mettles/ui"],
   headers: async () => [
     { source: "/:path*", headers: securityHeaders },
-    { source: "/:link(verify|reset)", headers: [
+    { source: "/:link(verify|reset|confirm-email)", headers: [
       { key: "Referrer-Policy", value: "no-referrer" },
       { key: "X-Robots-Tag", value: "noindex, nofollow" },
     ] },

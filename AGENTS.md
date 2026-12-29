@@ -64,4 +64,4 @@ Settings live in `.env.local` (copied from `.env.example`). Read them in code on
 ## Current work
 Six lines at most: what is done, what is next, what is blocked.
 
-21 of 25 features are passing. Agency workspaces can share and revoke a private-by-link client report for one site. Next: **F22 Account settings and leaving**.
+22 of 25 features are passing. Customers can update account details, confirm an email change, export their data and delete their workspace. Next: **F23 Every state, phone and keyboard**.

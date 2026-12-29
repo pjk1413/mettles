@@ -1,4 +1,4 @@
-import { index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { LinkPurpose } from "./types";
 
 const time = (name: string) => timestamp(name, { withTimezone: true });
@@ -24,3 +24,9 @@ export const emailLinks = pgTable("email_links", {
   expiresAt: time("expires_at").notNull(),
   usedAt: time("used_at"),
 }, table => [index("email_links_user").on(table.userId)]).enableRLS();
+
+export const authDeletions = pgTable("auth_deletions", {
+  authId: uuid("auth_id").primaryKey(),
+  nextAt: time("next_at").notNull(),
+  attempts: integer().notNull().default(0),
+}, table => [index("auth_deletions_due").on(table.nextAt)]).enableRLS();

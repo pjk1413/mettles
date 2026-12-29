@@ -92,7 +92,7 @@ export async function testSlack(workspaceId: string) {
     await queueOutgoingIntegration(messageKey, "slack", slack.version, {
       event: { id, event: "issue.opened", domain: null, tool: "test", title: "Mettles test alert", before: [], after: [] },
       urgent: false, href: new URL("/app/settings/connect", env().WEB_URL).href,
-    });
+    }, undefined, { workspaceId });
     return messageKey;
   });
   if (!key) return false;

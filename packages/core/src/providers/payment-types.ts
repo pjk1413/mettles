@@ -35,6 +35,7 @@ export interface PaymentProvider {
   subscription(subscriptionId: string): Promise<PaymentSnapshot | null>;
   receipts(customerId: string): Promise<PaymentReceipt[]>;
   cancel(subscriptionId: string): Promise<void>;
+  stopForDeletion(subscriptionId: string | null, checkoutId: string | null): Promise<void>;
   switchToSolo(subscriptionId: string): Promise<void>;
   event(raw: string, signature: string): PaymentEvent;
 }

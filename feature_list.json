@@ -693,7 +693,7 @@
    "area": "accounts",
    "title": "Account settings and leaving",
    "user_visible_behavior": "A customer can change their details, download their data and delete everything.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F17",
     "F18",
@@ -711,8 +711,14 @@
     "After deletion, no check, alert, ping, report or webhook works, and the same email can sign up again as new. A test scans every table for the workspace's ids.",
     "If the Supabase deletion fails, the worker retries it until done."
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "pnpm verify: pass (435 tests, builds and startup checks)",
+    "pnpm e2e: 94 passed across phone and desktop",
+    "docs/evidence/F22/README.md",
+    "docs/evidence/F22/Account-phone.png",
+    "docs/evidence/F22/States2-desktop.png"
+   ],
+   "notes": "Fake provider tests covered payment failure, local cleanup, Auth retries, stale sessions and signing up again with the same address. Production accounts were not used. Review: 12/12."
   },
   {
    "id": "F23",

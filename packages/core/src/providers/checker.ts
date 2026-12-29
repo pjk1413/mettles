@@ -1,4 +1,5 @@
 import type { checkCertificate, checkWeb, readDns } from "@mettles/checks/domain-check";
+import type { ProofResult } from "@mettles/checks/proof";
 import type { CheckPayloads } from "../types";
 import { env } from "./env";
 
@@ -7,6 +8,7 @@ type Payloads = CheckPayloads & {
   "watch-web": Awaited<ReturnType<typeof checkWeb>>;
   "watch-certificate": Awaited<ReturnType<typeof checkCertificate>>;
   webhook: { httpStatus: number } | { reason: string };
+  proof: ProofResult;
 };
 
 type WebhookPost = { url: string; body: string; timestamp: string; signature: string };
@@ -22,7 +24,7 @@ async function checkerIdentity(audience: string): Promise<string> {
 }
 
 async function sendCheck<T extends keyof Payloads>(
-  tool: T, body: { domain: string; selector?: string } | { url: string; skip?: string[] } | WebhookPost, timeout = 65_000,
+  tool: T, body: { domain: string; selector?: string; token?: string } | { url: string; skip?: string[] } | WebhookPost, timeout = 65_000,
 ) {
   const settings = env();
   const headers = new Headers({ "content-type": "application/json", "x-checker-token": settings.CHECKER_TOKEN });
@@ -48,4 +50,8 @@ export function checkLinkPage(url: string, skip: string[]) {
 
 export function postWebhook(payload: WebhookPost) {
   return sendCheck("webhook", payload, 25_000);
+}
+
+export function readSiteProof(domain: string, token: string) {
+  return sendCheck("proof", { domain, token });
 }

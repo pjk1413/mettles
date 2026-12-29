@@ -19,7 +19,7 @@ A guide, not a contract: names may change as features land. Update this file in 
 | links | link_pages, link_results | One leased monitor per watched page. Saved destinations, last good results, skip lists and link confirmations. One open link summary per site | F15 |
 | jobs | jobs, check_ins | Workspace-owned schedules with optional sites. Ping keys are hashed. Check-ins and missed runs use scheduled due times. | F17 |
 | integrations | slack_states, slack_connections, webhook_connections | Hashed one-use OAuth state and versioned workspace destinations. Tokens, webhook addresses and signing secrets are encrypted. | F18 |
-| proofs | site_proofs | | F19 |
+| proofs | site_proofs | A distinct value per workspace and site, scheduled verification and two weekly misses before proof ends. | F19 |
 | forms | forms, form_tests, inbound_messages | Inbound mail keeps only the key, time and match, not the body | F20 |
 | reports | reports | Key stored hashed, plus an encrypted copy so "Copy link" works | F21 |
 

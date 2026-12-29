@@ -101,3 +101,10 @@
 - The local checker found a broken file and changed destination. The worker grouped them into one digest and kept the previous results after the source page failed.
 - Removing the ten-minute delay made the boundary test fail. The delay was restored. Reviewed 12/12. See [F15 evidence](docs/evidence/F15/README.md) for the ten screen captures.
 - Next: F16 Security header watching.
+
+### 2026-12-28: F16 Security header watching
+- Customers can review six security headers, recheck them on demand, and opt in to one email for confirmed losses.
+- `pnpm verify` passed 373 tests, builds and startup checks. `pnpm e2e` passed 82 browser tests.
+- The fake worker confirmed one grouped issue for removal and weaker protection. Manual recheck updated the page and opt-in delivered one email after the default-off period.
+- Removing the comparison for shorter HSTS made the regression test fail. The comparison was restored. Reviewed 12/12. See [F16 evidence](docs/evidence/F16/README.md) for six screen captures.
+- Next: F17 Jobs.

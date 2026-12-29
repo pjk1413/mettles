@@ -3,7 +3,7 @@
 ## Current verified state
 - Start: `./init.sh`, then `pnpm dev` (site), `pnpm dev:worker`, `pnpm dev:checker`.
 - Verify: `pnpm verify && pnpm e2e`.
-- 18 of 25 features are passing. Next: F19 Prove you control a site.
+- 19 of 25 features are passing. Next: F20 Form tests.
 - Blocked: nothing.
 
 ## Waiting for Patrick
@@ -11,6 +11,13 @@ Nothing blocks the build. Before paid launch: the bracketed text, and a person t
 
 ## Session log
 Newest first. Keep the last three here; move older ones to `docs/history/progress.md`.
+
+### 2026-12-29: F19 Prove you control a site
+- Customers can prove site ownership with DNS or an HTTPS file and see proof status in Account.
+- `pnpm verify` passed 405 tests, builds and startup checks. `pnpm e2e` passed 88 browser tests.
+- The worker found a proof, emailed the owner and kept their proof active until two weekly misses. The opposite workspace kept its separately proved status.
+- Removing the parent TXT lookup made the regression fail. The lookup was restored. Reviewed 12/12. See [F19 evidence](docs/evidence/F19/README.md) for six screen captures.
+- Next: F20 Form tests.
 
 ### 2026-12-29: F18 Slack and webhook alerts
 - Watch customers can send alerts to Slack or a signed webhook, with independent delivery retries and visible failures.
@@ -26,10 +33,3 @@ Newest first. Keep the last three here; move older ones to `docs/history/progres
 - Reverting the early-window comparison made the boundary regression fail. The comparison was restored. Reviewed 12/12. See [F17 evidence](docs/evidence/F17/README.md) for screenshots and timings.
 - Main CI exposed equal timestamps in an older watching fixture. The test now advances one millisecond before accepting the change and still checks the exact history order.
 - Next: F18 Slack and webhook alerts.
-
-### 2026-12-28: F16 Security header watching
-- Customers can review six security headers, recheck them on demand, and opt in to one email for confirmed losses.
-- `pnpm verify` passed 373 tests, builds and startup checks. `pnpm e2e` passed 82 browser tests.
-- The fake worker confirmed one grouped issue for removal and weaker protection. Manual recheck updated the page and opt-in delivered one email after the default-off period.
-- Removing the comparison for shorter HSTS made the regression test fail. The comparison was restored. Reviewed 12/12. See [F16 evidence](docs/evidence/F16/README.md) for six screen captures.
-- Next: F17 Jobs.

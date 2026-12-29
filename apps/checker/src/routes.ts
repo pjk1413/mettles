@@ -2,6 +2,7 @@ import { checkCertificate, checkDomain, checkWeb, domainInput, readDns } from "@
 import { checkLinks, linksInput } from "@mettles/checks/links";
 import { checkMail, mailInput } from "@mettles/checks/mail";
 import type { Network } from "@mettles/checks/net";
+import { checkProof, proofInput } from "@mettles/checks/proof";
 import { checkSecurity, securityInput } from "@mettles/checks/security";
 import { z } from "zod";
 
@@ -36,6 +37,7 @@ export function checkRoutes(network: Network): ReadonlyMap<string, Route> {
     ["/run/watch-certificate", checked(domainInput, ({ domain }, signal) => checkCertificate(domain, network, signal))],
     ["/run/domain", checked(domainInput, (input, signal) => checkDomain(input, network, signal))],
     ["/run/links", checked(linksInput, (input, signal) => checkLinks(input, network, signal))],
+    ["/run/proof", checked(proofInput, (input, signal) => checkProof(input, network, signal))],
     ["/run/security", checked(securityInput, (input, signal) => checkSecurity(input, network, signal))],
   ]);
 }

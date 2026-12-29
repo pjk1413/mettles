@@ -127,6 +127,13 @@
       "when": 1798527495600,
       "tag": "0017_integration_delivery_status",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798528868127,
+      "tag": "0018_site_proofs",
+      "breakpoints": true
     }
   ]
 }

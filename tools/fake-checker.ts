@@ -94,6 +94,30 @@ const control = enableControl ? createServer((request, response) => {
     fixture.web("beta.example", "/receive-mettles", { status: request.url.endsWith("/fail") ? 503 : 204 });
     return void response.writeHead(204).end();
   }
+  if (request.method === "POST" && request.url === "/proof/reset") {
+    fixture.dns("_mettles.alpha.example", "TXT", { answers: [] });
+    fixture.web("alpha.example", "/.well-known/mettles.txt", { status: 404 });
+    return void response.writeHead(204).end();
+  }
+  if (request.method === "POST" && (request.url === "/proof/dns" || request.url === "/proof/file")) {
+    let token = "";
+    request.setEncoding("utf8");
+    request.on("data", (chunk: string) => {
+      token += chunk;
+      if (token.length > 40) request.destroy();
+    });
+    request.on("end", () => {
+      if (!/^[a-f0-9]{40}$/u.test(token)) return void response.writeHead(400).end();
+      if (request.url === "/proof/dns") {
+        const name = "_mettles.alpha.example";
+        fixture.dns(name, "TXT", { answers: [{ name, type: "TXT", data: [Buffer.from(`mettles-site=${token}`)] }] });
+      } else {
+        fixture.web("alpha.example", "/.well-known/mettles.txt", { body: token + "\n" });
+      }
+      response.writeHead(204).end();
+    });
+    return;
+  }
   if (request.method !== "POST" || !controlPaths.includes(request.url ?? "")) {
     return void response.writeHead(404).end();
   }

@@ -9,6 +9,7 @@
     "./integrations": "./src/integrations/index.ts",
     "./jobs": "./src/jobs/index.ts",
     "./watching": "./src/watching/index.ts",
+    "./proofs": "./src/proofs/index.ts",
     "./sites": "./src/sites/index.ts",
     "./billing": "./src/billing/index.ts",
     "./workspaces": "./src/workspaces/index.ts",

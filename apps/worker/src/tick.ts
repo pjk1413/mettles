@@ -4,6 +4,7 @@ import { purgeSlackStates, sendIntegrations } from "@mettles/core/integrations";
 import { watchJobs } from "@mettles/core/jobs";
 import { purgeCheckLimits } from "@mettles/core/limits";
 import { retryMessages } from "@mettles/core/outbox";
+import { watchProofs } from "@mettles/core/proofs";
 import { purgeResults, runWaitingResults } from "@mettles/core/results";
 import { purgeWatchHistory, runWatchCycle } from "@mettles/core/watching";
 
@@ -21,7 +22,7 @@ const steps: Record<string, () => Promise<number>> = {
 export async function tick(): Promise<Record<string, number>> {
   const cycle = await runWatchCycle();
   const done: Record<string, number> = {
-    watched: cycle.watched, overdueJobs: await watchJobs(), queuedAlerts: cycle.suspect ? 0 : await queueWatchAlerts(),
+    watched: cycle.watched, overdueJobs: await watchJobs(), proofChecks: await watchProofs(), queuedAlerts: cycle.suspect ? 0 : await queueWatchAlerts(),
   };
   for (const [name, step] of Object.entries(steps)) done[name] = await step();
   done.messages = await retryMessages(cycle.suspect);

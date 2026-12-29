@@ -1,5 +1,6 @@
 import type { MonitorKind, SiteDetail } from "@mettles/core/watching";
 import { removeThisSite, saveSettings, togglePause } from "./actions";
+import { startSiteProof } from "./prove/actions";
 import { WatchButton } from "./watch-button";
 import { Button } from "@mettles/ui";
 
@@ -28,6 +29,9 @@ export function SiteSettings({ detail, expanded }: { detail: SiteDetail; expande
         </form>
         <form action={togglePause.bind(null, domain, !site.pausedAt)} className="watch-pause">
           <WatchButton>{site.pausedAt ? "Resume alerts for this site" : "Pause alerts for this site"}</WatchButton>
+        </form>
+        <form action={startSiteProof.bind(null, domain)} className="watch-pause">
+          <WatchButton>Prove you control this site</WatchButton>
         </form>
         <section className="watch-remove">
           <h3>Remove this site</h3>

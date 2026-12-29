@@ -14,7 +14,7 @@ const publicPages = [
   "/privacy", "/pricing", "/robots.txt", "/signin", "/signup", "/signup/resend", "/sitemap.xml",
   "/support", "/terms", "/unavailable", "/watch",
 ];
-const accountPages = ["/app", "/app/settings/billing", "/app/settings/alerts", "/app/settings/connect", "/app/sites", "/app/sites/add", "/app/sites/remove",
+const accountPages = ["/app", "/app/settings/billing", "/app/settings/alerts", "/app/settings/connect", "/app/settings/account", "/app/sites", "/app/sites/add", "/app/sites/remove",
   "/app/jobs", "/app/jobs/add", "/plan", "/plan/done"];
 
 const cases: Record<string, RouteCase> = {
@@ -33,6 +33,7 @@ const cases: Record<string, RouteCase> = {
   "/app/sites/[domain]/links": { statuses: [404] },
   "/app/sites/[domain]/links/add": { statuses: [404] },
   "/app/sites/[domain]/security": { statuses: [404] },
+  "/app/sites/[domain]/prove": { statuses: [404] },
   "/app/jobs/[id]": { statuses: [404] },
   "/app/jobs/[id]/edit": { statuses: [404] },
   "/ping/[key]": { statuses: [404] },
@@ -98,6 +99,7 @@ test("customer B cannot read or remove customer A's sites, checkout or receipt",
         expect(body, path).not.toContain("Links on the home page");
         expect(body, path).not.toContain("Check the links on a page");
         expect(body, path).not.toContain("What it does");
+        expect(body, path).not.toContain("Add this DNS record");
       } else if (path.startsWith("/app")) {
         const body = await response.text();
         expect(body, path).not.toContain(domain);

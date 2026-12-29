@@ -593,7 +593,7 @@
    "area": "proofs",
    "title": "Prove you control a site",
    "user_visible_behavior": "A customer shows that a site is theirs to test by adding a DNS record or a file.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F14"
    ],
@@ -609,8 +609,12 @@
     "The worker keeps checking every 10 minutes for 3 days and emails when found. Afterward it checks weekly; after two misses a week apart, proof ends, form tests pause and the customer is told.",
     "Account lists proved sites, matching its screen."
    ],
-   "evidence": [],
-   "notes": ""
+   "evidence": [
+    "pnpm verify: 405 tests passed, builds and startup checks",
+    "pnpm e2e: 88 passed, including two independent workspaces proving the same site",
+    "Six screenshots and verification notes in docs/evidence/F19/README.md"
+   ],
+   "notes": "Proof uses owned tokens, stable ten-minute slots and weekly checks. Temporary lookup failures preserve proof, and two scheduled misses close the form-test gate. Review: 12/12."
   },
   {
    "id": "F20",

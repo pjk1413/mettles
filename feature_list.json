@@ -661,7 +661,7 @@
    "area": "reports",
    "title": "Client reports",
    "user_visible_behavior": "An Agency customer sends a client a read-only page about their site and can turn it off.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F13"
    ],

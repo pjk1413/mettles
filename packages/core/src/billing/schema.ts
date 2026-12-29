@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { boolean, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { workspaces } from "../workspaces/schema";
 import type { AccessStatus, PaidPlan } from "./types";
@@ -24,3 +25,11 @@ export const billingEvents = pgTable("billing_events", {
   workspaceId: uuid("workspace_id").references(() => workspaces.id, { onDelete: "cascade" }),
   receivedAt: time("received_at").notNull(),
 }).enableRLS();
+
+// The scheduler uses the same paid term and renewal grace as workspace access.
+export function workingThrough(at: Date) {
+  return sql`(case
+    when ${subscriptions.status} = 'past_due' then ${subscriptions.graceUntil}
+    when ${subscriptions.status} in ('active', 'canceling', 'canceled') then ${subscriptions.paidThrough}
+  end) > ${at.toISOString()}::timestamptz`;
+}

@@ -5,9 +5,10 @@ import { checkAuthorities, readDns } from "./dns";
 import { dnsProvider } from "./providers";
 import type { DomainFinding, DomainInput, DomainResult } from "./types";
 
+export { readDns, checkCertificate };
 export { domainInput, type DomainFinding, type DomainInput, type DomainResult } from "./types";
 
-async function checkWeb(domain: string, network: Network, signal: AbortSignal) {
+export async function checkWeb(domain: string, network: Network, signal: AbortSignal) {
   const hops: RedirectHop[] = [];
   const started = performance.now();
   const answer = await network.request(`http://${domain}/`, { method: "HEAD", signal, onRedirect: hop => hops.push(hop) });

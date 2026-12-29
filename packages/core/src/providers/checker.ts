@@ -1,5 +1,12 @@
-import type { CheckPayloads, CheckTool } from "../types";
+import type { checkCertificate, checkWeb, readDns } from "@mettles/checks/domain-check";
+import type { CheckPayloads } from "../types";
 import { env } from "./env";
+
+type Payloads = CheckPayloads & {
+  "watch-records": Awaited<ReturnType<typeof readDns>>;
+  "watch-web": Awaited<ReturnType<typeof checkWeb>>;
+  "watch-certificate": Awaited<ReturnType<typeof checkCertificate>>;
+};
 
 async function checkerIdentity(audience: string): Promise<string> {
   const url = new URL("http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity");
@@ -11,17 +18,17 @@ async function checkerIdentity(audience: string): Promise<string> {
   return identity.text();
 }
 
-export async function callChecker<T extends CheckTool>(tool: T, domain: string, selector?: string): Promise<CheckPayloads[T]> {
+export async function callChecker<T extends keyof Payloads>(tool: T, domain: string, selector?: string): Promise<Payloads[T]> {
   const settings = env();
   const headers = new Headers({ "content-type": "application/json", "x-checker-token": settings.CHECKER_TOKEN });
   if (settings.NODE_ENV === "production" && settings.CHECKER_AUDIENCE) {
     headers.set("authorization", `Bearer ${await checkerIdentity(settings.CHECKER_AUDIENCE)}`);
   }
-  const body = tool === "mail" ? { domain, selector } : tool === "domain" ? { domain }
+  const body = tool === "mail" ? { domain, selector } : (tool === "domain" || tool.startsWith("watch-")) ? { domain }
     : { url: `${tool === "security" ? "https" : "http"}://${domain}/` };
   const response = await fetch(new URL(`/run/${tool}`, settings.CHECKER_URL), {
     method: "POST", cache: "no-store", headers, body: JSON.stringify(body), redirect: "error", signal: AbortSignal.timeout(65_000),
   });
   if (!response.ok) throw new Error("The checker did not finish.");
-  return await response.json() as CheckPayloads[T];
+  return await response.json() as Payloads[T];
 }

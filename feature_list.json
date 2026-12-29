@@ -370,7 +370,7 @@
    "area": "watching",
    "title": "Watching",
    "user_visible_behavior": "Mettles checks each site on schedule, notices a change, makes sure it's real, and notices when it's fixed.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F11"
    ],
@@ -385,8 +385,12 @@
     "Paused sites and workspaces without a working plan are not checked. History past the plan's length is deleted daily.",
     "A new site's first check runs within one tick, and the first results become the starting point."
    ],
-   "evidence": [],
-   "notes": "No messages are sent yet; F14 adds them. Keep monitors general: links, headers, forms and jobs plug in later."
+   "evidence": [
+    "pnpm verify: 338 tests passed, builds and startup checks",
+    "pnpm e2e: 72 browser tests passed",
+    "docs/evidence/F12/README.md"
+   ],
+   "notes": "No messages are sent yet; F14 adds them. Keep monitors general: links, headers, forms and jobs plug in later. Confirmed changes require a second look at least four minutes later. Certificate dates use their own milestones. Changes and reminders are saved for later alerts. Review: 12/12."
   },
   {
    "id": "F13",

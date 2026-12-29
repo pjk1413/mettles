@@ -8,7 +8,7 @@ export function workspaceSites(workspaceId: string) {
 }
 
 export async function insertSites(workspaceId: string, domains: string[]) {
-  await db().insert(sites).values(domains.map(domain => ({ workspaceId, domain })));
+  return db().insert(sites).values(domains.map(domain => ({ workspaceId, domain }))).returning({ id: sites.id });
 }
 
 export async function deleteSites(workspaceId: string, ids: string[]) {

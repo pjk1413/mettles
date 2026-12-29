@@ -1,0 +1,75 @@
+import { sql } from "drizzle-orm";
+import { index, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { sites } from "../sites/schema";
+import { workspaces } from "../workspaces/schema";
+import type { ChangeKind, Milestone, MonitorKind, Reading, Signal, Urgency } from "./types";
+
+const time = (name: string) => timestamp(name, { withTimezone: true });
+const workspaceId = () => uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" });
+const monitorId = () => uuid("monitor_id").notNull().references(() => monitors.id, { onDelete: "cascade" });
+
+export const monitors = pgTable("monitors", {
+  id: uuid().primaryKey().defaultRandom(),
+  workspaceId: workspaceId(),
+  siteId: uuid("site_id").notNull().references(() => sites.id, { onDelete: "cascade" }),
+  kind: text().$type<MonitorKind>().notNull(),
+  nextAt: time("next_at").notNull(),
+  leaseUntil: time("lease_until"),
+  revision: integer().notNull().default(0),
+}, table => [
+  unique("monitor_site_kind").on(table.siteId, table.kind),
+  index("monitor_due").on(table.nextAt, table.id),
+]).enableRLS();
+
+export const observations = pgTable("observations", {
+  id: uuid().primaryKey().defaultRandom(),
+  workspaceId: workspaceId(),
+  monitorId: monitorId(),
+  signal: text().$type<Signal>().notNull(),
+  value: jsonb().$type<Reading>(),
+  firstSeen: time("first_seen").notNull(),
+  lastSeen: time("last_seen").notNull(),
+}, table => [
+  index("observation_latest").on(table.monitorId, table.signal, table.lastSeen),
+  index("observation_history").on(table.workspaceId, table.lastSeen),
+]).enableRLS();
+
+export const baselines = pgTable("baselines", {
+  workspaceId: workspaceId(),
+  monitorId: monitorId(),
+  signal: text().$type<Signal>().notNull(),
+  value: jsonb().$type<Reading>(),
+  firstSeen: time("first_seen").notNull(),
+  candidate: jsonb().$type<Reading>(),
+  candidateAt: time("candidate_at"),
+  expectedIssueId: uuid("expected_issue_id"),
+}, table => [unique("baseline_monitor_signal").on(table.monitorId, table.signal)]).enableRLS();
+
+export const issues = pgTable("issues", {
+  id: uuid().primaryKey().defaultRandom(),
+  workspaceId: workspaceId(),
+  monitorId: monitorId(),
+  signal: text().$type<Signal>().notNull(),
+  urgency: text().$type<Urgency>().notNull(),
+  before: jsonb().$type<Reading>(),
+  after: jsonb().$type<Reading>().notNull(),
+  openedAt: time("opened_at").notNull(),
+  closedAt: time("closed_at"),
+  closedAs: text("closed_as").$type<"expected" | "fixed">(),
+  reminders: jsonb().$type<Milestone[]>().notNull().default([]),
+}, table => [
+  uniqueIndex("one_open_issue").on(table.monitorId, table.signal).where(sql`${table.closedAt} is null`),
+  index("issue_history").on(table.workspaceId, table.closedAt),
+]).enableRLS();
+
+export const changes = pgTable("changes", {
+  id: uuid().primaryKey().defaultRandom(),
+  workspaceId: workspaceId(),
+  issueId: uuid("issue_id").notNull().references(() => issues.id, { onDelete: "cascade" }),
+  kind: text().$type<ChangeKind>().notNull(),
+  before: jsonb().$type<Reading>(),
+  after: jsonb().$type<Reading>(),
+  urgency: text().$type<Urgency>().notNull(),
+  occurredAt: time("occurred_at").notNull(),
+  milestone: integer().$type<Milestone>(),
+}, table => [index("change_history").on(table.workspaceId, table.occurredAt)]).enableRLS();

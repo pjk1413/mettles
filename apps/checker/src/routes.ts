@@ -1,4 +1,4 @@
-import { checkDomain, domainInput } from "@mettles/checks/domain-check";
+import { checkCertificate, checkDomain, checkWeb, domainInput, readDns } from "@mettles/checks/domain-check";
 import { checkLinks, linksInput } from "@mettles/checks/links";
 import { checkMail, mailInput } from "@mettles/checks/mail";
 import type { Network } from "@mettles/checks/net";
@@ -22,6 +22,9 @@ export function checkRoutes(network: Network): ReadonlyMap<string, Route> {
       return check.ok ? { status: "reachable", httpStatus: check.value.status } : { status: "unknown", reason: check.reason };
     })],
     ["/run/mail", checked(mailInput, async (input, signal) => ({ findings: await checkMail(input, network.dns, signal) }))],
+    ["/run/watch-records", checked(domainInput, ({ domain }, signal) => readDns(domain, network.dns, signal))],
+    ["/run/watch-web", checked(domainInput, ({ domain }, signal) => checkWeb(domain, network, signal))],
+    ["/run/watch-certificate", checked(domainInput, ({ domain }, signal) => checkCertificate(domain, network, signal))],
     ["/run/domain", checked(domainInput, (input, signal) => checkDomain(input, network, signal))],
     ["/run/links", checked(linksInput, (input, signal) => checkLinks(input, network, signal))],
     ["/run/security", checked(securityInput, (input, signal) => checkSecurity(input, network, signal))],

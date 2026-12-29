@@ -6,6 +6,7 @@ import { checkMx } from "./mx";
 import { checkSpf } from "./spf";
 import type { Lookup, MailFinding, MailInput } from "./types";
 
+export { isSpfRecord } from "./spf";
 export { mailInput, type MailFinding, type MailInput, type MailKind, type MailPart } from "./types";
 
 export function checkMail({ domain, selector }: MailInput, dns: Lookup, parent?: AbortSignal): Promise<MailFinding[]> {

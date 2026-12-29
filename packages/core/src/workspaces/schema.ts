@@ -1,4 +1,4 @@
-import { pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { users } from "../accounts/schema";
 
 export const workspaces = pgTable("workspaces", {
@@ -8,4 +8,5 @@ export const workspaces = pgTable("workspaces", {
   timeZone: text("time_zone").notNull().default("UTC"),
   paymentCustomerId: text("payment_customer_id").unique(),
   checkoutId: text("checkout_id"),
+  historyTrimmedAt: timestamp("history_trimmed_at", { withTimezone: true }),
 }).enableRLS();

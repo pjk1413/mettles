@@ -8,10 +8,14 @@ type Terms = NonNullable<ReturnType<typeof parseSpf>>;
 type Policy = { all?: "+" | "-" | "~" | "?"; openInclude: boolean };
 type WalkError = { error: "spf_lookup_unknown" | "spf_lookup_limit" | "spf_loop" | "spf_include_invalid" };
 
+export function isSpfRecord(text: string) {
+  return /^v=spf1(?=\s|$)/i.test(text);
+}
+
 async function readSpf(domain: string, dns: Lookup) {
   const response = await dns(domain, "TXT");
   if (!response.ok) return undefined;
-  return txtRecords(domain, response.value.answers).filter(({ text }) => /^v=spf1(?=\s|$)/i.test(text));
+  return txtRecords(domain, response.value.answers).filter(({ text }) => isSpfRecord(text));
 }
 
 function partCode(term: Terms[number]): string {

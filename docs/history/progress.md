@@ -52,3 +52,10 @@
 - After correcting the first Linux CI layout shift, local throttled phone LCP was at most 1,148 ms on home and 744 ms on the DMARC guide. CLS was 0.0000 on both.
 - Removing the result crawler exclusion failed the metadata test. See [F08 evidence](docs/evidence/F08/README.md) for all screenshots and browser checks.
 - Next: F09 Accounts.
+
+### 2026-12-28: F09 Accounts
+- Accounts support signup, email confirmation, sign-in, password reset and sign-out. The worker retries emails through the outbox.
+- `pnpm verify` passed (299 tests, builds and startup checks). `pnpm e2e` passed (58 tests).
+- A verified fake account signed in across both signup modes. The browser checked the Origin and rejected the old cookie after reset.
+- Removing session revocation made the reset test fail. See [F09 evidence](docs/evidence/F09/README.md) for screenshots and adapter and outbox checks.
+- Next: F10 Plans and payment.

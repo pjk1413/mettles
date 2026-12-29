@@ -1,5 +1,7 @@
 import { parseDomain } from "@mettles/checks";
 import { addWithinLimit, PlanLimitError, plans, workspacePlan, workspaceUsage } from "../billing";
+import { now } from "../providers";
+import { addSiteMonitors } from "../watching";
 import { inWorkspaceTransaction } from "../workspaces";
 import { deleteSites, insertSites, workspaceSites } from "./repo";
 import { maxSiteLines, type SiteLine } from "./types";
@@ -43,7 +45,10 @@ export function addSites(workspaceId: string, raw: string) {
     if (!ready.length || preview.tooMany || ready.length > preview.room) return { added: 0, preview };
     try {
       await addWithinLimit(workspaceId, "sites",
-        async id => (await workspaceUsage(id)).sites, id => insertSites(id, ready), ready.length);
+        async id => (await workspaceUsage(id)).sites, async id => {
+          const added = await insertSites(id, ready);
+          await addSiteMonitors(id, added.map(site => site.id), now());
+        }, ready.length);
     } catch (error) {
       if (!(error instanceof PlanLimitError)) throw error;
       return { added: 0, preview: await previewSites(workspaceId, raw) };

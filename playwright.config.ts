@@ -21,7 +21,8 @@ const server = (command: string, port: number, path: string, overrides?: Record<
 });
 
 export default defineConfig({
-  testDir: "tests/e2e",
+  testDir: "tests",
+  testMatch: ["**/e2e/**/*.spec.ts", "**/isolation.test.ts"],
   globalSetup: "tests/setup/e2e-global.ts",
   fullyParallel: false,
   workers: 1,

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import "./billing.css";
 
 const destinations = [
   ["/app", "To fix"],
@@ -8,23 +9,25 @@ const destinations = [
   ["/app/settings/billing", "Settings"],
 ] as const;
 
-function Navigation({ label, settings }: { label: string; settings: boolean }) {
+type Section = (typeof destinations)[number][1];
+
+function Navigation({ label, active }: { label: string; active: Section }) {
   return (
     <nav aria-label={label}>
-      {destinations.map(([href, title]) => <a key={href} href={href} aria-current={settings && title === "Settings" ? "page" : undefined}>{title}</a>)}
+      {destinations.map(([href, title]) => <a key={href} href={href} aria-current={title === active ? "page" : undefined}>{title}</a>)}
     </nav>
   );
 }
 
-export function BillingFrame({ children, used, limit, settings = false }: {
-  children: ReactNode; used: number; limit: number; settings?: boolean;
+export function WorkspaceFrame({ children, used, limit, active }: {
+  children: ReactNode; used: number; limit: number; active: Section;
 }) {
   return (
     <div className="billing-frame">
       <aside className="billing-side">
         <a className="billing-logo" href="/app">mettles</a>
-        <div className="billing-desktop-menu"><Navigation label="Main" settings={settings} /></div>
-        <details className="billing-phone-menu"><summary>Menu</summary><Navigation label="Phone menu" settings={settings} /></details>
+        <div className="billing-desktop-menu"><Navigation label="Main" active={active} /></div>
+        <details className="billing-phone-menu"><summary>Menu</summary><Navigation label="Phone menu" active={active} /></details>
         {limit > 0 && <div className="billing-meter">
           <p>{used} of {limit} sites used</p>
           <progress max={limit} value={used} aria-label="Sites used" />

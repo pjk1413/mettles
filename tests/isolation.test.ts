@@ -1,0 +1,113 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { randomUUID } from "node:crypto";
+import { expect, test } from "@playwright/test";
+import { payForSites, reviewSites, sitesAccount, sitesOrigin } from "./setup/sites-browser";
+
+type RouteCase = {
+  statuses: number[];
+  method?: "POST";
+  data?: Record<string, string>;
+};
+const publicPages = [
+  "/", "/dkim", "/dmarc", "/forgot", "/guides/dmarc", "/guides/spf", "/mx", "/notify", "/notify/done",
+  "/privacy", "/pricing", "/robots.txt", "/signin", "/signup", "/signup/resend", "/sitemap.xml",
+  "/support", "/terms", "/unavailable", "/watch",
+];
+const accountPages = ["/app", "/app/settings/billing", "/app/sites", "/app/sites/add", "/app/sites/remove", "/plan", "/plan/done"];
+
+const cases: Record<string, RouteCase> = {
+  ...Object.fromEntries(publicPages.map(path => [path, { statuses: [200] }])),
+  ...Object.fromEntries(accountPages.map(path => [path, { statuses: [200] }])),
+  "/forgot/sent": { statuses: [307] },
+  "/signup/sent": { statuses: [200, 307] },
+  "/verify": { statuses: [200] },
+  "/reset": { statuses: [200] },
+  "/api/health": { statuses: [200] },
+  "/api/checks": { method: "POST", data: { domain: "" }, statuses: [400] },
+  "/api/checks/[key]/[tool]": { method: "POST", statuses: [404] },
+  "/api/launch-list": { method: "POST", data: { email: "invalid" }, statuses: [400] },
+  "/api/stripe/webhook": { method: "POST", statuses: [400] },
+  "/plan/fake/[id]": { statuses: [404] },
+  "/plan/fake/receipt/[id]": { statuses: [404] },
+  "/r/[key]": { statuses: [404] },
+  "/r/[key]/[tool]": { statuses: [404] },
+};
+
+function implementedRoutes(directory: string, parts: string[] = []): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) return implementedRoutes(path, /^\(.+\)$/u.test(entry.name) ? parts : [...parts, entry.name]);
+    if (/^(page|route)\.[jt]sx?$/u.test(entry.name)) return [`/${parts.join("/")}`];
+    const metadata = /^(robots|sitemap)\.[jt]s$/u.exec(entry.name);
+    if (metadata) return [`/${[...parts, metadata[1] + (metadata[1] === "robots" ? ".txt" : ".xml")].join("/")}`];
+    return [];
+  });
+}
+
+test("every implemented web page and API has a workspace-isolation expectation", () => {
+  expect(Object.keys(cases).sort()).toEqual(implementedRoutes("apps/web/app").sort());
+});
+
+test("customer B cannot read or remove customer A's sites, checkout or receipt", async ({ page, browser }, info) => {
+  const suffix = info.project.name === "phone" ? 0 : 1;
+  await sitesAccount(page, `192.0.2.${115 + suffix}`);
+  const checkout = await payForSites(page, "Agency");
+  const receipt = checkout.replace("/fake/", "/fake/receipt/");
+  await page.goto(sitesOrigin + "/app/sites/add");
+  const domain = `private-${randomUUID().slice(0, 8)}.example`;
+  await reviewSites(page, domain);
+  await page.getByRole("button", { name: "Watch 1 site" }).click();
+  await expect(page).toHaveURL(sitesOrigin + "/app/sites");
+
+  const other = await browser.newContext();
+  try {
+    const visitor = await other.newPage();
+    await sitesAccount(visitor, `192.0.2.${117 + suffix}`);
+    await payForSites(visitor, "Solo");
+
+    // Public and capability routes must not acquire workspace access from a signed-in cookie.
+    for (const [route, expected] of Object.entries(cases)) {
+      const path = route === "/plan/fake/[id]" ? checkout : route === "/plan/fake/receipt/[id]" ? receipt
+        : route.replace("[key]", "missing-share-key").replace("[tool]", "mail");
+      const response = await other.request.fetch(sitesOrigin + path, {
+        method: expected.method ?? "GET", data: expected.data, maxRedirects: 0,
+      });
+      expect(expected.statuses, path).toContain(response.status());
+      if (path.startsWith("/app")) expect(await response.text(), path).not.toContain(domain);
+      await response.dispose();
+    }
+
+    const removal = sitesOrigin + "/app/sites/remove";
+    await page.goto(removal);
+    const choice = page.getByRole("checkbox", { name: new RegExp(domain.replaceAll(".", "\\."), "u") });
+    const foreignId = await choice.getAttribute("value");
+    expect(foreignId).toBeTruthy();
+    await choice.check();
+    await page.getByText("Remove 1 site", { exact: true }).click();
+    const request = page.waitForRequest(outgoing => outgoing.method() === "POST" && outgoing.url() === removal);
+    await page.route(removal, route => route.request().method() === "POST" ? route.abort() : route.continue());
+    await page.getByRole("button", { name: "Remove 1 site now" }).click();
+    const original = await request;
+    const headers = await original.allHeaders();
+    const body = original.postDataBuffer()!;
+    const removeAsB = (data: Buffer) => other.request.post(removal, {
+      data, maxRedirects: 0,
+      headers: {
+        origin: sitesOrigin, accept: "text/x-component", "content-type": headers["content-type"]!,
+        "next-action": headers["next-action"]!, "next-router-state-tree": headers["next-router-state-tree"]!,
+      },
+    });
+    expect(body.toString()).toContain(foreignId);
+    expect((await removeAsB(body)).status()).toBe(404);
+    const unknown = Buffer.from(body.toString().replaceAll(foreignId!, randomUUID()));
+    expect((await removeAsB(unknown)).status()).toBe(404);
+
+    await page.goto(sitesOrigin + "/app/sites");
+    await expect(page.getByRole("table", { name: "Sites" }).getByText(domain, { exact: true })).toBeVisible();
+    await visitor.goto(sitesOrigin + "/app/sites");
+    await expect(visitor.getByText("No sites yet.")).toBeVisible();
+  } finally {
+    await other.close();
+  }
+});

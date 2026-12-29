@@ -3,7 +3,7 @@
 ## Current verified state
 - Start: `./init.sh`, then `pnpm dev` (site), `pnpm dev:worker`, `pnpm dev:checker`.
 - Verify: `pnpm verify && pnpm e2e`.
-- 10 of 25 features are passing. Next: F11 Sites.
+- 11 of 25 features are passing. Next: F12 Watching.
 - Blocked: nothing.
 
 ## Waiting for Patrick
@@ -11,6 +11,13 @@ Nothing blocks the build. Before paid launch: the bracketed text, and a person t
 
 ## Session log
 Newest first. Keep the last three here; move older ones to `docs/history/progress.md`.
+
+### 2026-12-28: F11 Sites
+- Workspaces can add, search and remove sites, with plan limits and a private site list.
+- Fresh `./init.sh` passed `pnpm verify` with 317 tests. `pnpm e2e` passed 72 browser tests.
+- The overflow and missing-route tests failed with their respective checks temporarily removed. Both checks were restored.
+- Reviewed 12/12. Verification and ten screen captures are in [F11 evidence](docs/evidence/F11/README.md).
+- Next: F12 Watching.
 
 ### 2026-12-28: F10 Plans and payment
 - One workspace per user, with provider-confirmed Watch plans, Billing, and payment recovery.
@@ -25,10 +32,3 @@ Newest first. Keep the last three here; move older ones to `docs/history/progres
 - A verified fake account signed in across both signup modes. The browser checked the Origin and rejected the old cookie after reset.
 - Removing session revocation made the reset test fail. See [F09 evidence](docs/evidence/F09/README.md) for screenshots and adapter and outbox checks.
 - Next: F10 Plans and payment.
-
-### 2026-12-28: F08 Mail guides and search
-- The four mail guides open free Mail results, and the public pages have canonical metadata, a sitemap, and crawl rules.
-- `pnpm verify` passed (286 tests, builds and startup checks). `pnpm e2e` passed (48 tests).
-- After correcting the first Linux CI layout shift, local throttled phone LCP was at most 1,148 ms on home and 744 ms on the DMARC guide. CLS was 0.0000 on both.
-- Removing the result crawler exclusion failed the metadata test. See [F08 evidence](docs/evidence/F08/README.md) for all screenshots and browser checks.
-- Next: F09 Accounts.

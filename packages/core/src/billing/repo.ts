@@ -1,6 +1,7 @@
-import { and, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { users } from "../accounts/schema";
 import { db } from "../providers";
+import { sites } from "../sites/schema";
 import { workspaces } from "../workspaces/schema";
 import { billingEvents, subscriptions } from "./schema";
 
@@ -40,4 +41,9 @@ export async function billingOwner(workspaceId: string, customerId: string) {
 export async function hasWorkspace(workspaceId: string) {
   const [row] = await db().select({ id: workspaces.id }).from(workspaces).where(eq(workspaces.id, workspaceId));
   return Boolean(row);
+}
+
+export async function countSites(workspaceId: string): Promise<number> {
+  const [row] = await db().select({ count: count() }).from(sites).where(eq(sites.workspaceId, workspaceId));
+  return row!.count;
 }

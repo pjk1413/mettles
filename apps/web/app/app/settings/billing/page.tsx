@@ -1,7 +1,7 @@
 import { billingView, paymentReceipts, plans, usageLabels } from "@mettles/core/billing";
 import { env, now } from "@mettles/core/providers";
 import { Button, ButtonLink, Panel, PlainTable } from "@mettles/ui";
-import { BillingFrame } from "../../../billing-frame";
+import { WorkspaceFrame } from "../../../workspace-frame";
 import { billingViewer, paymentAmount, paymentDate } from "../../../billing-viewer";
 import { changePlan, openPaymentPortal } from "./actions";
 import "../../../billing.css";
@@ -28,7 +28,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const paymentForm = (label: string, variant: "primary" | "dark" = "primary") => canPay && workspace.paymentCustomerId
     ? <form action={openPaymentPortal}><Button variant={variant}>{label}</Button></form> : null;
   return (
-    <BillingFrame settings used={usage.sites} limit={plan.limits.sites}>
+    <WorkspaceFrame active="Settings" used={usage.sites} limit={plan.limits.sites}>
       <nav aria-label="Settings" className="billing-tabs">
         {settings.map(([href, title]) => <a key={href} href={href} aria-current={title === "Billing" ? "page" : undefined}>{title}</a>)}
       </nav>
@@ -58,7 +58,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             <h2 id="solo">Switch to Solo, ${plans.solo.monthlyDollars} a month</h2>
             {overages.length ? <>
               <ul>{overages.map(({ item, remove }) => <li key={item}>Remove {remove} {usageLabels[item].toLowerCase()} first.</li>)}</ul>
-              {overages.some(overage => overage.item === "sites") && <a href="/app/sites/remove">Choose sites to remove</a>}
+              {overages.some(overage => overage.item === "sites") && <a href="/app/sites/remove?plan=solo">Choose sites to remove</a>}
             </> : <>
               <p>Solo watches {plans.solo.limits.sites} sites. Your workspace fits this plan.</p>
               <form action={changePlan.bind(null, "solo")}><Button variant="outline">Switch to Solo</Button></form>
@@ -88,6 +88,6 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             : <form action={changePlan.bind(null, "cancel")}><Button variant="outline">Cancel plan</Button></form>}
         </section>
       )}
-    </BillingFrame>
+    </WorkspaceFrame>
   );
 }

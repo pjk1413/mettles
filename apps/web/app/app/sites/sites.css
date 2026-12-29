@@ -1,0 +1,52 @@
+.site-intro { margin: 12px 0 26px; font-size: 19px; max-width: 660px; }
+.site-board { background: var(--blue) radial-gradient(var(--blue-dark) 2.4px, transparent 2.6px) 0 0 / 28px 28px; padding: 20px; border-radius: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 14px; }
+.site-board > * { display: flex; align-items: center; gap: 16px; min-width: 0; padding: 20px; border-radius: 10px; border: 2px dashed var(--paper); background: var(--blue); color: var(--paper); }
+.site-board a { border-style: solid; background: var(--paper); color: var(--ink); text-decoration: none; }
+.site-board a:hover strong { text-decoration: underline; }
+.site-board strong { display: block; font-size: 20px; }
+.site-board .tool-drawing { flex: none; width: 62px; height: 108px; border-radius: 8px; background-color: var(--blue); background-size: auto 90px; }
+.site-batch { display: flex; flex-wrap: wrap; gap: 28px 40px; }
+.site-batch > div { flex: 1 1 340px; min-width: 0; }
+.site-batch > section { flex: 1 1 300px; min-width: 0; }
+.site-batch label, .site-controls label { display: block; font-weight: 700; margin-bottom: 8px; }
+.site-batch textarea { box-sizing: border-box; width: 100%; padding: 16px; border: 1px solid var(--muted); border-radius: 8px; font: 400 15px/1.55 var(--mono); resize: vertical; }
+.site-preview { list-style: none; padding: 0; margin: 12px 0 0; }
+.site-preview li { display: flex; align-items: flex-start; gap: 12px; padding: 15px 0; border-top: 1px solid var(--line); }
+.site-preview li div { min-width: 0; }
+.site-preview p { margin: 0; }
+.site-mark { display: inline-grid; place-items: center; flex: 0 0 25px; width: 25px; height: 25px; border-radius: 50%; background: var(--good); color: var(--paper); }
+.site-mark.alert { background: var(--alert-text); }
+.site-actions { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.site-error { color: var(--alert-text); font-weight: 700; }
+.site-heading, .site-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
+.site-controls { align-items: flex-end; }
+.site-filters { display: flex; flex-wrap: wrap; gap: 10px; }
+.site-controls form div { display: flex; flex-wrap: wrap; gap: 8px; }
+.site-controls input[type="search"] { flex: 1 1 160px; min-width: 0; min-height: 48px; padding: 0 12px; font: inherit; border: 1px solid var(--muted); border-radius: 8px; }
+.site-waiting { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px; background: var(--panel); color: var(--ink); }
+.site-waiting span { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--quiet); color: var(--paper); }
+.site-removal { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 36px 44px; margin-top: 24px; }
+.site-removal fieldset { flex: 2 1 400px; padding: 0; min-width: 0; border: 0; margin: 0; }
+.site-removal > div { flex: 1 1 280px; min-width: 0; }
+.site-legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.site-removal label { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-top: 1px solid var(--line); cursor: pointer; }
+.site-removal input { margin-top: 4px; width: 24px; height: 24px; flex: none; accent-color: var(--blue); }
+.site-removal small { display: block; font-size: 15px; color: var(--muted); margin-top: 4px; }
+.site-removal details { border: 2px solid var(--alert-text); border-radius: 8px; }
+.site-removal details summary { cursor: pointer; color: var(--alert-text); font-weight: 700; padding: 10px 18px; }
+.site-removal details > div { padding: 4px 18px 18px; }
+.site-removal .site-delete { color: var(--paper); background: var(--alert-text); }
+.site-removal .panel p { margin: 0 0 12px; }
+.site-removal .panel p:last-child { margin-bottom: 0; }
+.site-removal [role="status"] { font-weight: 700; }
+.back-to-sites { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 10px; }
+.billing-content code { font: 400 15px/1.55 var(--mono); overflow-wrap: anywhere; }
+
+.site-limit { max-width: 480px; margin-top: 18px; }
+.site-limit h2 { display: flex; gap: 12px; font-size: 22px; line-height: 1.2; }
+.site-limit p { margin: 0 0 8px; }
+.site-limit p:first-child { color: var(--muted); font-size: 15px; }
+
+@media (max-width: 760px) {
+  .sites-frame .billing-side { padding-bottom: 16px; }
+}

@@ -1,6 +1,6 @@
 import { billingView, plans } from "@mettles/core/billing";
 import { ButtonLink, Panel } from "@mettles/ui";
-import { BillingFrame } from "../../billing-frame";
+import { WorkspaceFrame } from "../../workspace-frame";
 import { billingViewer, paymentAmount, paymentDate } from "../../billing-viewer";
 import { RefreshPayment } from "./refresh";
 
@@ -13,7 +13,7 @@ export default async function PlanDone() {
     && watches && subscription.paidCents !== null ? subscription : null;
   const plan = confirmed ? plans[confirmed.plan] : null;
   return (
-    <BillingFrame settings used={usage.sites} limit={plan?.limits.sites ?? 0}>
+    <WorkspaceFrame active="Settings" used={usage.sites} limit={plan?.limits.sites ?? 0}>
       {plan && confirmed ? (
         <Panel tone="tint" className="payment-done">
           <p className="payment-received"><span className="payment-check" aria-hidden="true">✓</span><span>Payment received</span></p>
@@ -36,6 +36,6 @@ export default async function PlanDone() {
         <a href="/app">See everything you can set up</a>
         If this page says &quot;Confirming your payment&quot; for more than a minute, you don&apos;t need to pay again. It updates by itself.
       </p>
-    </BillingFrame>
+    </WorkspaceFrame>
   );
 }

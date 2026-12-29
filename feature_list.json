@@ -339,7 +339,7 @@
    "area": "sites",
    "title": "Sites",
    "user_visible_behavior": "A customer pastes a list of sites, sees them all with their status, and can remove them.",
-   "status": "in_progress",
+   "status": "passing",
    "needs": [
     "F10"
    ],
@@ -358,8 +358,10 @@
     "The isolation test from SECURITY.md exists as tests/isolation.test.ts: it lists every page and API address, calls each as customer B with customer A's ids, and expects 404. It fails when a new address isn't in its list.",
     "The side menu has the five items and the usage bar, and becomes the Menu button on phones."
    ],
-   "evidence": [],
-   "notes": "Statuses are 'Waiting for the first check' until F12."
+   "evidence": [
+    "docs/evidence/F11/README.md"
+   ],
+   "notes": "Statuses are 'Waiting for the first check' until F12. Sites display Waiting for the first check until F12. The isolation test inventories all implemented addresses and verifies workspace ownership. Review: 12/12."
   },
   {
    "id": "F12",

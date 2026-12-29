@@ -1,7 +1,7 @@
 import { now } from "../providers";
 import { inWorkspaceTransaction } from "../workspaces";
 import { plans } from "./config";
-import { subscriptionFor, type Subscription } from "./repo";
+import { countSites, subscriptionFor, type Subscription } from "./repo";
 import type { PlanName, Usage, UsageItem } from "./types";
 
 export function watching(subscription: Subscription | undefined, at = now()): boolean {
@@ -18,9 +18,9 @@ export async function workspacePlan(workspaceId: string): Promise<PlanName> {
 }
 
 // Each counter will be owned by the feature that adds the corresponding records.
-export const workspaceUsage: (workspaceId: string) => Promise<Usage> = async () => ({
-  sites: 0, pages: 0, forms: 0, jobs: 0, recipients: 0,
-});
+export async function workspaceUsage(workspaceId: string): Promise<Usage> {
+  return { sites: await countSites(workspaceId), pages: 0, forms: 0, jobs: 0, recipients: 0 };
+}
 
 export function soloOverages(usage: Usage) {
   const limits = plans.solo.limits;

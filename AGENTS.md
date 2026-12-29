@@ -64,4 +64,4 @@ Settings live in `.env.local` (copied from `.env.example`). Read them in code on
 ## Current work
 Six lines at most: what is done, what is next, what is blocked.
 
-10 of 25 features are passing. One workspace per user, with provider-confirmed Watch plans, Billing, and payment recovery. Next: **F11 Sites**.
+11 of 25 features are passing. Workspaces can add, search and remove sites, with plan limits and a private site list. Next: **F12 Watching**.

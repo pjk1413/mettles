@@ -339,7 +339,7 @@
    "area": "sites",
    "title": "Sites",
    "user_visible_behavior": "A customer pastes a list of sites, sees them all with their status, and can remove them.",
-   "status": "not_started",
+   "status": "in_progress",
    "needs": [
     "F10"
    ],

@@ -10,6 +10,7 @@
 - The job strip exposed 14 scheduled outcomes to screen readers. Extra pings did not displace them, and daily retention removed older activity. Solo allowed five concurrent job creations and refused the sixth. The route inventory and a second workspace verified job-page isolation.
 - The mutation restored the old early-window calculation based on the following interval. The regression failed and the calculation was restored. A manual request to the running fake web service returned 200 for all three methods and 404 for an unknown address, with three recorded pings.
 - The existing F11 keyboard test now waits for the destination URL and heading before pressing Tab. Its focus and outline assertions still exercise the same keyboard behavior.
+- Main CI exposed equal timestamps for the opened and expected events in an older watching test. The test clock now advances one millisecond before the owner marks the change expected. The exact four-event assertion still verifies their order.
 - The tech debt tracker records combining multiple job recoveries held in one quiet-hours window.
 
 | Screen | Phone | Desktop |

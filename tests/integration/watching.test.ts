@@ -172,6 +172,7 @@ it("drops a disappeared change, ignores unknown, accepts one issue, undoes it, a
   const other = await watchWorkspace();
   try {
     expect(await confirmExpected(other.id, issue!.id)).toBe(false);
+    time += 1;
     expect(await confirmExpected(workspace.id, issue!.id)).toBe(true);
     expect((await baseline("mx"))?.value).toEqual(records(["20 ."]));
     await due("records");

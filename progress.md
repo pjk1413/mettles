@@ -17,6 +17,7 @@ Newest first. Keep the last three here; move older ones to `docs/history/progres
 - `pnpm verify` passed 387 tests, builds and startup checks. `pnpm e2e` passed 84 browser tests.
 - The fake ping endpoint met 200 ms with 1,001 jobs. The worker sent one opening and one recovery email and kept recording while alerts were paused.
 - Reverting the early-window comparison made the boundary regression fail. The comparison was restored. Reviewed 12/12. See [F17 evidence](docs/evidence/F17/README.md) for screenshots and timings.
+- Main CI exposed equal timestamps in an older watching fixture. The test now advances one millisecond before accepting the change and still checks the exact history order.
 - Next: F18 Slack and webhook alerts.
 
 ### 2026-12-28: F16 Security header watching
